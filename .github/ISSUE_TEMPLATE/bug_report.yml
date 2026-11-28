@@ -8,7 +8,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug. Please search [existing issues](https://github.com/dimah-kz/dimah-s3/issues?q=is%3Aissue) first.
+        Thanks for reporting a bug. Please search [existing issues](https://github.com/dimah-kz/dimah-s3/issues?q=is%3Aissue) first. [Report an issue](https://s3.dimah.dev/docs/report-an-issue#is-it-a-bug) lists the setup problems to rule out.
 
         - Usage questions belong in [Discussions](https://github.com/dimah-kz/dimah-s3/discussions).
         - Report vulnerabilities [privately](https://github.com/dimah-kz/dimah-s3/security/advisories/new), never in a public issue.
@@ -18,9 +18,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Package version
-      description: Exact version from `npm ls @dimah-s3/server` (or the package you use).
-      placeholder: 2.0.0
+      label: Package versions
+      description: The exact version of every `@dimah-s3/*` package you use, from `npm ls`. They must all match.
+      placeholder: "@dimah-s3/server 2.4.0, @dimah-s3/react 2.4.0"
     validations:
       required: true
 

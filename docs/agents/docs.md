@@ -6,12 +6,12 @@ Rules for `apps/docs/content/docs/`. Every page is read twice: as HTML at `/docs
 
 Four sidebar tabs, one root folder each. Each page lives in exactly one tab.
 
-| Tab         | Folder                     | URL              | Holds                                                                     |
-| ----------- | -------------------------- | ---------------- | ------------------------------------------------------------------------- |
-| Get Started | `(framework)/` (URL group) | `/docs/*`        | Introduction, quickstart, upgrade, providers, database, share links, i18n |
-| Server      | `server/`                  | `/docs/server/*` | `@dimah-s3/server`: setup, routes, hooks, security, plugins               |
-| React       | `react/`                   | `/docs/react/*`  | `@dimah-s3/react`: setup, hooks, guides, custom backend                   |
-| UI          | `ui/`                      | `/docs/ui/*`     | `@dimah-s3/ui`: installation, components, theming                         |
+| Tab         | Folder                     | URL              | Holds                                                                                    |
+| ----------- | -------------------------- | ---------------- | ---------------------------------------------------------------------------------------- |
+| Get Started | `(framework)/` (URL group) | `/docs/*`        | Introduction, quickstart, upgrade, providers, database, share links, i18n, issue reports |
+| Server      | `server/`                  | `/docs/server/*` | `@dimah-s3/server`: setup, routes, hooks, security, plugins                              |
+| React       | `react/`                   | `/docs/react/*`  | `@dimah-s3/react`: setup, hooks, guides, custom backend                                  |
+| UI          | `ui/`                      | `/docs/ui/*`     | `@dimah-s3/ui`: installation, components, theming                                        |
 
 - Order pages in `meta.json`. Group with `---Label---` separators, not with extra folders.
 - Moving or renaming a page changes its URL. Add a permanent redirect in `apps/docs/next.config.ts` (`movedPages`) and update every link to it in `content/`, `src/`, package READMEs, and `templates/*/README.md`.
@@ -150,8 +150,18 @@ Available everywhere (see `apps/docs/src/components/mdx.tsx`): `Callout`, `Cards
 - Install commands name the package with no dist-tag or version (`npm i @dimah-s3/react`).
 - `// [!code ++]` marks added lines in setup steps only.
 
+## Bundled copy
+
+`@dimah-s3/core` ships every page as Markdown in `docs/`, so a coding agent reads the docs of the installed version in `node_modules/@dimah-s3/core/docs/`. The `bundle-docs` task of `@dimah-s3/core` writes it with `apps/docs/scripts/export-package-docs.mts`, from the same processed Markdown as the `.md` twins. The folder is generated and git-ignored. `pnpm build` runs the task, and `pnpm check:dist` checks the result: every page is in `docs/README.md`, every link and `#anchor` between pages resolves, and no `DemoPreview`, `ErrorCodeTable`, or `<include>` is left.
+
+- Link pages with absolute paths (`/docs/server/routes#upload`). The script turns them into relative file links, and a link to a path that is not a docs page into a site URL.
+- A new MDX component that only renders in the browser needs a Markdown form in `src/lib/llm-markdown.ts`, or the twin and the bundled copy show the raw tag.
+- Node runs the script, so `src/lib/llm-markdown.ts` and `src/lib/error-code-catalog.ts` stay free of JSX and of the `@/` alias. Put data that both a component and the script need in a `.ts` module like those.
+- `check:dist` fails when `docs/` outgrows `DOCS_MAX_BYTES`.
+
 ## Before you finish
 
 1. `pnpm --filter docs check-types` and `pnpm --filter docs lint`.
 2. Open the page in the dev server, and its `.md` twin.
 3. Changed a URL: redirect added, links updated.
+4. `pnpm build`, then `pnpm check:dist`: the bundled copy still holds together.

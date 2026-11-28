@@ -10,7 +10,7 @@ body:
       value: |
         Please check the [docs](https://s3.dimah.dev/docs) and [existing issues](https://github.com/dimah-kz/dimah-s3/issues?q=is%3Aissue) first. Open-ended ideas fit [Discussions](https://github.com/dimah-kz/dimah-s3/discussions) better.
 
-        dimah-s3 covers presigned upload, download, and delete. Auth and quotas live in your server hooks. Wrappers for other S3 APIs are usually out of scope: call [`@aws-sdk/client-s3`](https://www.npmjs.com/package/@aws-sdk/client-s3) directly.
+        dimah-s3 covers presigned upload, download, and delete. Auth and quotas live in your server hooks. Wrappers for other S3 APIs are usually out of scope: call [`@aws-sdk/client-s3`](https://www.npmjs.com/package/@aws-sdk/client-s3) directly. See [what belongs in dimah-s3](https://s3.dimah.dev/docs/report-an-issue#does-it-belong-in-dimah-s3).
 
   - type: dropdown
     id: package

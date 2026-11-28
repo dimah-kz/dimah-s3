@@ -107,6 +107,7 @@ describe("dist template snapshot", () => {
         "_gitignore",
         "package.json",
         "AGENTS.md",
+        "CLAUDE.md",
       ]) {
         expect(entries).toContain(name);
       }

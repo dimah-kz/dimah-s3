@@ -4,6 +4,8 @@ Optional database plugin for [dimah-s3](https://github.com/dimah-kz/dimah-s3). I
 
 **Docs:** [Database Setup](https://s3.dimah.dev/docs/db/setup) · [Lifecycle Hooks](https://s3.dimah.dev/docs/db/lifecycle-hooks) · [API](https://s3.dimah.dev/docs/db/api) · [Purge](https://s3.dimah.dev/docs/db/purge) · [llms.txt](https://s3.dimah.dev/llms.txt) · **Example:** [`examples/with-db`](../../examples/with-db)
 
+Docs that match the installed version ship with `@dimah-s3/core`: `node_modules/@dimah-s3/core/docs/README.md`.
+
 ## Install
 
 ```bash

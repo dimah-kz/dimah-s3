@@ -54,6 +54,7 @@ describe("create e2e", () => {
       ]),
     );
     expect(files).toContain("AGENTS.md");
+    expect(files).toContain("CLAUDE.md");
     expect(files).not.toContain("app");
     expect(files).not.toContain("_gitignore");
     expect(files).not.toContain("node_modules");

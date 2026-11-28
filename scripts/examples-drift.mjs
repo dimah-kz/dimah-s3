@@ -23,6 +23,7 @@ const IGNORE_NAMES = new Set([
   "tsconfig.json",
   "tsconfig.server.json",
   "AGENTS.md",
+  "CLAUDE.md",
   "README.md",
   "CHANGELOG.md",
   ".gitignore",

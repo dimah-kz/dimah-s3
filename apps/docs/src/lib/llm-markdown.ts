@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { errorCodeTableMarkdown } from "@/components/error-code-table";
+import { errorCodeTableMarkdown } from "./error-code-catalog";
 
 /**
  * Turns the MDX components that only render in the browser into Markdown,
@@ -15,7 +15,7 @@ import { errorCodeTableMarkdown } from "@/components/error-code-table";
 export function inlineMdxComponents(markdown: string): string {
   return markdown
     .replaceAll(
-      /<DemoPreview\s+name="([^"]+)"[^>]*>[\s\S]*?<\/DemoPreview>/g,
+      /<DemoPreview\s+name="([^"]+)"[^>]*?(?:\/>|>[\s\S]*?<\/DemoPreview>)/g,
       (_, name: string) => demoSource(name),
     )
     .replaceAll(

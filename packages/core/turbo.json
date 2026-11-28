@@ -1,0 +1,18 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "bundle-docs": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../apps/docs/content/**",
+        "../../apps/docs/scripts/**",
+        "../../apps/docs/source.config.ts",
+        "../../apps/docs/src/components/demos/**",
+        "../../apps/docs/src/lib/**"
+      ],
+      "outputs": ["docs/**"]
+    }
+  }
+}

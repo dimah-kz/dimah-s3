@@ -15,3 +15,5 @@ Product docs (Fumadocs). Keep examples aligned with published APIs.
 Writing rules, navigation, and page templates: [docs/agents/docs.md](../../docs/agents/docs.md). API references are hand-written Markdown tables, checked against `packages/*/src` — no `AutoTypeTable`.
 
 Do not map `@dimah-s3/*` to source in this app's tsconfig (Next.js would compile those files with the docs `@/` alias).
+
+`scripts/export-package-docs.mts` writes the docs that `@dimah-s3/core` ships (`bundle-docs`). It runs in Node, so what it imports from `src/lib` stays free of JSX and the `@/` alias: [docs/agents/docs.md](../../docs/agents/docs.md#bundled-copy).

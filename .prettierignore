@@ -5,6 +5,9 @@ apps/docs/public/r/
 # fail on its spacing: fix the `.tegami/*.md` source instead.
 packages/*/CHANGELOG.md
 
+# Docs that @dimah-s3/core ships, written by its bundle-docs task
+packages/core/docs/
+
 # Generated Fuma Translate output
 packages/react/.translations/
 packages/react/src/translations/types.ts

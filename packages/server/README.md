@@ -7,6 +7,8 @@ in-process `api`, and `put` for server-side uploads.
 Full documentation: [s3.dimah.dev/docs/server](https://s3.dimah.dev/docs/server) ·
 [llms.txt](https://s3.dimah.dev/llms.txt)
 
+Docs that match the installed version ship with `@dimah-s3/core`: `node_modules/@dimah-s3/core/docs/README.md`.
+
 ## Install
 
 ```bash
