@@ -6,6 +6,8 @@ Optional prebuilt UI for `dimah-s3`, on top of `@dimah-s3/react` and
 Full documentation: [s3.dimah.dev/docs/ui](https://s3.dimah.dev/docs/ui) ·
 [llms.txt](https://s3.dimah.dev/llms.txt)
 
+Docs that match the installed version ship with `@dimah-s3/core`: `node_modules/@dimah-s3/core/docs/README.md`.
+
 ## Install
 
 ```bash

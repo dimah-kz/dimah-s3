@@ -31,6 +31,9 @@ templates/*/yarn.lock
 templates/*/bun.lock
 templates/*/bun.lockb
 
+# Docs that @dimah-s3/core ships, written by its bundle-docs task
+packages/core/docs/
+
 # Build outputs
 .next/
 out/

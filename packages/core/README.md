@@ -6,6 +6,8 @@ The protocol, typed fetch client, error catalog, and pure helpers shared by
 Full documentation: [s3.dimah.dev/docs/core](https://s3.dimah.dev/docs/core) ·
 [llms.txt](https://s3.dimah.dev/llms.txt)
 
+Docs that match the installed version ship with `@dimah-s3/core`: `node_modules/@dimah-s3/core/docs/README.md`.
+
 ## Install
 
 ```bash

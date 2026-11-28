@@ -15,12 +15,12 @@ dimah-s3 is a presign-first S3 toolkit for TypeScript: the server signs, and the
 
 Your training data may predate the installed version. 2.0 replaced most of the 1.x API, and each minor adds options.
 
-1. Read the installed version from `node_modules/@dimah-s3/server/package.json`, or from the package the app uses. In a monorepo, look in the workspace package that depends on it.
-2. Start at https://s3.dimah.dev/llms.txt. Add `.md` to any docs URL for its Markdown. https://s3.dimah.dev/llms-full.txt holds every page.
+1. Read the docs that match the installed version in `node_modules/@dimah-s3/core/docs/`. `@dimah-s3/core` ships them, and `README.md` there names the version and lists every page. In a monorepo, resolve the path from the workspace package that depends on dimah-s3.
+2. When that folder is missing (an older release, or `@dimah-s3/core` is not installed), start at https://s3.dimah.dev/llms.txt. Add `.md` to any docs URL for its Markdown. https://s3.dimah.dev/llms-full.txt holds every page.
 3. When the docs do not answer, read the type declarations in `node_modules/@dimah-s3/<package>/dist`.
 4. When neither answers, say so. Do not guess an API.
 
-The docs site describes the newest release. When the app is a major version behind (`npm view @dimah-s3/server version`), tell the user and point to the upgrade guide: https://s3.dimah.dev/docs/migration-2-0.
+The site describes the newest release, and the bundled docs describe the installed one. When the app is a major version behind (`npm view @dimah-s3/server version`), tell the user and point to the upgrade guide: https://s3.dimah.dev/docs/migration-2-0.
 
 ## Rules to keep
 
@@ -35,7 +35,7 @@ The docs site describes the newest release. When the app is a major version behi
 
 When dimah-s3 contradicts its docs, or the app needs a feature the library should own, tell the user. Do not hide it behind a silent workaround. A workaround in app code is fine when you name it as one and offer the report.
 
-Read https://s3.dimah.dev/docs/report-an-issue.md before you draft. It holds the full checklists and the form fields. In short:
+Read `report-an-issue.md` in the bundled docs, or https://s3.dimah.dev/docs/report-an-issue.md, before you draft. It holds the full checklists and the form fields. In short:
 
 1. **Rule out setup.** Check `DIMAH_S3_SECRET` (at least 32 characters, the same on every instance), the `S3_*` variables, `requestChecksumCalculation: "WHEN_REQUIRED"` on the `S3Client`, bucket CORS, a throw in the app's own `guard` or hooks, and mixed `@dimah-s3/*` versions.
 2. **Check that a feature belongs.** It is part of presigned upload, download, or delete, or the client, UI, `db()`, or share links around them. The app cannot build it with a hook, a plugin, or the AWS SDK without copying library internals. Other apps would need it too. Auth, quotas, list, copy, and image transforms stay in the app.

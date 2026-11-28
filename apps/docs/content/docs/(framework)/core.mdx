@@ -301,6 +301,22 @@ findSearchMatches("Café.pdf", "cafe"); // [[0, 4]]
 A blank search matches everything. `findSearchMatches` returns the
 `[start, end)` ranges of each match in the original name, for a highlight.
 
+## Bundled docs
+
+The package ships these docs as Markdown in `docs/`, for every `@dimah-s3/*`
+package. They match the installed version, so a coding agent in your app reads
+them offline.
+
+```txt
+node_modules/@dimah-s3/core/docs/
+  README.md    the version, and every page
+  quickstart.md
+  server/  react/  ui/  db/  share/
+```
+
+[Set up your coding agent](/docs/quickstart#set-up-your-coding-agent) to point
+it there.
+
 ## API Reference
 
 Import these types from `@dimah-s3/core`.

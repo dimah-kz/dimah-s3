@@ -19,9 +19,13 @@
  * 8. A package on a stable version has no beta wording (`@beta`, "2.0 beta")
  *    left in its `README.md`, nor in the starter READMEs the CLI ships. An
  *    npm README cannot change without a republish.
+ * 9. `@dimah-s3/core` ships the product docs in `docs/`: every page is in the
+ *    index, every link between pages and every #anchor resolves, no MDX
+ *    component that only renders on the site is left, and the total stays
+ *    under `DOCS_MAX_BYTES`. Every package README, the CLI excepted, names where the docs are.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,6 +55,12 @@ const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/;
 /** Wording that is only true while the line is a prerelease. */
 const BETA_WORDING = /@beta\b|\b2\.0 beta\b/i;
 const README_FILE = /^README\.md$/i;
+
+const CORE = "@dimah-s3/core";
+/** Ceiling for the docs a package ships. They were 0.9 MiB when this was set. */
+const DOCS_MAX_BYTES = 1536 * 1024;
+/** MDX components the Markdown pass must have replaced. */
+const DOCS_UNRENDERED = [/<DemoPreview\b/, /<ErrorCodeTable\b/, /<include>/];
 
 /** @type {string[]} */
 const failures = [];
@@ -280,6 +290,118 @@ async function importModule(file) {
   );
 }
 
+/** Markdown files under `dir`, as paths relative to it with `/` separators. */
+function markdownFiles(dir, base = dir) {
+  /** @type {string[]} */
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...markdownFiles(full, base));
+    else if (entry.name.endsWith(".md"))
+      out.push(toPosix(relative(base, full)));
+  }
+  return out.toSorted();
+}
+
+/**
+ * `@dimah-s3/core` ships the product docs in `docs/`, written by the
+ * `bundle-docs` task. Fails when a page is missing from the index, a link
+ * between pages is dead, a page still holds an MDX component that only
+ * renders on the site, or a site link is not absolute. Every other package's
+ * README, the CLI excepted, must name where the docs are.
+ */
+function checkBundledDocs() {
+  const core = packages.find(({ manifest }) => manifest.name === CORE);
+  if (!core) return;
+  const docsDir = join(core.dir, "docs");
+  if (!existsSync(docsDir)) {
+    fail(CORE, "docs/ is missing: run `pnpm build`, which runs `bundle-docs`");
+    return;
+  }
+
+  const files = markdownFiles(docsDir);
+  const readme = existsSync(join(docsDir, "README.md"))
+    ? read(join(docsDir, "README.md"))
+    : "";
+  if (!readme.includes(`\`@dimah-s3/*\` ${core.manifest.version}`)) {
+    fail(CORE, `docs/README.md does not name version ${core.manifest.version}`);
+  }
+
+  /** @type {Map<string, string>} */
+  const texts = new Map();
+  let bytes = 0;
+  for (const file of files) {
+    const text = read(join(docsDir, file));
+    texts.set(file, text);
+    bytes += Buffer.byteLength(text);
+  }
+  if (bytes > DOCS_MAX_BYTES) {
+    fail(
+      CORE,
+      `docs/ is ${Math.round(bytes / 1024)} KiB, over the ${DOCS_MAX_BYTES / 1024} KiB limit`,
+    );
+  }
+
+  /** @param {string} text */
+  const anchors = (text) =>
+    new Set([...text.matchAll(/\[#([^\]\s]+)\]/g)].map((match) => match[1]));
+  /** @type {Map<string, Set<string>>} */
+  const anchorsOf = new Map(
+    [...texts].map(([file, text]) => [file, anchors(text)]),
+  );
+  const link = /\]\(([^)\s]+)\)|href="([^"\s]+)"/g;
+
+  for (const [file, text] of texts) {
+    for (const marker of DOCS_UNRENDERED) {
+      if (marker.test(text)) {
+        fail(`${CORE} docs/${file}`, `still holds ${marker.source}`);
+      }
+    }
+    if (/\]\(\/|href="\//.test(text)) {
+      fail(`${CORE} docs/${file}`, "has a link that starts with `/`");
+    }
+    if (/localhost:\d+\/docs/.test(text)) {
+      fail(`${CORE} docs/${file}`, "links to a local docs server");
+    }
+
+    for (const match of text.matchAll(link)) {
+      const href = match[1] ?? match[2];
+      if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("#")) continue;
+      const [target, fragment] = href.split("#");
+      const resolved = posix.normalize(posix.join(posix.dirname(file), target));
+      if (!target.endsWith(".md")) continue;
+      if (!texts.has(resolved)) {
+        fail(`${CORE} docs/${file}`, `links to ${href}, which does not exist`);
+        continue;
+      }
+      if (fragment && !anchorsOf.get(resolved)?.has(fragment)) {
+        fail(
+          `${CORE} docs/${file}`,
+          `links to ${href}, which has no #${fragment}`,
+        );
+      }
+    }
+  }
+  for (const file of files) {
+    if (file !== "README.md" && !readme.includes(`](${file})`)) {
+      fail(CORE, `docs/README.md does not list ${file}`);
+    }
+  }
+
+  for (const { dir, manifest } of packages) {
+    // The CLI runs through npx, so no app has it in node_modules.
+    if (manifest.name === "@dimah-s3/cli") continue;
+    const path = join(dir, "README.md");
+    if (!existsSync(path)) continue;
+    if (!read(path).includes("node_modules/@dimah-s3/core/docs")) {
+      fail(
+        manifest.name,
+        "README.md does not name node_modules/@dimah-s3/core/docs",
+      );
+    }
+  }
+}
+
 const packages = publishedPackages();
 const versions = new Map(
   packages.map(({ manifest }) => [manifest.name, manifest.version]),
@@ -469,6 +591,9 @@ if (core) {
     }
   }
 }
+
+// 9. The docs `@dimah-s3/core` ships, and the pointers to them.
+checkBundledDocs();
 
 if (failures.length > 0) {
   console.error(`check:dist found ${failures.length} problem(s):`);

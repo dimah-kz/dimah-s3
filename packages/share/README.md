@@ -4,6 +4,8 @@ Share links for [dimah-s3](https://github.com/dimah-kz/dimah-s3), on top of [`@d
 
 **Docs:** [Share Links](https://s3.dimah.dev/docs/share) · [The Shared Page](https://s3.dimah.dev/docs/share/visitor-page) · [API](https://s3.dimah.dev/docs/share/api) · **Example:** [`examples/with-db`](../../examples/with-db)
 
+Docs that match the installed version ship with `@dimah-s3/core`: `node_modules/@dimah-s3/core/docs/README.md`.
+
 ## Install
 
 ```bash

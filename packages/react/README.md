@@ -5,6 +5,8 @@ Headless React hooks for S3 upload, download, and delete flows.
 Full documentation: [s3.dimah.dev/docs/react](https://s3.dimah.dev/docs/react) ·
 [llms.txt](https://s3.dimah.dev/llms.txt)
 
+Docs that match the installed version ship with `@dimah-s3/core`: `node_modules/@dimah-s3/core/docs/README.md`.
+
 ## Install
 
 ```bash

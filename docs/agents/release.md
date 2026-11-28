@@ -67,6 +67,8 @@ pnpm test
 pnpm check:dist
 ```
 
+`pnpm build` also runs `bundle-docs`, which writes the docs that `@dimah-s3/core` ships (`packages/core/docs`, git-ignored). `check:dist` fails when they are missing or dead-linked. The publish step runs the same task for `@dimah-s3/core`. See [docs.md](./docs.md#bundled-copy).
+
 When changing `templates/**` or template maintenance scripts, also run `pnpm templates:build`. Before the new version is on npm, use `pnpm templates:build -- --local`, which packs the workspace packages instead. CI runs the `--local` build for every template in `templates/catalog.json` and `next build` for every example when their inputs change.
 
 CI posts a Tegami release preview comment on the PR. `pnpm tegami pr preview --number <pr> --artifact <file>` builds the same preview locally; it reads the pull request from GitHub, so it needs one.

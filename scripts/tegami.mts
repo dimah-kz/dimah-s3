@@ -69,7 +69,11 @@ if (
 
 const active: ReleaseLine = line ?? { distTag: "latest" };
 
-/** Build each package (and its deps) via Turbo right before npm publish. */
+/**
+ * Build each package (and its deps) via Turbo right before npm publish.
+ * `bundle-docs` writes the docs that `@dimah-s3/core` ships. Other packages
+ * have no such script, so Turbo skips it for them.
+ */
 function buildOnPublish(): TegamiPlugin {
   return {
     name: "build-on-publish",
@@ -77,7 +81,7 @@ function buildOnPublish(): TegamiPlugin {
       // One command string: `pnpm` is a `.cmd` shim on Windows and needs
       // the shell, and an argument array with a shell is deprecated in Node.
       // `pkg.name` is a workspace package name.
-      execSync(`pnpm exec turbo run build --filter ${pkg.name}`, {
+      execSync(`pnpm exec turbo run build bundle-docs --filter ${pkg.name}`, {
         cwd: this.cwd,
         stdio: "inherit",
       });
