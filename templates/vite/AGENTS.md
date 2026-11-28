@@ -1,3 +1,13 @@
+<!-- BEGIN:dimah-s3-agent-rules -->
+
+# Working with dimah-s3
+
+Your training data may predate the installed dimah-s3 version. Check each API against the docs before you use it: start at https://s3.dimah.dev/llms.txt, and add `.md` to any docs URL for Markdown. Keep every `@dimah-s3/*` package on the same version.
+
+When dimah-s3 contradicts its docs, or this app needs a feature the library should own, tell the user instead of working around it in silence. Follow https://s3.dimah.dev/docs/report-an-issue.md to check it and draft the issue, and never file one without the user's yes.
+
+<!-- END:dimah-s3-agent-rules -->
+
 # dimah-s3
 
 Vite + React starter with [dimah-s3](https://s3.dimah.dev): Hono API via `@dimah-s3/server/hono`, `@dimah-s3/react` for the client, and `@dimah-s3/ui` for upload UI.

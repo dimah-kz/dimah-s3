@@ -43,7 +43,7 @@ A new generated key goes in `GENERATED_ENV_KEYS` with its generator, in every te
 
 ## Snapshot
 
-On CLI `build`, the snapshot script copies each catalog id from `templates/<id>/`, pins `@dimah-s3/*` to `^<cliVersion>` (the exact version when the CLI is a prerelease), and fails on `workspace:`, `catalog:`, or `@workspace/*`. It never copies local env files, and it fails when a template's `.env.example` does not list an empty `DIMAH_S3_SECRET` or when its `.gitignore` ignores a lockfile. Each starter's `AGENTS.md` is copied: it is written for the scaffolded app's coding agent.
+On CLI `build`, the snapshot script copies each catalog id from `templates/<id>/`, pins `@dimah-s3/*` to `^<cliVersion>` (the exact version when the CLI is a prerelease), and fails on `workspace:`, `catalog:`, or `@workspace/*`. It never copies local env files, and it fails when a template's `.env.example` does not list an empty `DIMAH_S3_SECRET`, when its `.gitignore` ignores a lockfile, or when a starter's `AGENTS.md` does not carry the `dimah-s3-agent-rules` block of the quickstart include, or its `CLAUDE.md` does not import `AGENTS.md`. Each starter's `AGENTS.md` is copied: it is written for the scaffolded app's coding agent.
 
 The script imports `src/snapshot/transform.ts` as source (Node strips the types). The published package is the bin and `dist/templates` only: no `exports["."]`, and no build helper in `dist`.
 

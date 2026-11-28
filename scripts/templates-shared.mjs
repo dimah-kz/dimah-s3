@@ -236,6 +236,66 @@ export function assertLockfilesNotIgnored(dir) {
   }
 }
 
+const AGENT_RULES_BEGIN = "<!-- BEGIN:dimah-s3-agent-rules -->";
+const AGENT_RULES_END = "<!-- END:dimah-s3-agent-rules -->";
+
+/** The docs page that shows the block to apps built by hand. */
+export const AGENT_RULES_DOCS_FILE = resolve(
+  repoRoot,
+  "apps/docs/content/_includes/agents/setup.mdx",
+);
+
+/**
+ * The `dimah-s3-agent-rules` block of a file, with the indentation a Markdown
+ * list adds removed.
+ * @param {string} path
+ */
+function readAgentRules(path) {
+  if (!existsSync(path)) throw new Error(`${path} is missing`);
+  const text = readFileSync(path, "utf8").replaceAll("\r\n", "\n");
+  const start = text.indexOf(AGENT_RULES_BEGIN);
+  const end = text.indexOf(AGENT_RULES_END, start);
+  if (start === -1 || end === -1) {
+    throw new Error(`${path} must contain the ${AGENT_RULES_BEGIN} block`);
+  }
+  const indent = /[ \t]*$/.exec(text.slice(0, start))?.[0] ?? "";
+  return text
+    .slice(start, end + AGENT_RULES_END.length)
+    .split("\n")
+    .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line))
+    .join("\n");
+}
+
+/**
+ * Fails unless every starter's `AGENTS.md` carries the `dimah-s3-agent-rules`
+ * block that the quickstart shows (`AGENT_RULES_DOCS_FILE`), and its
+ * `CLAUDE.md` imports `AGENTS.md`, which Claude Code does not read otherwise.
+ * The block sends the app's coding agent to the docs and to the issue rules on
+ * `/docs/report-an-issue`.
+ * @param {string[]} dirs
+ * @param {string} [docsFile]
+ */
+export function assertAgentRules(dirs, docsFile = AGENT_RULES_DOCS_FILE) {
+  const expected = readAgentRules(docsFile);
+  for (const dir of dirs) {
+    const path = join(dir, "AGENTS.md");
+    if (readAgentRules(path) !== expected) {
+      throw new Error(
+        `${path}: its dimah-s3-agent-rules block differs from ${docsFile}`,
+      );
+    }
+    const claude = join(dir, "CLAUDE.md");
+    if (
+      !existsSync(claude) ||
+      !/^@AGENTS\.md\s*$/m.test(readFileSync(claude, "utf8"))
+    ) {
+      throw new Error(
+        `${claude} must import AGENTS.md with an @AGENTS.md line`,
+      );
+    }
+  }
+}
+
 /**
  * Writes `.env` from `.env.example` when it is missing, with
  * `DIMAH_S3_SECRET` set to `secret`. An existing `.env` is left alone.

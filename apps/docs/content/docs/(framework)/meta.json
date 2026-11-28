@@ -16,6 +16,8 @@
     "i18n",
     "---Reference---",
     "cli",
-    "core"
+    "core",
+    "---Help---",
+    "report-an-issue"
   ]
 }

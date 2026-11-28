@@ -33,6 +33,12 @@ Or add it to an existing app with the [Quickstart](https://s3.dimah.dev/docs/qui
 [Comparison](https://s3.dimah.dev/docs/comparison) ·
 [llms.txt](https://s3.dimah.dev/llms.txt) (coding agents)
 
+Agent skill for coding agents in your app:
+
+```bash
+npx skills add dimah-kz/dimah-s3
+```
+
 ## Upgrading from 1.x
 
 Follow the [upgrade guide](https://s3.dimah.dev/docs/migration-2-0). 1.x is no
@@ -41,7 +47,7 @@ branch and its docs at [v1.s3.dimah.dev](https://v1.s3.dimah.dev/docs).
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). Report vulnerabilities via [SECURITY.md](./SECURITY.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Before you open an issue, see [Report an issue](https://s3.dimah.dev/docs/report-an-issue). Report vulnerabilities via [SECURITY.md](./SECURITY.md).
 
 ## License
 
