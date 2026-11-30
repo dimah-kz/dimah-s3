@@ -80,23 +80,26 @@ Add the new file to `schema` in `drizzle.config.ts`.
 
 With a PostgreSQL schema, such as `DimahS3Share.names.schema("storage")`,
 two generated files would each declare `storageSchema`, and `drizzle-kit`
-stops at "There's a duplicate schema name". Generate both libraries into
-one file with `generateSchema` from `@dimah-s3/db/cli`, which declares the
-schema once:
+stops at "There's a duplicate schema name". Pass both clients to `runCli`
+from `@dimah-s3/db/cli` instead, which generates them into one file and
+declares the schema once:
 
-```ts title="scripts/dimah-s3-schema.ts"
-import { writeFileSync } from "node:fs";
+```ts title="scripts/dimah-s3.ts"
 import { DimahS3Db } from "@dimah-s3/db";
 import { drizzleAdapter } from "@dimah-s3/db/adapters/drizzle";
-import { generateSchema } from "@dimah-s3/db/cli";
+import { runCli } from "@dimah-s3/db/cli";
 import { DimahS3Share } from "@dimah-s3/share";
 
 const adapter = drizzleAdapter({ db: undefined, provider: "postgresql" });
-const { code } = generateSchema([
+await runCli([
   DimahS3Db.names.schema("storage").client(adapter),
   DimahS3Share.names.schema("storage").client(adapter),
 ]);
-writeFileSync("db/dimah-s3.ts", code);
+```
+
+```bash
+npx tsx scripts/dimah-s3.ts generate latest -o db/dimah-s3.ts
+npx drizzle-kit push
 ```
 
 Then list only `db/dimah-s3.ts` in `drizzle.config.ts`, and pass its
