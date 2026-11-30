@@ -1,15 +1,24 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DimahS3Db, migrate as migrateDb } from "@dimah-s3/db";
 import { drizzleAdapter } from "@dimah-s3/db/adapters/drizzle";
 import { kyselyAdapter } from "@dimah-s3/db/adapters/kysely";
-import { generateSchema } from "@dimah-s3/db/cli";
+import { generateSchema, runCli } from "@dimah-s3/db/cli";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DimahS3Share } from "@/fuma-db";
 import { migrate } from "@/migrate";
 import { createShareStore } from "@/store/create-share-store";
@@ -63,6 +72,31 @@ describe("Drizzle with db and share on one instance", () => {
     expect(code).toContain('storageSchema.table("storage_object"');
     expect(code).toContain('storageSchema.table("share_link"');
     expect(code.match(/export const relations =/g)).toHaveLength(1);
+  });
+
+  it("generates both into that file with runCli", async () => {
+    const adapter = drizzleAdapter({ db: undefined, provider: "postgresql" });
+    const clients = [
+      DimahS3Db.names.schema("storage").client(adapter),
+      DimahS3Share.names.schema("storage").client(adapter),
+    ];
+    const dir = mkdtempSync(join(tmpdir(), "dimah-s3-cli-"));
+    const output = join(dir, "dimah-s3.ts");
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      await runCli(clients, [
+        "node",
+        "dimah-s3",
+        "generate",
+        "latest",
+        "-o",
+        output,
+      ]);
+      expect(readFileSync(output, "utf8")).toBe(generateSchema(clients).code);
+    } finally {
+      log.mockRestore();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("reads both schemas through merged relations", async () => {

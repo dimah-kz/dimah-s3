@@ -22,8 +22,16 @@ declare const __DIMAH_S3_SHARE_VERSION__: string;
  * ```
  *
  * `node scripts/dimah-s3-share.mts generate latest -o db/dimah-s3-share.ts`
+ *
+ * To write db and share into one file, as a shared PostgreSQL schema needs,
+ * pass both to `runCli` from `@dimah-s3/db/cli`.
+ *
+ * @param argv - the command line, `process.argv` by default
  */
-export function runCli(client: DimahS3ShareClient): Promise<void> {
+export function runCli(
+  client: DimahS3ShareClient,
+  argv?: string[],
+): Promise<void> {
   const { main } = createCli({
     db: client,
     command: "dimah-s3-share",
@@ -31,5 +39,5 @@ export function runCli(client: DimahS3ShareClient): Promise<void> {
     version: __DIMAH_S3_SHARE_VERSION__,
   });
 
-  return main();
+  return main(argv);
 }

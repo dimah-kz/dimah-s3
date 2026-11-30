@@ -62,11 +62,11 @@
   },
   "dependencies": {
     "@dimah-s3/core": "workspace:*",
-    "fumadb": "~0.8.0",
+    "fumadb": "~0.9.0",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/client-s3": "^3.1181.0",
     "@dimah-s3/db": "workspace:*",
     "@dimah-s3/react": "workspace:*",
     "@dimah-s3/server": "workspace:*",
