@@ -1,3 +1,19 @@
+## @dimah-s3/db@2.6.0
+
+### Built on FumaDB 0.9
+
+`@dimah-s3/db` and `@dimah-s3/share` depend on `fumadb` `~0.9.0`. The adapters from `@dimah-s3/db/adapters/*` are FumaDB 0.9's.
+
+- **Your own `fumadb`.** If your app depends on `fumadb` itself, move it to 0.9 as well. FumaDB 0.9 runs an `updateMany` only once it is awaited.
+
+### One CLI for db and share
+
+`runCli` from `@dimah-s3/db/cli` takes a list of clients, such as `runCli([dimahS3Db, dimahS3Share])`, so a shared PostgreSQL schema no longer needs a script of its own around `generateSchema`. [runCli](https://s3.dimah.dev/docs/db/setup#runcli).
+
+- **`generate`.** Writes every client into one file, `./db/dimah-s3.ts` by default, and declares a shared PostgreSQL schema once, so `drizzle-kit` accepts it.
+- **`migrate`.** Migrates each client in order. `latest` applies to every client; otherwise pass one version per client, in the order of the list.
+- **`argv`.** `runCli` from `@dimah-s3/db/cli` and `@dimah-s3/share/cli` take an optional command line, `process.argv` by default.
+
 ## @dimah-s3/db@2.4.0
 
 ### onFolderDeleted runs once
