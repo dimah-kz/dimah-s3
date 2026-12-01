@@ -77,9 +77,13 @@ A successful response also sends `Content-Type`, `Content-Disposition`, and
 ### Inline display
 
 Proxy mode uses the presign-mode allow-list minus `application/pdf`, because
-the `sandbox` CSP stops the PDF viewer in Chromium. To show PDFs inline, use
-presign mode, or serve `/file` from a separate origin and list
-`application/pdf` in `download.inlineTypes`.
+Safari does not show a PDF that carries the `sandbox` CSP inside an iframe,
+and before Safari 18.4 not in a tab of its own either. Chromium-based browsers
+show it. Serving `/file` from another origin does not help, because the
+response still carries `sandbox`. To show PDFs inline in every browser,
+including in [`ObjectPreview`](/docs/ui/components/object-preview), use
+presign mode. If you list `application/pdf` in proxy mode anyway, Safari shows
+an empty frame wherever the PDF is embedded.
 
 ```ts
 download: {

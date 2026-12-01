@@ -102,7 +102,7 @@ Render the preview in place, such as in a side panel, with `ObjectPreview`:
 | Other | Anything else     | A panel with the file's icon, name, and size, and Download for `download` |
 
 - **The server decides.** A file opens in the browser only when its type is on the route's [`inlineTypes`](/docs/server/routes#download). Anything else shows the panel, even an image. SVG and HTML stay off the list unless you add them.
-- **Proxy mode leaves PDF out.** A route in [proxy mode](/docs/server/file-proxy#inline-display) shows PDFs inline only when you list `application/pdf`.
+- **Preview PDFs in presign mode.** A route in [proxy mode](/docs/server/file-proxy#inline-display) leaves `application/pdf` out of `inlineTypes`, and even when you list it, Safari shows an empty frame for a PDF from `/file`.
 - **Mobile PDF.** A browser without an inline PDF viewer (`navigator.pdfViewerEnabled` is `false`) gets Open in new tab.
 - **Text needs CORS.** The start of a text file is read with `fetch`, so in presign mode the bucket's CORS rules must allow `GET` from your app, as the [provider guides](/docs/providers) set up.
 - **A file the browser cannot play**, such as an MKV video, shows the panel.
