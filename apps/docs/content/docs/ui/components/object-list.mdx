@@ -1,6 +1,6 @@
 ---
 title: Object List
-description: File browser for useObjectList, with folders, list and grid views, search, sort, selection, move, upload, thumbnails, and a file menu.
+description: File browser for useObjectList, with folders, list and grid views, search, sort, selection, move, upload, thumbnails, previews, and a file menu.
 ---
 
 import { ObjectListDemo } from "@/components/demos/object-list-demo";
@@ -158,7 +158,7 @@ Change part of every entry with a `render*` prop. Each receives the entry:
 ```tsx
 <ObjectList
   list={list}
-  onOpenItem={(file) => openPreview(file)}
+  onOpenItem={(file) => openDetails(file)}
   renderMeta={(entry) =>
     entry.kind === "file" && entry.item.shared ? <Badge>Shared</Badge> : null
   }
@@ -168,7 +168,7 @@ Change part of every entry with a `render*` prop. Each receives the entry:
   renderActions={(entry) =>
     entry.kind === "file" ? (
       <ObjectListEntryMenu
-        actions={[{ label: "Details", onClick: () => openPreview(entry.item) }]}
+        actions={[{ label: "Details", onClick: () => openDetails(entry.item) }]}
       />
     ) : null
   }
@@ -205,6 +205,26 @@ its row or tile comes into view, and signed again before the URL expires. Its
 type, or its extension, decides: PNG, JPEG, GIF, WebP, AVIF, SVG, BMP, and
 ICO. A `previewUrl` from `getFile` wins. Pass `api` with the route when there
 is no `S3Provider`.
+
+## Preview
+
+Pass `preview` with the route that signs downloads, and a file opens in
+[`ObjectPreviewDialog`](/docs/ui/components/object-preview) when it is clicked
+or opened with Enter:
+
+```tsx
+<ObjectList
+  list={list}
+  download={download}
+  thumbnails={{ route: "files" }}
+  preview={{ route: "files" }}
+/>
+```
+
+Previous, Next, and the arrow keys move through the loaded files, and the
+dialog's Download uses `download`. Closing it focuses the row of the file it
+showed last. `preview` also takes the dialog's `kinds`, `maxTextBytes`, and
+`render`. A file opens one way: pass `preview` or `onOpenItem`, not both.
 
 ## Search and sort
 
@@ -405,7 +425,7 @@ The entries are one tab stop, so a long folder takes one Tab.
 | ArrowUp / ArrowDown     | Move between entries (by row in the grid)                  |
 | ArrowLeft / ArrowRight  | List: the row's checkbox, name, and menu. Grid: next tile  |
 | Home / End              | First or last entry                                        |
-| Enter                   | Open the folder, or call `onOpenItem`                      |
+| Enter                   | Open the folder, the file's preview, or call `onOpenItem`  |
 | Space                   | Toggle the focused entry. With Shift: the range            |
 | Ctrl+A / Cmd+A          | Select every loaded entry                                  |
 | Escape                  | Clear the selection                                        |
@@ -434,6 +454,7 @@ checkbox and menu have, so Tab stays on the entry.
 | `defaultView`       | `"list" \| "grid"`               | `"list"`                                         | Starting view                                             |
 | `onViewChange`      | `(view) => void`                 | —                                                | Runs when the view changes                                |
 | `onOpenItem`        | `(item) => void`                 | —                                                | Runs when a file is clicked or opened with Enter          |
+| `preview`           | `ObjectListPreview`              | —                                                | Opens files in a preview dialog. Not with `onOpenItem`    |
 | `thumbnails`        | `{ route, api? }`                | —                                                | Signs image thumbnails through this route                 |
 | `onDeleted`         | `(result: DeleteResult) => void` | —                                                | Runs after each confirmed delete                          |
 | `rootLabel`         | `string`                         | `"Files"`                                        | Root breadcrumb label and the list's accessible name      |

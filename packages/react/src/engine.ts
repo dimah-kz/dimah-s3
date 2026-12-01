@@ -63,6 +63,14 @@ export type {
   ObjectListUsageData,
 } from "./list/types";
 
+// ─── Preview ─────────────────────────────────────────────────────────────────
+export {
+  resolvePreviewKind,
+  OBJECT_PREVIEW_KINDS,
+  type ObjectPreviewKind,
+  type ResolvePreviewKindInput,
+} from "./helpers/preview-kind";
+
 // ─── Formatting ──────────────────────────────────────────────────────────────
 export {
   formatAcceptLabels,

@@ -47,6 +47,8 @@ describe("@dimah-s3/ui", () => {
       "ObjectListUsage",
       "ObjectListUsageMeter",
       "ObjectListViewToggle",
+      "ObjectPreview",
+      "ObjectPreviewDialog",
       "StatusAttachment",
       "Toaster",
       "Upload",

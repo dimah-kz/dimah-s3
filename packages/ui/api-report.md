@@ -463,10 +463,12 @@ import type {
   DropTargetProps,
   ObjectListEntry,
   ObjectListFolder,
+  ObjectPreviewKind,
   UseDeleteReturn,
   UseDownloadReturn,
   UseObjectListReturn,
   UseObjectListSelectionReturn,
+  UseObjectPreviewReturn,
   UseUploadReturn,
 } from "@dimah-s3/react";
 export type ObjectListView = "list" | "grid";
@@ -480,6 +482,13 @@ export type ObjectListRenderers<TItem> = {
 export type ObjectListThumbnails = {
   route: S3RouteName;
   api?: S3Api;
+};
+export type ObjectListPreview = {
+  route: S3RouteName;
+  api?: S3Api;
+  kinds?: readonly ObjectPreviewKind[];
+  maxTextBytes?: number;
+  render?: (preview: UseObjectPreviewReturn) => ReactNode | undefined;
 };
 export type ObjectListFeedback = {
   type: "success" | "error" | "info";
@@ -974,11 +983,21 @@ import type {
 } from "@dimah-s3/react";
 import {
   type ObjectListPaginationMode,
+  type ObjectListPreview,
   type ObjectListRenderers,
   type ObjectListThumbnails,
   type ObjectListView,
 } from "./object-list-context.js";
 import { type ObjectListCommands } from "./object-list-commands.js";
+type ObjectListOpenProps<TItem> =
+  | {
+      onOpenItem?: (item: TItem) => void;
+      preview?: never;
+    }
+  | {
+      onOpenItem?: never;
+      preview: ObjectListPreview;
+    };
 export type ObjectListProps<TItem> = ObjectListRenderers<TItem> & {
   list: UseObjectListReturn<TItem>;
   selection?: UseObjectListSelectionReturn<TItem>;
@@ -990,7 +1009,6 @@ export type ObjectListProps<TItem> = ObjectListRenderers<TItem> & {
   view?: ObjectListView;
   defaultView?: ObjectListView;
   onViewChange?: (view: ObjectListView) => void;
-  onOpenItem?: (item: TItem) => void;
   thumbnails?: ObjectListThumbnails;
   onDeleted?: (result: DeleteResult) => void;
   rootLabel?: string;
@@ -1004,7 +1022,7 @@ export type ObjectListProps<TItem> = ObjectListRenderers<TItem> & {
   maxHeight?: number | string;
   className?: string;
   children?: ReactNode;
-};
+} & ObjectListOpenProps<TItem>;
 export declare function ObjectList<TItem>({
   list,
   selection,
@@ -1017,6 +1035,7 @@ export declare function ObjectList<TItem>({
   defaultView,
   onViewChange,
   onOpenItem,
+  preview,
   thumbnails,
   onDeleted,
   rootLabel,
@@ -1119,6 +1138,97 @@ export declare function ObjectImage({
       | undefined
     >
   | null;
+```
+
+## `components/dimah-s3/preview/object-preview-dialog.d.ts`
+
+```ts
+import { type ReactNode } from "react";
+import type { S3Api, S3RouteName } from "@dimah-s3/core";
+import {
+  type AnyDownloadReturn,
+  type ObjectPreviewKind,
+  type UseObjectPreviewReturn,
+} from "@dimah-s3/react";
+export type ObjectPreviewFile = {
+  objectKey: string;
+  fileName?: string;
+  contentType?: string | null;
+  fileSize?: number | null;
+};
+export type ObjectPreviewDialogProps = {
+  route: S3RouteName;
+  api?: S3Api;
+  file: ObjectPreviewFile | null;
+  onOpenChange: (open: boolean) => void;
+  download?: AnyDownloadReturn;
+  onPrevious?: () => void;
+  onNext?: () => void;
+  position?: {
+    index: number;
+    count: number;
+  };
+  kinds?: readonly ObjectPreviewKind[];
+  maxTextBytes?: number;
+  render?: (preview: UseObjectPreviewReturn) => ReactNode | undefined;
+  actions?: ReactNode;
+  finalFocus?: () => HTMLElement | null;
+  className?: string;
+};
+export declare function ObjectPreviewDialog({
+  route,
+  api,
+  file,
+  onOpenChange,
+  download,
+  onPrevious,
+  onNext,
+  position,
+  kinds,
+  maxTextBytes,
+  render,
+  actions,
+  finalFocus,
+  className,
+}: ObjectPreviewDialogProps): import("react").JSX.Element;
+```
+
+## `components/dimah-s3/preview/object-preview.d.ts`
+
+```ts
+import type { ComponentProps, ReactNode } from "react";
+import type { S3Api, S3RouteName } from "@dimah-s3/core";
+import {
+  type AnyDownloadReturn,
+  type ObjectPreviewKind,
+  type UseObjectPreviewReturn,
+} from "@dimah-s3/react";
+export type ObjectPreviewProps = Omit<ComponentProps<"div">, "children"> & {
+  route: S3RouteName;
+  objectKey: string | null;
+  api?: S3Api;
+  fileName?: string;
+  contentType?: string | null;
+  fileSize?: number | null;
+  kinds?: readonly ObjectPreviewKind[];
+  maxTextBytes?: number;
+  download?: AnyDownloadReturn;
+  render?: (preview: UseObjectPreviewReturn) => ReactNode | undefined;
+};
+export declare function ObjectPreview({
+  route,
+  objectKey,
+  api,
+  fileName,
+  contentType,
+  fileSize,
+  kinds,
+  maxTextBytes,
+  download,
+  render,
+  className,
+  ...props
+}: ObjectPreviewProps): import("react").JSX.Element;
 ```
 
 ## `components/dimah-s3/share/share-link-dialog.d.ts`
@@ -1624,6 +1734,15 @@ export {
   type ObjectCardProps,
 } from "./components/dimah-s3/preview/object-card.js";
 export {
+  ObjectPreview,
+  type ObjectPreviewProps,
+} from "./components/dimah-s3/preview/object-preview.js";
+export {
+  ObjectPreviewDialog,
+  type ObjectPreviewDialogProps,
+  type ObjectPreviewFile,
+} from "./components/dimah-s3/preview/object-preview-dialog.js";
+export {
   Download,
   useDownloadContext,
   type DownloadProps,
@@ -1677,6 +1796,7 @@ export {
   type ObjectListContextValue,
   type ObjectListFeedback,
   type ObjectListPaginationMode,
+  type ObjectListPreview,
   type ObjectListRenderers,
   type ObjectListThumbnails,
   type ObjectListView,

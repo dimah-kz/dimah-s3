@@ -12,7 +12,10 @@ import type { fileQuerySchema } from "@dimah-s3/core/schema";
 import type * as z from "zod";
 import { headObjectOrNotFound } from "@/helpers/head-object";
 import { authorizeDownload } from "@/helpers/authorize-download";
-import { resolveObjectDisposition } from "@/helpers/inline-types";
+import {
+  resolveObjectDisposition,
+  servedContentType,
+} from "@/helpers/inline-types";
 import { awsStatus, isAwsNotFound } from "@/helpers/aws-errors";
 import { openObject } from "@/helpers/open-target";
 import { runOperation } from "@/operations/run-operation";
@@ -133,7 +136,7 @@ export async function streamObject(
   });
   headers.set(
     "Content-Type",
-    sent.contentType ?? output.ContentType ?? "application/octet-stream",
+    servedContentType(sent, output.ContentType) ?? "application/octet-stream",
   );
   headers.set("Content-Disposition", sent.header);
   if (output.ContentLength !== undefined) {

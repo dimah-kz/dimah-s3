@@ -46,13 +46,16 @@ Fields marked `?` are optional.
 
 Return the `disposition` you signed. In presign mode, return the `expiresIn`
 you actually signed: [`useObjectUrl`](/docs/react/hooks/object-url) uses it to
-refresh the URL before it expires. Leave it out in proxy mode.
+refresh the URL before it expires. Leave it out in proxy mode. Return the
+object's `contentType` from HeadObject so
+[`useObjectPreview`](/docs/react/hooks/object-preview) knows how to show it.
 
-| Property      | Type                       | Description                                                |
-| ------------- | -------------------------- | ---------------------------------------------------------- |
-| `key`         | `string`                   | Object key                                                 |
-| `bucket`      | `string`                   | Target bucket                                              |
-| `disposition` | `"inline" \| "attachment"` | `Content-Disposition` on the signed or proxied GET         |
-| `mode`        | `"presign" \| "proxy"`     | A signed S3 URL, or a same-origin URL your backend streams |
-| `url`         | `string`                   | The URL the browser fetches                                |
-| `expiresIn`   | `number`                   | `presign` only. URL lifetime in seconds                    |
+| Property       | Type                       | Description                                                |
+| -------------- | -------------------------- | ---------------------------------------------------------- |
+| `key`          | `string`                   | Object key                                                 |
+| `bucket`       | `string`                   | Target bucket                                              |
+| `disposition`  | `"inline" \| "attachment"` | `Content-Disposition` on the signed or proxied GET         |
+| `mode`         | `"presign" \| "proxy"`     | A signed S3 URL, or a same-origin URL your backend streams |
+| `url`          | `string`                   | The URL the browser fetches                                |
+| `expiresIn`    | `number`                   | `presign` only. URL lifetime in seconds                    |
+| `contentType?` | `string`                   | The `Content-Type` the URL serves                          |

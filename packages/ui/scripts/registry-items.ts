@@ -91,6 +91,17 @@ const downloadFiles: RegistryFile[] = [
   ...toastContentFiles,
 ];
 
+/** `ObjectPreview` and its dialog, with the Download button they offer. */
+const previewFiles: RegistryFile[] = [
+  sourceFile("components/dimah-s3/preview/object-preview.tsx"),
+  sourceFile("components/dimah-s3/preview/object-preview-frame.tsx"),
+  sourceFile("components/dimah-s3/preview/object-preview-dialog.tsx"),
+  sourceFile("components/dimah-s3/attachment/file-type-glyph.tsx"),
+  sourceFile("components/dimah-s3/download/download.tsx"),
+  sourceFile("components/dimah-s3/download/download-trigger.tsx"),
+  sourceFile("lib/is-field-target.ts", "registry:lib"),
+];
+
 const deleteFiles: RegistryFile[] = [
   sourceFile("components/dimah-s3/delete/delete.tsx"),
   sourceFile("components/dimah-s3/delete/delete-trigger.tsx"),
@@ -115,6 +126,7 @@ const objectListFiles: RegistryFile[] = [
   sourceFile("components/dimah-s3/list/object-list-rename.tsx"),
   sourceFile("components/dimah-s3/list/object-list-delete.tsx"),
   sourceFile("components/dimah-s3/list/object-list-move.tsx"),
+  sourceFile("components/dimah-s3/list/object-list-preview.tsx"),
   sourceFile("components/dimah-s3/list/object-list-feedback.tsx"),
   sourceFile(
     "components/dimah-s3/list/object-list-commands.ts",
@@ -160,6 +172,18 @@ const componentDependencies = [
   "cn",
   "lucide-react",
 ] as const;
+
+/** `useObjectPreview` is new in `@dimah-s3/react` 2.7.0. */
+const previewReactDependency = "@dimah-s3/react@^2.7.0";
+
+/** `dependencies` with the `@dimah-s3/react` range the preview files need. */
+function withPreviewReact(dependencies: readonly string[]): string[] {
+  return dependencies.map((dependency) =>
+    dependency.startsWith("@dimah-s3/react@")
+      ? previewReactDependency
+      : dependency,
+  );
+}
 
 /** Theme tokens that `--dimah-s3-*` and the `*-dimah-s3-*` utilities cover. */
 const themeTokens = [
@@ -356,6 +380,17 @@ export const components: Registry["items"] = [
     ),
   },
   {
+    name: "object-preview",
+    type: "registry:component",
+    title: "Object Preview",
+    description:
+      "Preview of a stored object without saving it: image, video, audio, the browser's PDF viewer, or the start of a text file, inline or in a dialog with Previous and Next.",
+    ...glyphInstallMeta,
+    dependencies: withPreviewReact(glyphInstallMeta.dependencies),
+    registryDependencies: ["button", "dialog", "empty", "spinner", "tooltip"],
+    files: files(previewFiles),
+  },
+  {
     name: "download",
     type: "registry:component",
     title: "Download",
@@ -384,12 +419,14 @@ export const components: Registry["items"] = [
     type: "registry:component",
     title: "Object List",
     description:
-      "Composable file and folder browser: list and grid views, search, sort, folders, selection with bulk move and delete, drop upload with folders, image thumbnails, and a file menu.",
+      "Composable file and folder browser: list and grid views, search, sort, folders, selection with bulk move and delete, drop upload with folders, image thumbnails, a file preview dialog, and a file menu.",
     ...glyphInstallMeta,
+    dependencies: withPreviewReact(glyphInstallMeta.dependencies),
     registryDependencies: [...objectListRegistryDependencies],
     files: files(
       objectListFiles,
       [objectImageFile],
+      previewFiles,
       uploadFamilyFiles,
       downloadFiles,
       deleteFiles,
@@ -426,7 +463,10 @@ export const components: Registry["items"] = [
     description:
       "The page a share link opens: password form, the shared file with its download, or the shared folder in a read-only Object List, and a message for a link that does not open.",
     ...glyphInstallMeta,
-    dependencies: [...glyphInstallMeta.dependencies, shareDependency],
+    dependencies: [
+      ...withPreviewReact(glyphInstallMeta.dependencies),
+      shareDependency,
+    ],
     registryDependencies: [
       ...objectListRegistryDependencies,
       "alert",
@@ -437,6 +477,7 @@ export const components: Registry["items"] = [
       [sourceFile("components/dimah-s3/share/shared-view.tsx"), announcerFile],
       objectListFiles,
       [objectImageFile],
+      previewFiles,
       uploadFamilyFiles,
       downloadFiles,
       deleteFiles,

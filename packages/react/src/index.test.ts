@@ -18,6 +18,7 @@ describe("@dimah-s3/react", () => {
       "useFormatSpeed",
       "useObjectList",
       "useObjectListSelection",
+      "useObjectPreview",
       "useObjectUrl",
       "useRouteUploadPolicy",
       "useS3Api",

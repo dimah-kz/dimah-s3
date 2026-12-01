@@ -2653,6 +2653,63 @@ describe("ObjectList", () => {
     });
   });
 
+  describe("preview", () => {
+    it("opens a file in the preview dialog and moves through the files", async () => {
+      const user = userEvent.setup();
+      const { api } = renderList({
+        props: ({ api }) => ({
+          selection: undefined,
+          preview: { route: ROUTE, api },
+        }),
+      });
+      await settle();
+
+      await user.click(trigger("a.txt"));
+      const dialog = await screen.findByRole("dialog", { name: "a.txt" });
+      expect(within(dialog).getByText("100 B · 1 of 2")).toBeDefined();
+      // The route signs attachments, so the file shows its panel.
+      expect(
+        await within(dialog).findByText(/No preview available/),
+      ).toBeDefined();
+      expect(api.download).toHaveBeenCalledWith(
+        expect.objectContaining({ key: "a.txt", disposition: "inline" }),
+      );
+      const previous = within(dialog).getByRole("button", {
+        name: "Previous file",
+      });
+      expect(previous.getAttribute("aria-disabled")).toBe("true");
+
+      await user.click(
+        within(dialog).getByRole("button", { name: "Next file" }),
+      );
+      expect(screen.getByRole("dialog", { name: "b.txt" })).toBeDefined();
+      expect(within(dialog).getByText("200 B · 2 of 2")).toBeDefined();
+
+      await user.keyboard("{ArrowLeft}");
+      expect(screen.getByRole("dialog", { name: "a.txt" })).toBeDefined();
+      await user.keyboard("{ArrowRight}");
+
+      await user.click(within(dialog).getByRole("button", { name: "Close" }));
+      await vi.waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBeNull();
+      });
+      expect(document.activeElement).toBe(trigger("b.txt"));
+    });
+
+    it("rejects onOpenItem beside preview", () => {
+      const list = {} as ObjectListProps<Item>["list"];
+      const element = (
+        // @ts-expect-error A file opens one way: `preview` or `onOpenItem`.
+        <ObjectList
+          list={list}
+          preview={{ route: ROUTE }}
+          onOpenItem={() => {}}
+        />
+      );
+      expect(element.props).toHaveProperty("preview");
+    });
+  });
+
   it("puts entries off screen out of layout with content-visibility", async () => {
     renderList();
     await settle();

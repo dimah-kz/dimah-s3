@@ -28,7 +28,8 @@ export function AvatarImage({ objectKey }: { objectKey: string | null }) {
 ```
 
 For a ready-made image with loading and error states, use
-[`ObjectImage`](/docs/ui/components/object-image).
+[`ObjectImage`](/docs/ui/components/object-image). To show any file the
+browser can, use [`useObjectPreview`](/docs/react/hooks/object-preview).
 
 ## Keys
 
@@ -70,11 +71,13 @@ again.
 
 ### Return
 
-| Property    | Type               | Description                                                            |
-| ----------- | ------------------ | ---------------------------------------------------------------------- |
-| `url`       | `string \| null`   | Presigned or proxy URL for `objectKey`. `null` until it is signed      |
-| `objectKey` | `string \| null`   | The key this state belongs to, or `null` without a key                 |
-| `expiresAt` | `number \| null`   | When `url` stops working, in ms since the epoch. `null` for proxy URLs |
-| `isLoading` | `boolean`          | `true` while a request for `objectKey` is in flight                    |
-| `error`     | `APIError \| null` | The last error for `objectKey`                                         |
-| `refresh`   | `() => void`       | Drops the cached URL and signs again                                   |
+| Property      | Type                               | Description                                                                                           |
+| ------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `url`         | `string \| null`                   | Presigned or proxy URL for `objectKey`. `null` until it is signed                                     |
+| `objectKey`   | `string \| null`                   | The key this state belongs to, or `null` without a key                                                |
+| `expiresAt`   | `number \| null`                   | When `url` stops working, in ms since the epoch. `null` for proxy URLs                                |
+| `disposition` | `"inline" \| "attachment" \| null` | The disposition `url` carries. The server keeps `inline` only for a type on the route's `inlineTypes` |
+| `contentType` | `string \| null`                   | The type `url` serves, as the server reports it. `null` when it sends none                            |
+| `isLoading`   | `boolean`                          | `true` while a request for `objectKey` is in flight                                                   |
+| `error`       | `APIError \| null`                 | The last error for `objectKey`                                                                        |
+| `refresh`     | `() => void`                       | Drops the cached URL and signs again                                                                  |
