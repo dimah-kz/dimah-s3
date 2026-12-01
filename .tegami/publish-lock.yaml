@@ -1,37 +1,38 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/server\":\n    type: patch\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Current dependencies\n\n`@dimah-s3/server` and the starters that `@dimah-s3/cli` scaffolds move to the latest patch and minor releases of their dependencies.\n\n- **`@dimah-s3/server`** depends on `@aws-sdk/s3-presigned-post` and `@aws-sdk/s3-request-presigner` `^3.1181.0`.\n- **`@dimah-s3/cli`** scaffolds the Next.js, Vite, and Hono starters with `lucide-react` `^1.84.0`.\n"
-    filename: 2026-11-30-dependency-updates.md
+  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: minor\n---\n\n### Download responses carry the object's type\n\n`DownloadPresignResponse` has an optional `contentType`: the `Content-Type` the URL serves, from HeadObject. `createS3Client().download` returns it as the server sends it.\n\n- **Optional.** It is missing for an object stored without a type, and from a custom backend that does not send it. Existing backends keep working.\n"
+    filename: 2026-12-01-download-content-type-core.md
     v: 0.0.0
-  - content: "---\npackages:\n  \"@dimah-s3/db\":\n    type: minor\n  \"@dimah-s3/share\":\n    type: minor\n---\n\n### Built on FumaDB 0.9\n\n`@dimah-s3/db` and `@dimah-s3/share` depend on `fumadb` `~0.9.0`. The adapters from `@dimah-s3/db/adapters/*` are FumaDB 0.9's.\n\n- **Your own `fumadb`.** If your app depends on `fumadb` itself, move it to 0.9 as well. FumaDB 0.9 runs an `updateMany` only once it is awaited.\n"
-    filename: 2026-11-30-fumadb-0-9.md
+  - content: "---\npackages:\n  \"@dimah-s3/react\":\n    type: minor\n---\n\n### Preview stored files\n\n`useObjectPreview` tells you how to show one stored file without saving it: an image, a video, audio, a PDF, or text. It signs the inline URL with `useObjectUrl` and reads the start of a text file. [useObjectPreview](https://s3.dimah.dev/docs/react/hooks/object-preview).\n\n- **The server decides.** A file previews only when the route's `inlineTypes` lets it open in the browser. The type the server reports picks the `kind`: `image`, `video`, `audio`, `pdf`, or `text`, else `null`.\n- **Nothing wasted.** A `contentType` or file name that rules out a preview, or a kind left out of `kinds`, signs and reads nothing. The URL is the one `useObjectUrl` signs for thumbnails, so an image on screen opens from the browser cache.\n- **Text.** One ranged `GET` reads at most `maxTextBytes` (256 KiB by default), decoded with the charset of the response. `text.truncated` says the file goes on. In presign mode this needs `GET` in the bucket's CORS rules.\n- **`refresh()`.** Reads a text file again, and signs any other file again, such as one whose video failed after its URL expired.\n- **`useObjectUrl`.** Returns `disposition` and `contentType`, as the server signed them.\n- **`resolvePreviewKind` and `OBJECT_PREVIEW_KINDS`.** From `@dimah-s3/react/engine`: the kind of a type or file name, without a request.\n"
+    filename: 2026-12-01-object-preview-react.md
     v: 0.0.0
-  - content: "---\npackages:\n  \"@dimah-s3/db\":\n    type: minor\n  \"@dimah-s3/share\":\n    type: minor\n---\n\n### One CLI for db and share\n\n`runCli` from `@dimah-s3/db/cli` takes a list of clients, such as `runCli([dimahS3Db, dimahS3Share])`, so a shared PostgreSQL schema no longer needs a script of its own around `generateSchema`. [runCli](https://s3.dimah.dev/docs/db/setup#runcli).\n\n- **`generate`.** Writes every client into one file, `./db/dimah-s3.ts` by default, and declares a shared PostgreSQL schema once, so `drizzle-kit` accepts it.\n- **`migrate`.** Migrates each client in order. `latest` applies to every client; otherwise pass one version per client, in the order of the list.\n- **`argv`.** `runCli` from `@dimah-s3/db/cli` and `@dimah-s3/share/cli` take an optional command line, `process.argv` by default.\n"
-    filename: 2026-11-30-run-cli-list.md
+  - content: "---\npackages:\n  \"@dimah-s3/server\":\n    type: minor\n---\n\n### Downloads report the object's type\n\n`GET /presign/download` and `s3.api.download` return `contentType`, the `Content-Type` the URL serves, in presign and proxy mode. It comes from the HeadObject the download already runs, so no request is added.\n\n- **Value.** The stored type, or, for an object stored without one that opens inline, the type matched from its file name, which the URL is signed or served with. It is left out when the object has no type.\n- **Plugins.** `env.download.presign` returns the same fields as before.\n"
+    filename: 2026-12-01-download-content-type-server.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@dimah-s3/ui\":\n    type: minor\n---\n\n### Object preview\n\n`ObjectPreview` shows a stored image, video, audio file, PDF, or the start of a text file in your layout, and `ObjectPreviewDialog` shows it in a large dialog. `ObjectList` opens files in that dialog with `preview`. [Object Preview](https://s3.dimah.dev/docs/ui/components/object-preview).\n\n- **Built on the browser.** An `<img>`, the `<video>` and `<audio>` controls, the browser's PDF viewer, or a `<pre>`. A browser without an inline PDF viewer gets Open in new tab. Any other file, and any file the route's `inlineTypes` keeps out of the browser, shows a panel with its icon, name, size, and Download.\n- **Expired URLs.** A media element keeps the URL it opened with. When it fails on an expired URL, it is signed again once, and a video or audio track goes on from where it was.\n- **Dialog.** The header shows the name and size, Open in new tab, Download for the `download` hook you pass, and Previous and Next with `position`. The arrow keys move between files, flipped in a right-to-left page, except while a video or a field has focus.\n- **Customize.** `kinds` limits what previews, `maxTextBytes` caps the text read, `render` replaces the view for some files, and `actions` adds header controls.\n- **`ObjectList` `preview`.** `preview={{ route }}` opens a file in the dialog when its row is clicked or opened with Enter, moves through the loaded files, and focuses the row of the last file shown on close. Pass it or `onOpenItem`, not both.\n- **Registry.** `npx shadcn@latest add @dimah-s3/object-preview` adds both components. The `object-list` and `shared-view` items now ship them too, and need `@dimah-s3/react` 2.7.0 or later.\n"
+    filename: 2026-12-01-object-preview-ui.md
     v: 0.0.0
 core:packages:
-  - changelogIds:
-      - 2026-11-30-dependency-updates.md
-    id: npm:@dimah-s3/cli
-    updated: true
-  - id: npm:@dimah-s3/core
+  - id: npm:@dimah-s3/cli
     updated: true
   - changelogIds:
-      - 2026-11-30-fumadb-0-9.md
-      - 2026-11-30-run-cli-list.md
-    id: npm:@dimah-s3/db
+      - 2026-12-01-download-content-type-core.md
+    id: npm:@dimah-s3/core
     updated: true
-  - id: npm:@dimah-s3/react
+  - id: npm:@dimah-s3/db
     updated: true
   - changelogIds:
-      - 2026-11-30-dependency-updates.md
+      - 2026-12-01-object-preview-react.md
+    id: npm:@dimah-s3/react
+    updated: true
+  - changelogIds:
+      - 2026-12-01-download-content-type-server.md
     id: npm:@dimah-s3/server
     updated: true
-  - id: npm:@dimah-s3/ui
+  - id: npm:@dimah-s3/share
     updated: true
   - changelogIds:
-      - 2026-11-30-fumadb-0-9.md
-      - 2026-11-30-run-cli-list.md
-    id: npm:@dimah-s3/share
+      - 2026-12-01-object-preview-ui.md
+    id: npm:@dimah-s3/ui
     updated: true
 npm:packages:
   - distTag: latest
@@ -45,6 +46,6 @@ npm:packages:
   - distTag: latest
     id: npm:@dimah-s3/server
   - distTag: latest
-    id: npm:@dimah-s3/ui
-  - distTag: latest
     id: npm:@dimah-s3/share
+  - distTag: latest
+    id: npm:@dimah-s3/ui
