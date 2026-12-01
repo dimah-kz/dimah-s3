@@ -10,7 +10,10 @@ import type * as z from "zod";
 import { authorizeDownload } from "@/helpers/authorize-download";
 import { headObjectOrNotFound } from "@/helpers/head-object";
 import { runLifecycle } from "@/helpers/hooks";
-import { resolveObjectDisposition } from "@/helpers/inline-types";
+import {
+  resolveObjectDisposition,
+  servedContentType,
+} from "@/helpers/inline-types";
 import { openObject } from "@/helpers/open-target";
 import { runOperation } from "@/operations/run-operation";
 import type { S3ServerCallOptions } from "@/types/config";
@@ -61,8 +64,9 @@ export function presignDownload(
     const { bucket, key } = context;
     let url: string;
     let disposition: ContentDispositionType;
+    let contentType: string | undefined;
     if (presign) {
-      ({ url, disposition } = await signObjectUrl(
+      ({ url, disposition, contentType } = await signObjectUrl(
         route,
         context,
         {
@@ -77,13 +81,15 @@ export function presignDownload(
       const head = await headObjectOrNotFound(route.client, bucket, key, {
         abortSignal: call.request.signal,
       });
-      ({ disposition } = resolveObjectDisposition(download.inlineTypes, {
+      const sent = resolveObjectDisposition(download.inlineTypes, {
         key,
         name: guardContext.name,
         requested: guardContext.disposition,
         contentType: head.ContentType,
         contentDisposition: head.ContentDisposition,
-      }));
+      });
+      disposition = sent.disposition;
+      contentType = servedContentType(sent, head.ContentType);
       url = proxyUrl(config, {
         route: route.name,
         key,
@@ -98,7 +104,13 @@ export function presignDownload(
       url,
     });
 
-    const base = { key, bucket, url, disposition };
+    const base = {
+      key,
+      bucket,
+      url,
+      disposition,
+      ...(contentType === undefined ? {} : { contentType }),
+    };
     return guardContext.expiresIn === undefined
       ? { ...base, mode: "proxy" }
       : { ...base, mode: "presign", expiresIn: guardContext.expiresIn };
@@ -119,14 +131,19 @@ export type SignObjectUrlOptions = {
  * A presigned GetObject for an object the caller may read, after every
  * check. HeadObject reads the stored type first, so `inline` is kept only
  * for a type on the route's `inlineTypes`, and a missing object fails with
- * `OBJECT_NOT_FOUND`. Returns the URL and the disposition it carries.
+ * `OBJECT_NOT_FOUND`. Returns the URL, the disposition it carries, and the
+ * `Content-Type` it serves when the object has one.
  */
 export async function signObjectUrl(
   route: OpenedRoute<"download">,
   target: Pick<ObjectContext, "bucket" | "key">,
   options: SignObjectUrlOptions,
   abortSignal?: AbortSignal,
-): Promise<{ url: string; disposition: ContentDispositionType }> {
+): Promise<{
+  url: string;
+  disposition: ContentDispositionType;
+  contentType: string | undefined;
+}> {
   const { bucket, key } = target;
   const head = await headObjectOrNotFound(route.client, bucket, key, {
     abortSignal,
@@ -148,7 +165,11 @@ export async function signObjectUrl(
     }),
     { expiresIn: options.expiresIn },
   );
-  return { url, disposition: sent.disposition };
+  return {
+    url,
+    disposition: sent.disposition,
+    contentType: servedContentType(sent, head.ContentType),
+  };
 }
 
 /** The `/file` URL under `baseURL` when set, else under `basePath`. */

@@ -13,10 +13,12 @@ import type {
   DropTargetProps,
   ObjectListEntry,
   ObjectListFolder,
+  ObjectPreviewKind,
   UseDeleteReturn,
   UseDownloadReturn,
   UseObjectListReturn,
   UseObjectListSelectionReturn,
+  UseObjectPreviewReturn,
   UseUploadReturn,
 } from "@dimah-s3/react";
 
@@ -55,6 +57,23 @@ export type ObjectListThumbnails = {
   route: S3RouteName;
   /** Optional when an `<S3Provider>` is in the tree. */
   api?: S3Api;
+};
+
+/**
+ * How a file opens in the list's `ObjectPreviewDialog`: the route that
+ * signs its inline GET, and the dialog's options.
+ */
+export type ObjectListPreview = {
+  /** Named server route that presigns the GET. */
+  route: S3RouteName;
+  /** Optional when an `<S3Provider>` is in the tree. */
+  api?: S3Api;
+  /** Kinds to preview. Any other kind shows the file panel. @default every kind */
+  kinds?: readonly ObjectPreviewKind[];
+  /** Most bytes read from a text object. @default 262144 (256 KiB) */
+  maxTextBytes?: number;
+  /** Your own view for some objects. Return `undefined` to keep the built-in view. */
+  render?: (preview: UseObjectPreviewReturn) => ReactNode | undefined;
 };
 
 /** The one-shot result of a list control, such as Copy link. */

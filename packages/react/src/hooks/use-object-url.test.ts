@@ -91,6 +91,49 @@ describe("useObjectUrl", () => {
     hook.unmount();
   });
 
+  it("reports the disposition and type the server signed", async () => {
+    const api = fakeS3Api({
+      download: vi.fn(async (payload): Promise<DownloadPresignResponse> => ({
+        key: payload.key,
+        bucket: "bucket",
+        url: `https://s3.test/${payload.key}`,
+        mode: "presign",
+        expiresIn: 600,
+        disposition: "attachment",
+        contentType: "application/zip",
+      })),
+    });
+    const { hook } = renderObjectUrl({
+      api,
+      route: "uploads",
+      objectKey: "a.zip",
+    });
+    expect(hook.current).toMatchObject({
+      disposition: null,
+      contentType: null,
+    });
+
+    await advance();
+
+    expect(hook.current).toMatchObject({
+      disposition: "attachment",
+      contentType: "application/zip",
+    });
+    hook.unmount();
+  });
+
+  it("reports a null type when the server sends none", async () => {
+    const api = countingApi();
+    const { hook } = renderObjectUrl({ api, route: "uploads", objectKey: "a" });
+    await advance();
+
+    expect(hook.current).toMatchObject({
+      disposition: "inline",
+      contentType: null,
+    });
+    hook.unmount();
+  });
+
   it("passes the file name and disposition", async () => {
     const api = countingApi();
     const { hook } = renderObjectUrl({

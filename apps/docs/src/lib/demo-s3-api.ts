@@ -1,12 +1,17 @@
 import {
   DEFAULT_INLINE_TYPES,
+  resolveInlineDisposition,
   s3Error,
   type RouteCatalogEntry,
   type S3Api,
   type S3RequestOptions,
 } from "@dimah-s3/core";
 import type { S3ApiUploadTransport } from "@dimah-s3/react/engine";
-import { forgetDemoFile, getDemoFileUrl } from "@/lib/demo/client-object-store";
+import {
+  forgetDemoFile,
+  getDemoFileByObjectUrl,
+  getDemoFileUrl,
+} from "@/lib/demo/client-object-store";
 import { simulateDemoUpload } from "@/lib/demo/simulate-upload";
 
 const BUCKET = "demo";
@@ -33,9 +38,28 @@ const demoRoute: RouteCatalogEntry = {
   delete: { enabled: true },
 };
 
+/** The preview demo also takes audio and text, which the other demos refuse. */
+const previewRoute: RouteCatalogEntry = {
+  ...demoRoute,
+  upload: {
+    enabled: true,
+    fileTypes: [
+      "image/*",
+      "application/pdf",
+      "video/*",
+      "audio/*",
+      "text/plain",
+    ],
+    maxFileSize: MAX_FILE_SIZE,
+    multipart: false,
+    checksum: false,
+  },
+};
+
 const routes: Record<string, RouteCatalogEntry> = {
   avatar: demoRoute,
   uploads: demoRoute,
+  previews: previewRoute,
 };
 
 type PendingUpload = {
@@ -165,7 +189,18 @@ export const demoS3Api: S3Api & Required<S3ApiUploadTransport> = {
     }
 
     const { key } = payload;
-    const disposition = payload.disposition ?? download.disposition;
+    const object = objects.get(key);
+    const localUrl = getDemoFileUrl(key);
+    const contentType =
+      (localUrl ? getDemoFileByObjectUrl(localUrl)?.type : undefined) ||
+      object?.type;
+    // Like the server: inline only for a type on the route's inlineTypes.
+    const { disposition } = resolveInlineDisposition({
+      contentType,
+      fileName: payload.name ?? object?.name,
+      allow: download.inlineTypes,
+      requested: payload.disposition ?? download.disposition,
+    });
     const expiresIn = Math.min(
       payload.expiresIn ?? download.maxExpiresIn,
       download.maxExpiresIn,
@@ -175,15 +210,14 @@ export const demoS3Api: S3Api & Required<S3ApiUploadTransport> = {
       bucket: BUCKET,
       mode: "presign" as const,
       disposition,
+      ...(contentType ? { contentType } : {}),
       expiresIn,
     };
 
     // A file uploaded on this page is served from its object URL.
-    const localUrl = getDemoFileUrl(key);
     if (localUrl) return { ...response, url: localUrl };
 
     // Anything else streams zero bytes of the stored (or a default) size.
-    const object = objects.get(key);
     const params = new URLSearchParams({
       key,
       bytes: String(object?.size ?? SAMPLE_SIZES[key] ?? MAX_FILE_SIZE),

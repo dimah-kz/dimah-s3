@@ -160,6 +160,13 @@ export type DownloadPresignResponse = {
   bucket: string;
   /** Content-Disposition used on the signed or proxied GET. */
   disposition: ContentDispositionType;
+  /**
+   * `Content-Type` the URL serves, from HeadObject: the stored type, or
+   * the type matched from the file name when the object opens inline
+   * without one. Missing when the object has no type, and from a backend
+   * that does not send it.
+   */
+  contentType?: string;
 } & (
   | {
       mode: "presign";

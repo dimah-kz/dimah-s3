@@ -20,6 +20,7 @@ describe("@dimah-s3/react/engine", () => {
       const engine = await import("./engine");
       expect(Object.keys(engine).sort()).toEqual([
         "DEFAULT_MULTIPART_THRESHOLD",
+        "OBJECT_PREVIEW_KINDS",
         "createLocalStorageUploadStore",
         "createMemoryUploadStore",
         "defineApi",
@@ -34,6 +35,7 @@ describe("@dimah-s3/react/engine", () => {
         "objectKeyOf",
         "objectListEntryKey",
         "readObjectListLevel",
+        "resolvePreviewKind",
         "resolveRouteUploadPolicy",
         "toTimestamp",
         "truncateFileName",

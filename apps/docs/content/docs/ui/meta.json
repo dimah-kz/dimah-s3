@@ -14,6 +14,7 @@
     "components/object-list",
     "components/object-card",
     "components/object-image",
+    "components/object-preview",
     "---Share links---",
     "components/share-link-dialog",
     "components/shared-view",

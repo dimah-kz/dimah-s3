@@ -52,6 +52,7 @@ import {
   type ObjectListInternalValue,
   type ObjectListMoveSourceProps,
   type ObjectListPaginationMode,
+  type ObjectListPreview,
   type ObjectListRenderers,
   type ObjectListThumbnails,
   type ObjectListView,
@@ -75,6 +76,7 @@ import {
   type ObjectListMoveFn,
   type ObjectListMoveRequest,
 } from "@/components/dimah-s3/list/object-list-move";
+import { ObjectListPreviewDialog } from "@/components/dimah-s3/list/object-list-preview";
 import { canRenameEntry } from "@/components/dimah-s3/list/object-list-rename";
 import {
   ObjectListDropOverlay,
@@ -87,6 +89,26 @@ import { BuiltInUploadToasts } from "@/components/dimah-s3/upload/upload-toasts"
 import { useOwnDrag } from "@/hooks/use-own-drag";
 import { folderUploadCall } from "@/lib/folder-upload";
 import { isFieldTarget } from "@/lib/is-field-target";
+
+/** How a file opens: your handler, or the built-in preview dialog. */
+type ObjectListOpenProps<TItem> =
+  | {
+      /**
+       * Called when a file row is clicked or activated with Enter.
+       * Folders always open in place.
+       */
+      onOpenItem?: (item: TItem) => void;
+      preview?: never;
+    }
+  | {
+      onOpenItem?: never;
+      /**
+       * Opens a file in `ObjectPreviewDialog` when its row is clicked or
+       * activated with Enter, with Previous and Next through the loaded
+       * files and Download from `download`. Folders always open in place.
+       */
+      preview: ObjectListPreview;
+    };
 
 /** Props for {@link ObjectList}. */
 export type ObjectListProps<TItem> = ObjectListRenderers<TItem> & {
@@ -138,11 +160,6 @@ export type ObjectListProps<TItem> = ObjectListRenderers<TItem> & {
   defaultView?: ObjectListView;
   onViewChange?: (view: ObjectListView) => void;
   /**
-   * Called when a file row is clicked or activated with Enter.
-   * Folders always open in place.
-   */
-  onOpenItem?: (item: TItem) => void;
-  /**
    * Signs a thumbnail for each image file without a `previewUrl`, as its
    * row or tile comes into view: `{ route }`, the route that presigns the
    * GET, and `api` when there is no `S3Provider`.
@@ -186,7 +203,7 @@ export type ObjectListProps<TItem> = ObjectListRenderers<TItem> & {
    * header, usage, upload status, and content.
    */
   children?: ReactNode;
-};
+} & ObjectListOpenProps<TItem>;
 
 /**
  * File and folder catalog for a `useObjectList` return.
@@ -213,6 +230,7 @@ export function ObjectList<TItem>({
   defaultView = "list",
   onViewChange,
   onOpenItem,
+  preview,
   thumbnails,
   onDeleted,
   rootLabel,
@@ -245,6 +263,8 @@ export function ObjectList<TItem>({
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [moveRequest, setMoveRequest] =
     useState<ObjectListMoveRequest<TItem> | null>(null);
+  // The entry key of the file in the preview dialog.
+  const [previewKey, setPreviewKey] = useState<string | null>(null);
   // The entries a drag inside the list carries, while it lasts.
   const draggedRef = useRef<readonly ObjectListEntry<TItem>[] | null>(null);
   const renameFocusKey = useRef<string | null>(null);
@@ -255,6 +275,13 @@ export function ObjectList<TItem>({
     !list.entries.some((entry) => entry.key === renamingKey)
   ) {
     setRenamingKey(null);
+  }
+  // The file left the page: close its preview.
+  if (
+    previewKey != null &&
+    !list.entries.some((entry) => entry.key === previewKey)
+  ) {
+    setPreviewKey(null);
   }
 
   useEffect(() => {
@@ -312,6 +339,7 @@ export function ObjectList<TItem>({
     selection,
     upload,
     onOpenItem,
+    preview,
     viewProp,
     onViewChange,
   });
@@ -321,6 +349,7 @@ export function ObjectList<TItem>({
       selection,
       upload,
       onOpenItem,
+      preview,
       viewProp,
       onViewChange,
     };
@@ -445,6 +474,7 @@ export function ObjectList<TItem>({
   const open = useCallback((entry: ObjectListEntry<TItem>) => {
     const current = latest.current;
     if (entry.kind === "folder") current.list.openFolder(entry.folder);
+    else if (current.preview) setPreviewKey(entry.key);
     else current.onOpenItem?.(entry.item);
   }, []);
   const toggle = useCallback(
@@ -563,7 +593,7 @@ export function ObjectList<TItem>({
     store,
   ]);
 
-  const opensFiles = onOpenItem != null;
+  const opensFiles = onOpenItem != null || preview != null;
   const folderUploads = upload != null && list.uploadOptions != null;
   const canDownload = download != null;
   const canShare = share != null || download?.kind === "navigate";
@@ -731,6 +761,17 @@ export function ObjectList<TItem>({
         </>
       ) : del ? (
         <ObjectListDeleteToasts delete={del} report={announce} />
+      ) : null}
+      {preview ? (
+        <ObjectListPreviewDialog
+          preview={preview}
+          entries={list.entries}
+          previewKey={previewKey}
+          onPreview={setPreviewKey}
+          download={download}
+          frameRef={deleteFocus.frameRef}
+          store={store}
+        />
       ) : null}
       {list.moveEntries ? (
         <ObjectListMoveDialog

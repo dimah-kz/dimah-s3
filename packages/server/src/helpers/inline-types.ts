@@ -51,3 +51,14 @@ export function resolveObjectDisposition(
       : resolved.disposition,
   };
 }
+
+/**
+ * The `Content-Type` a GET sends for the object: the type matched from the
+ * file name, else the stored one. `undefined` when the object has neither.
+ */
+export function servedContentType(
+  sent: ObjectDisposition,
+  stored: string | undefined,
+): string | undefined {
+  return sent.contentType ?? (stored || undefined);
+}

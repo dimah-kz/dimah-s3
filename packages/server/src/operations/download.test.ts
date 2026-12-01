@@ -96,6 +96,7 @@ describe("presignDownload in presign mode", () => {
       ),
       mode: "presign",
       disposition: "attachment",
+      contentType: "image/png",
       expiresIn: 600,
     });
     const params = signedParams(result.url);
@@ -224,9 +225,36 @@ describe("presignDownload inline types", () => {
       disposition: "inline",
     });
     expect(result.disposition).toBe("inline");
+    expect(result.contentType).toBe("application/pdf");
     expect(signedParams(result.url).get("response-content-type")).toBe(
       "application/pdf",
     );
+  });
+
+  it("reports the stored type of an untyped object it sends as an attachment", async () => {
+    const { s3, config } = setup();
+    s3.seed("uploads/blob", "bytes", {
+      contentType: "application/octet-stream",
+    });
+
+    const result = await presignDownload(config, {
+      route: "uploads",
+      key: "uploads/blob",
+      name: "archive.zip",
+    });
+    expect(result.disposition).toBe("attachment");
+    expect(result.contentType).toBe("application/octet-stream");
+  });
+
+  it("leaves contentType out for an object stored without a type", async () => {
+    const { s3, config } = setup();
+    s3.seed("uploads/raw", "bytes");
+
+    const result = await presignDownload(config, {
+      route: "uploads",
+      key: "uploads/raw",
+    });
+    expect(result).not.toHaveProperty("contentType");
   });
 
   it("never opens inline when inlineTypes is false", async () => {
@@ -285,6 +313,7 @@ describe("presignDownload in proxy mode", () => {
       url: "/api/s3/file?route=uploads&key=uploads%2Fa.png&name=a+b.png&disposition=attachment",
       mode: "proxy",
       disposition: "attachment",
+      contentType: "image/png",
     });
     // A proxy URL does not expire, so the hooks see no TTL at all.
     expect(resolve.mock.calls[0][0]).toMatchObject({ mode: "proxy" });
@@ -318,6 +347,25 @@ describe("presignDownload in proxy mode", () => {
     expect(
       new URL(result.url, "http://localhost").searchParams.get("disposition"),
     ).toBe("inline");
+  });
+
+  it("reports the type /file serves an untyped object as", async () => {
+    const { s3, config } = setup({ mode: "proxy" });
+    s3.seed("uploads/blob", "%PDF-1.7", {
+      contentType: "application/octet-stream",
+    });
+
+    await expect(
+      presignDownload(config, {
+        route: "uploads",
+        key: "uploads/blob",
+        name: "plan.pdf",
+        disposition: "inline",
+      }),
+    ).resolves.toMatchObject({
+      disposition: "inline",
+      contentType: "application/pdf",
+    });
   });
 
   it("sends PDF as an attachment by default", async () => {

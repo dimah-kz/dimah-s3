@@ -98,7 +98,7 @@ function createPluginDownloads(
         );
       }
       const expiresIn = Math.min(requested, max);
-      const signed = await signObjectUrl(
+      const { url, disposition } = await signObjectUrl(
         route,
         target,
         {
@@ -108,7 +108,7 @@ function createPluginDownloads(
         },
         input.signal,
       );
-      return { ...signed, expiresIn };
+      return { url, disposition, expiresIn };
     },
 
     async serve(input, request) {

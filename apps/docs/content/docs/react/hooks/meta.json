@@ -1,4 +1,11 @@
 {
   "title": "Hooks",
-  "pages": ["upload", "download", "delete", "object-url", "object-list"]
+  "pages": [
+    "upload",
+    "download",
+    "delete",
+    "object-url",
+    "object-preview",
+    "object-list"
+  ]
 }

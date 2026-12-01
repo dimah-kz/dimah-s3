@@ -33,6 +33,13 @@ export {
   type UseObjectUrlReturn,
 } from "./hooks/use-object-url";
 export {
+  useObjectPreview,
+  type ObjectPreviewStatus,
+  type ObjectPreviewText,
+  type UseObjectPreviewOptions,
+  type UseObjectPreviewReturn,
+} from "./hooks/use-object-preview";
+export {
   useRouteUploadPolicy,
   type CatalogLoadStatus,
   type UseRouteUploadPolicyOptions,
@@ -68,5 +75,6 @@ export type {
   RouteUploadPolicy,
   RouteUploadPolicyOptions,
 } from "./helpers/load-route-catalog";
+export type { ObjectPreviewKind } from "./helpers/preview-kind";
 export type { MemoryObjectSourceOptions } from "./list/memory-object-source";
 export type { ObjectListLevel } from "./list/read-object-list-level";

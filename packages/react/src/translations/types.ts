@@ -175,6 +175,7 @@ export type Translations = {
   "Loading files(object list)": string;
   "Loading folders(object list move)": string;
   "Loading links(share link dialog)": string;
+  "Loading preview(object preview)": string;
   "MB(file size unit)": string;
   "Maximum files reached.(dropzone hint)": string;
   "Modified(object list sort)": string;
@@ -193,10 +194,12 @@ export type Translations = {
   "New folder(object list)": string;
   "New link(share link dialog)": string;
   "New password(share link field)": string;
+  "Next file(object preview)": string;
   "No downloads left(shared view)": string;
   "No folders here(object list move)": string;
   "No limit(share link field)": string;
   "No links yet.(share link dialog)": string;
+  "No preview available(object preview)": string;
   "No results(object list)": string;
   "Not found(API error)": string;
   "Note(share link field)": string;
@@ -206,6 +209,7 @@ export type Translations = {
   "Nothing to delete(object list selection)": string;
   "Object key is invalid(API error)": string;
   "Open a folder, then move here.(object list move)": string;
+  "Open in new tab(object preview)": string;
   "Open until {date}(shared view)": string;
   "Open(shared view)": string;
   "Opening the link(shared view)": string;
@@ -215,6 +219,7 @@ export type Translations = {
   "Pause(upload control)": string;
   "Paused(upload status)": string;
   "Preparing…(upload status)": string;
+  "Previous file(object preview)": string;
   "Progress for {name}(progress)": string;
   "Remove the password(share link field)": string;
   "Remove {name}(attachment action)": string;
@@ -247,6 +252,7 @@ export type Translations = {
   "Shared with you(shared view)": string;
   "Show in folder(object list menu)": string;
   "Show more(share link dialog)": string;
+  "Showing the start of the file.(object preview)": string;
   "Size(object list sort)": string;
   "Some operations failed(API error)": string;
   "Something went wrong(API error)": string;
@@ -263,7 +269,10 @@ export type Translations = {
   "These files cannot be uploaded(dropzone)": string;
   "These files cannot be uploaded(object list)": string;
   "This action cannot be undone.(dialog description)": string;
+  "This browser cannot show PDF files here.(object preview)": string;
   "This feature is disabled(API error)": string;
+  "This file cannot be shown here.(object preview)": string;
+  "This file is empty.(object preview)": string;
   "This file needs a password(shared view)": string;
   "This folder is empty(object list)": string;
   "This folder needs a password(shared view)": string;
@@ -276,6 +285,7 @@ export type Translations = {
   "Too many files(API error)": string;
   "Too many requests. Try again later.(API error)": string;
   "Try again(object list move)": string;
+  "Try again(object preview)": string;
   "Try again(share link dialog)": string;
   "Try again(shared view)": string;
   "Turn off link(share link dialog)": string;
@@ -330,6 +340,7 @@ export type Translations = {
   "{failed} of {total} failed(API error)": string;
   "{hours}h left(time remaining)": string;
   "{hours}h {minutes}m left(time remaining)": string;
+  "{index} of {count}(object preview position)": string;
   "{loaded} of {total}(transfer progress)": string;
   "{minutes}m left(time remaining)": string;
   "{percent}%(progress)": string;

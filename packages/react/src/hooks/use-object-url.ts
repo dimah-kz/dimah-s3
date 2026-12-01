@@ -40,6 +40,16 @@ export type UseObjectUrlReturn = {
   url: string | null;
   /** When `url` stops working (ms since epoch). `null` for proxy URLs. */
   expiresAt: number | null;
+  /**
+   * The disposition `url` carries. The server keeps `inline` only for a
+   * type on the route's `inlineTypes`. `null` until it is signed.
+   */
+  disposition: ContentDispositionType | null;
+  /**
+   * The `Content-Type` `url` serves, as the server reports it. `null` until
+   * it is signed, and when the server sends none.
+   */
+  contentType: string | null;
   /** The last presign error for `objectKey`, or `null`. */
   error: APIError | null;
   /** `true` while a presign for `objectKey` is in flight. */
@@ -55,6 +65,8 @@ type CachedUrl = {
   signedAt: number;
   /** When the URL stops working (ms since epoch). Proxy URLs do not expire. */
   expiresAt: number | null;
+  disposition: ContentDispositionType;
+  contentType: string | null;
 };
 
 type UrlCache = {
@@ -69,6 +81,8 @@ type UrlState = {
   id: string;
   url: string | null;
   expiresAt: number | null;
+  disposition: ContentDispositionType | null;
+  contentType: string | null;
   error: APIError | null;
   isLoading: boolean;
 };
@@ -122,6 +136,8 @@ function presign(
           response.mode === "proxy"
             ? null
             : signedAt + response.expiresIn * 1000,
+        disposition: response.disposition,
+        contentType: response.contentType ?? null,
       };
       cache.entries.set(id, entry);
       return entry;
@@ -209,6 +225,8 @@ export function useObjectUrl(options: UseObjectUrlOptions): UseObjectUrlReturn {
         id,
         url: entry.url,
         expiresAt: entry.expiresAt,
+        disposition: entry.disposition,
+        contentType: entry.contentType,
         error: null,
         isLoading: false,
       });
@@ -223,6 +241,8 @@ export function useObjectUrl(options: UseObjectUrlOptions): UseObjectUrlReturn {
         id,
         url: null,
         expiresAt: null,
+        disposition: null,
+        contentType: null,
         error,
         isLoading: false,
       });
@@ -241,6 +261,8 @@ export function useObjectUrl(options: UseObjectUrlOptions): UseObjectUrlReturn {
         id,
         url: shown.url,
         expiresAt,
+        disposition: shown.disposition,
+        contentType: shown.contentType,
         error,
         isLoading: false,
       });
@@ -272,6 +294,8 @@ export function useObjectUrl(options: UseObjectUrlOptions): UseObjectUrlReturn {
               id,
               url: null,
               expiresAt: null,
+              disposition: null,
+              contentType: null,
               error: null,
               isLoading: true,
             },
@@ -315,10 +339,30 @@ export function useObjectUrl(options: UseObjectUrlOptions): UseObjectUrlReturn {
     state !== null && state.api === api && state.id === id ? state : null;
   const url = current?.url ?? null;
   const expiresAt = current?.expiresAt ?? null;
+  const signedDisposition = current?.disposition ?? null;
+  const contentType = current?.contentType ?? null;
   const error = current?.error ?? null;
   const isLoading = id !== null && (current?.isLoading ?? true);
   return useMemo(
-    () => ({ objectKey, url, expiresAt, error, isLoading, refresh }),
-    [objectKey, url, expiresAt, error, isLoading, refresh],
+    () => ({
+      objectKey,
+      url,
+      expiresAt,
+      disposition: signedDisposition,
+      contentType,
+      error,
+      isLoading,
+      refresh,
+    }),
+    [
+      objectKey,
+      url,
+      expiresAt,
+      signedDisposition,
+      contentType,
+      error,
+      isLoading,
+      refresh,
+    ],
   );
 }

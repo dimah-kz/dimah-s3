@@ -60,6 +60,15 @@ export {
   type ObjectCardProps,
 } from "@/components/dimah-s3/preview/object-card";
 export {
+  ObjectPreview,
+  type ObjectPreviewProps,
+} from "@/components/dimah-s3/preview/object-preview";
+export {
+  ObjectPreviewDialog,
+  type ObjectPreviewDialogProps,
+  type ObjectPreviewFile,
+} from "@/components/dimah-s3/preview/object-preview-dialog";
+export {
   Download,
   useDownloadContext,
   type DownloadProps,
@@ -113,6 +122,7 @@ export {
   type ObjectListContextValue,
   type ObjectListFeedback,
   type ObjectListPaginationMode,
+  type ObjectListPreview,
   type ObjectListRenderers,
   type ObjectListThumbnails,
   type ObjectListView,
