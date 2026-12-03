@@ -164,6 +164,22 @@ const conditions: ConditionBuilder = Object.assign(
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
+ * A pending write, as FumaDB's `updateMany` and `upsert` return: awaiting it
+ * runs `run` and resolves with `result`, and `forceReturning()` runs it and
+ * resolves with what `run` returned.
+ */
+function pendingWrite<R, T>(run: () => Promise<R>, result: (value: R) => T) {
+  const done = () => run().then(result);
+  return {
+    then: (...args: Parameters<Promise<T>["then"]>) => done().then(...args),
+    catch: (...args: Parameters<Promise<T>["catch"]>) => done().catch(...args),
+    finally: (...args: Parameters<Promise<T>["finally"]>) =>
+      done().finally(...args),
+    forceReturning: run,
+  };
+}
+
+/**
  * In-memory FumaDB client for the current schema: `version()` and `orm()` with
  * every query the stores use. It applies column defaults and the unique
  * constraints of the schema, and `transaction` does not roll back. `nulls`
@@ -271,22 +287,25 @@ export function memoryDbClient(
       for (const value of values) created.push(await orm.create(table, value));
       return created.map((row) => ({ _id: row.id }));
     },
-    async updateMany(table: TableName, query: { where?: Where; set: Row }) {
-      await tick();
-      const matched = select(table, query.where);
-      for (const row of matched) {
-        const previous = { ...row };
-        for (const [name, value] of Object.entries(query.set)) {
-          if (value !== undefined) row[name] = structuredClone(value);
+    updateMany(table: TableName, query: { where?: Where; set: Row }) {
+      const run = async () => {
+        await tick();
+        const matched = select(table, query.where);
+        for (const row of matched) {
+          const previous = { ...row };
+          for (const [name, value] of Object.entries(query.set)) {
+            if (value !== undefined) row[name] = structuredClone(value);
+          }
+          try {
+            assertUnique(table, row);
+          } catch (error) {
+            Object.assign(row, previous);
+            throw error;
+          }
         }
-        try {
-          assertUnique(table, row);
-        } catch (error) {
-          Object.assign(row, previous);
-          throw error;
-        }
-      }
-      return { count: matched.length };
+        return matched.map((row) => structuredClone(row));
+      };
+      return pendingWrite(run, (rows) => ({ count: rows.length }));
     },
     async deleteMany(table: TableName, query: { where?: Where } = {}) {
       await tick();
@@ -356,16 +375,7 @@ export function memoryDbClient(
         await orm.updateMany(table, { where: byId, set: query.update });
         return orm.findFirst(table, { where: byId });
       };
-      const done = () => run().then(() => undefined);
-      return {
-        then: (...args: Parameters<Promise<void>["then"]>) =>
-          done().then(...args),
-        catch: (...args: Parameters<Promise<void>["catch"]>) =>
-          done().catch(...args),
-        finally: (...args: Parameters<Promise<void>["finally"]>) =>
-          done().finally(...args),
-        forceReturning: run,
-      };
+      return pendingWrite(run, () => undefined);
     },
   };
 

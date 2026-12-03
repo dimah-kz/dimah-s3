@@ -379,21 +379,6 @@ function byUpload(b: ObjectConditions, ref: UploadRef): Condition {
   return b.and(byRef(b, ref), b("uploadToken", "=", ref.uploadToken));
 }
 
-let lastClaimDeadline = 0;
-
-/**
- * A claim deadline that no other claim of this process uses, so a claim can
- * tell its own write from a concurrent one. Every shipped schema keeps
- * timestamps to the millisecond.
- */
-function claimDeadline(): Date {
-  lastClaimDeadline = Math.max(
-    Date.now() + PURGE_CLAIM_MS,
-    lastClaimDeadline + 1,
-  );
-  return new Date(lastClaimDeadline);
-}
-
 /**
  * The folders a filter covers: `undefined` for every folder, `null` for the
  * root, else these ids.
@@ -789,7 +774,7 @@ export function createObjectStore<TAttributes = never>(
       };
       const create = async () => {
         try {
-          await orm.create("storageObject", fresh);
+          return map(await orm.create("storageObject", fresh));
         } catch (error) {
           // A concurrent upload inserted the row at `(bucket, key)` first.
           if (error instanceof UniqueConstraintError) throw s3Error("CONFLICT");
@@ -797,76 +782,75 @@ export function createObjectStore<TAttributes = never>(
         }
       };
 
-      if (existing === null) {
-        await create();
-      } else if (existing.status === "deleted") {
+      if (existing === null) return create();
+      if (existing.status === "deleted") {
         // A fresh row with a fresh id: the deleted object is gone. Only one
         // caller deletes the row; the unique (bucket, key) settles the rest.
         await orm.deleteMany("storageObject", {
           where: (b) =>
             b.and(b("id", "=", existing.id), b("status", "=", "deleted")),
         });
-        await create();
-      } else {
-        // Compare-and-set on the row as it was read: its status, scope and
-        // upload token. A write that raced this one leaves no match.
-        const unchanged = (b: ObjectConditions) =>
-          b.and(
-            byRef(b, ref),
-            b("status", "=", existing.status),
-            b("scope", "=", input.scope),
-            existing.uploadToken === null
-              ? b.isNull("uploadToken")
-              : b("uploadToken", "=", existing.uploadToken),
-          );
-        const { count } = await orm.updateMany("storageObject", {
-          where: unchanged,
+        return create();
+      }
+      // Compare-and-set on the row as it was read: its status, scope and
+      // upload token. A write that raced this one leaves no match.
+      const [row] = await orm
+        .updateMany("storageObject", {
+          where: (b) =>
+            b.and(
+              byRef(b, ref),
+              b("status", "=", existing.status),
+              b("scope", "=", input.scope),
+              existing.uploadToken === null
+                ? b.isNull("uploadToken")
+                : b("uploadToken", "=", existing.uploadToken),
+            ),
           // An active row stays active until the overwrite is confirmed.
           set: existing.status === "active" ? upload : fresh,
-        });
-        if (count === 0) throw s3Error("CONFLICT");
-      }
-
-      const row = await find(ref);
-      if (row?.uploadToken !== input.uploadToken) throw s3Error("CONFLICT");
-      return row;
+        })
+        .forceReturning();
+      if (!row) throw s3Error("CONFLICT");
+      return map(row);
     },
 
     async markActive(input) {
       const orm = await getOrm();
       const now = new Date();
-      await orm.updateMany("storageObject", {
-        where: (b) => b.and(byUpload(b, input), uploading(b)),
-        set: {
-          status: "active",
-          size: BigInt(input.size),
-          declaredSize: null,
-          eTag: input.eTag ?? null,
-          ...(input.contentType !== undefined && {
-            contentType: input.contentType,
-          }),
-          ...(input.name !== undefined && {
-            name: input.name,
-            searchName: toSearchName(input.name),
-          }),
-          ...(input.s3Metadata !== undefined && {
-            s3Metadata: input.s3Metadata,
-          }),
-          ...(input.acl !== undefined && { acl: input.acl }),
-          uploadId: null,
-          expiresAt: null,
-          confirmedAt: now,
-          updatedAt: now,
-        },
-      });
-      // Zero rows updated is fine when this upload already confirmed the row.
-      const row = await find(input);
+      const [row] = await orm
+        .updateMany("storageObject", {
+          where: (b) => b.and(byUpload(b, input), uploading(b)),
+          set: {
+            status: "active",
+            size: BigInt(input.size),
+            declaredSize: null,
+            eTag: input.eTag ?? null,
+            ...(input.contentType !== undefined && {
+              contentType: input.contentType,
+            }),
+            ...(input.name !== undefined && {
+              name: input.name,
+              searchName: toSearchName(input.name),
+            }),
+            ...(input.s3Metadata !== undefined && {
+              s3Metadata: input.s3Metadata,
+            }),
+            ...(input.acl !== undefined && { acl: input.acl }),
+            uploadId: null,
+            expiresAt: null,
+            confirmedAt: now,
+            updatedAt: now,
+          },
+        })
+        .forceReturning();
+      if (row) return map(row);
+      // No match is fine when this upload already confirmed the row.
+      const current = await find(input);
       if (
-        row?.status === "active" &&
-        row.uploadToken === input.uploadToken &&
-        !isUploading(row)
+        current?.status === "active" &&
+        current.uploadToken === input.uploadToken &&
+        !isUploading(current)
       ) {
-        return row;
+        return current;
       }
       throw s3Error("OBJECT_NOT_FOUND");
     },
@@ -925,32 +909,29 @@ export function createObjectStore<TAttributes = never>(
 
     async update(ref, input) {
       const orm = await getOrm();
-      const { count } = await orm.updateMany("storageObject", {
-        where: (b) =>
-          b.and(
-            byRef(b, ref),
-            b("status", "=", "active"),
-            ref.id === undefined || b("id", "=", ref.id),
-            ref.scope === undefined || b("scope", "=", ref.scope),
-          ),
-        set: {
-          ...(input.name !== undefined && {
-            name: input.name,
-            searchName: toSearchName(input.name),
-          }),
-          ...(input.folderId !== undefined && { folderId: input.folderId }),
-          ...(input.attributes !== undefined && {
-            attributes: input.attributes,
-          }),
-          updatedAt: new Date(),
-        },
-      });
-      if (count === 0) return null;
-      // Read back: a write after this one may have moved or deleted the row.
-      const row = await find(ref);
-      if (row?.status !== "active") return null;
-      if (ref.id !== undefined && row.id !== ref.id) return null;
-      return ref.scope === undefined || row.scope === ref.scope ? row : null;
+      const [row] = await orm
+        .updateMany("storageObject", {
+          where: (b) =>
+            b.and(
+              byRef(b, ref),
+              b("status", "=", "active"),
+              ref.id === undefined || b("id", "=", ref.id),
+              ref.scope === undefined || b("scope", "=", ref.scope),
+            ),
+          set: {
+            ...(input.name !== undefined && {
+              name: input.name,
+              searchName: toSearchName(input.name),
+            }),
+            ...(input.folderId !== undefined && { folderId: input.folderId }),
+            ...(input.attributes !== undefined && {
+              attributes: input.attributes,
+            }),
+            updatedAt: new Date(),
+          },
+        })
+        .forceReturning();
+      return row ? map(row) : null;
     },
 
     async softDelete(ref) {
@@ -1014,19 +995,19 @@ export function createObjectStore<TAttributes = never>(
     async claimStale(id) {
       const orm = await getOrm();
       const now = new Date();
-      const deadline = claimDeadline();
+      const deadline = new Date(now.getTime() + PURGE_CLAIM_MS);
       const stale = (b: ObjectConditions) =>
         b.and(b("id", "=", id), staleObject(b, now));
       const current = await findById(id);
       if (!current) return null;
-      let claimed: number;
+      let claim;
       if (current.status === "active") {
         const token = current.uploadToken;
         if (token === null) return null;
         // The row keeps its status, and the `updatedAt` listings sort on.
         // Its token moves aside, so the overwrite cannot confirm it. Matching
         // on the token leaves a row that a new upload took meanwhile alone.
-        ({ count: claimed } = await orm.updateMany("storageObject", {
+        claim = orm.updateMany("storageObject", {
           where: (b) =>
             b.and(
               stale(b),
@@ -1034,18 +1015,17 @@ export function createObjectStore<TAttributes = never>(
               b("uploadToken", "=", token),
             ),
           set: { expiresAt: deadline, uploadToken: claimedToken(token) },
-        }));
+        });
       } else {
-        ({ count: claimed } = await orm.updateMany("storageObject", {
+        claim = orm.updateMany("storageObject", {
           where: (b) =>
             b.and(stale(b), b("status", "in", ["pending", "purging"])),
           set: { status: "purging", expiresAt: deadline, updatedAt: now },
-        }));
+        });
       }
-      // Another worker claimed it first.
-      if (claimed === 0) return null;
-      const row = await findById(id);
-      return row?.expiresAt?.getTime() === deadline.getTime() ? row : null;
+      // No row: another worker claimed it first.
+      const [row] = await claim.forceReturning();
+      return row ? map(row) : null;
     },
 
     async deletePurged(id) {
