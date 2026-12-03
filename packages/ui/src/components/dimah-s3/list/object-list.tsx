@@ -136,8 +136,10 @@ export type ObjectListProps<TItem> = ObjectListRenderers<TItem> & {
   /**
    * `useDownload` return for Copy link, such as one with
    * `disposition: "inline"`. Falls back to a `useDownload` `download`.
+   * `false` leaves Copy link out of the file menu, such as when files are
+   * shared another way, and `download` still adds Download.
    */
-  share?: UseDownloadReturn;
+  share?: UseDownloadReturn | false;
   /**
    * `useDelete`. Adds Delete to the file menu and to the selection bar,
    * with one confirmation for the whole list. `DeleteTrigger` inside the
@@ -510,7 +512,7 @@ export function ObjectList<TItem>({
       selection: selection ?? null,
       upload: upload ?? null,
       download: download ?? null,
-      share: share ?? null,
+      share: share || null,
       delete: del ?? null,
       toasts,
       announce,
@@ -596,7 +598,8 @@ export function ObjectList<TItem>({
   const opensFiles = onOpenItem != null || preview != null;
   const folderUploads = upload != null && list.uploadOptions != null;
   const canDownload = download != null;
-  const canShare = share != null || download?.kind === "navigate";
+  const canShare =
+    share !== false && (share != null || download?.kind === "navigate");
   const canDelete = del != null;
   const canDeleteFolders = canDelete && list.deleteFolder != null;
   const renameFile = list.renameFile != null;

@@ -46,10 +46,15 @@ export function previewName(
   );
 }
 
-/** The root and view of a preview, for a `useObjectPreview` return. */
+/**
+ * The root and view of a preview, for a `useObjectPreview` return. `name`
+ * is shown and names the media; `fileName` is what Download saves and the
+ * glyph reads, and defaults to `name`.
+ */
 export function ObjectPreviewFrame({
   preview,
   name,
+  fileName = name,
   contentType,
   fileSize,
   download,
@@ -59,6 +64,7 @@ export function ObjectPreviewFrame({
 }: Omit<ComponentProps<"div">, "children"> & {
   preview: UseObjectPreviewReturn;
   name: string;
+  fileName?: string;
   contentType?: string | null;
   fileSize?: number | null;
   download?: AnyDownloadReturn;
@@ -72,6 +78,7 @@ export function ObjectPreviewFrame({
       <PreviewBody
         preview={preview}
         name={name}
+        fileName={fileName}
         contentType={preview.contentType ?? contentType ?? undefined}
         fileSize={fileSize}
         download={download}
@@ -98,6 +105,7 @@ export function ObjectPreviewFrame({
 type BodyProps = {
   preview: UseObjectPreviewReturn;
   name: string;
+  fileName: string;
   contentType: string | undefined;
   fileSize: number | null | undefined;
   download: AnyDownloadReturn | undefined;
@@ -107,6 +115,7 @@ type BodyProps = {
 function PreviewBody({
   preview,
   name,
+  fileName,
   contentType,
   fileSize,
   download,
@@ -118,6 +127,7 @@ function PreviewBody({
   const panel = (description: ReactNode, actions?: ReactNode) => (
     <FilePanel
       name={name}
+      fileName={fileName}
       contentType={contentType}
       fileSize={fileSize}
       description={description}
@@ -192,7 +202,7 @@ function PreviewBody({
       return (
         <div className="flex w-full max-w-md flex-col items-center gap-4 p-6">
           <FileTypeGlyph
-            fileName={name}
+            fileName={fileName}
             contentType={contentType}
             className="size-24"
           />
@@ -274,6 +284,7 @@ function TextView({
 /** The panel of a file the browser does not show: glyph, name, actions. */
 function FilePanel({
   name,
+  fileName,
   contentType,
   fileSize,
   description,
@@ -282,6 +293,7 @@ function FilePanel({
   actions,
 }: {
   name: string;
+  fileName: string;
   contentType: string | undefined;
   fileSize: number | null | undefined;
   description: ReactNode;
@@ -295,7 +307,7 @@ function FilePanel({
     <Empty data-slot="object-preview-panel" className="border-0">
       <EmptyHeader>
         <EmptyMedia className="size-20">
-          <FileTypeGlyph fileName={name} contentType={contentType} />
+          <FileTypeGlyph fileName={fileName} contentType={contentType} />
         </EmptyMedia>
         <EmptyTitle className="max-w-full [overflow-wrap:anywhere]" dir="auto">
           {name}
@@ -312,7 +324,7 @@ function FilePanel({
           {download && objectKey ? (
             <DownloadTrigger
               objectKey={objectKey}
-              fileName={name}
+              fileName={fileName}
               fileSize={fileSize}
             />
           ) : null}

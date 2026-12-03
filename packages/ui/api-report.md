@@ -1003,7 +1003,7 @@ export type ObjectListProps<TItem> = ObjectListRenderers<TItem> & {
   selection?: UseObjectListSelectionReturn<TItem>;
   upload?: UseUploadReturn;
   download?: AnyDownloadReturn;
-  share?: UseDownloadReturn;
+  share?: UseDownloadReturn | false;
   delete?: UseDeleteReturn;
   toasts?: boolean;
   view?: ObjectListView;
@@ -1153,6 +1153,7 @@ import {
 export type ObjectPreviewFile = {
   objectKey: string;
   fileName?: string;
+  title?: string;
   contentType?: string | null;
   fileSize?: number | null;
 };

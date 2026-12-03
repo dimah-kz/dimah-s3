@@ -81,7 +81,7 @@ export {
   readObjectListLevel,
   type ObjectListLevel,
 } from "./list/read-object-list-level.js";
-export { objectListEntryKey, objectKeyOf } from "./list/entries.js";
+export { objectListEntryKey, objectKeyOf, fileNameOf } from "./list/entries.js";
 export type {
   ObjectListFile,
   ObjectListFolder,
@@ -783,6 +783,9 @@ export declare function objectKeyOf(entry: {
   id: string;
   file: Pick<ObjectListFile, "objectKey">;
 }): string;
+export declare function fileNameOf(entry: {
+  file: Pick<ObjectListFile, "name" | "fileName">;
+}): string;
 ```
 
 ## `list/memory-object-source.d.ts`
@@ -852,6 +855,7 @@ export type ObjectListFolder = {
 export type ObjectListSearchScope = "folder" | "all";
 export type ObjectListFile = {
   name: string;
+  fileName?: string | null;
   objectKey?: string | null;
   size?: number | null;
   contentType?: string | null;

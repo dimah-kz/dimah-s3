@@ -493,17 +493,20 @@ The options are the source fields plus the navigation state.
 ### ObjectListFile
 
 Only `name` is required. The rest fills the default row, tile, menu, and bulk
-actions.
+actions. Set `fileName` when `name` is a title, such as "Site plan" for
+`site-plan.pdf`: see
+[Titles and file names](/docs/ui/components/object-list#titles-and-file-names).
 
-| Property       | Type                                  | Description                                                 |
-| -------------- | ------------------------------------- | ----------------------------------------------------------- |
-| `name`         | `string`                              | Label and accessible name                                   |
-| `objectKey?`   | `string \| null`                      | Stored S3 object key. Falls back to the row id              |
-| `size?`        | `number \| null`                      | Size in bytes                                               |
-| `contentType?` | `string \| null`                      | MIME type. Picks the icon when the name has no extension    |
-| `updatedAt?`   | `Date \| string \| number \| null`    | Last change: a `Date`, an ISO string, or epoch milliseconds |
-| `previewUrl?`  | `string \| null`                      | Image thumbnail                                             |
-| `location?`    | `readonly ObjectListFolder[] \| null` | Where a search result lives, root excluded                  |
+| Property       | Type                                  | Description                                                            |
+| -------------- | ------------------------------------- | ---------------------------------------------------------------------- |
+| `name`         | `string`                              | Label and accessible name                                              |
+| `fileName?`    | `string \| null`                      | The name Download, Copy link, and the preview save. Defaults to `name` |
+| `objectKey?`   | `string \| null`                      | Stored S3 object key. Falls back to the row id                         |
+| `size?`        | `number \| null`                      | Size in bytes                                                          |
+| `contentType?` | `string \| null`                      | MIME type. Picks the icon when the name has no extension               |
+| `updatedAt?`   | `Date \| string \| number \| null`    | Last change: a `Date`, an ISO string, or epoch milliseconds            |
+| `previewUrl?`  | `string \| null`                      | Image thumbnail                                                        |
+| `location?`    | `readonly ObjectListFolder[] \| null` | Where a search result lives, root excluded                             |
 
 `ObjectListFolder` is `{ id, name, location?, size?, objectCount? }`. `size` is the bytes in that folder and the folders below it, and `objectCount` is the file count. `memoryObjectSource` and `dbObjectSource` set both. Omit them when the source does not know.
 

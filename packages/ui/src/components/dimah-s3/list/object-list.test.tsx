@@ -16,6 +16,8 @@ import {
   type ObjectListSource,
   type S3ApiUploadTransport,
   type UseDeleteReturn,
+  type UseDownloadReturn,
+  type UseFetchDownloadReturn,
   type UseUploadReturn,
 } from "@dimah-s3/react";
 import {
@@ -56,7 +58,14 @@ import {
 Element.prototype.scrollTo ??= () => {};
 Element.prototype.scrollIntoView ??= () => {};
 
-type Item = { key: string; name: string; size: number; folder: string | null };
+type Item = {
+  key: string;
+  name: string;
+  /** The saved name, when `name` is a title. */
+  fileName?: string;
+  size: number;
+  folder: string | null;
+};
 
 const ROUTE = "files";
 
@@ -158,7 +167,13 @@ function acceptUploads(api: Api) {
   }));
 }
 
-type Hooks = { upload: UseUploadReturn; remove: UseDeleteReturn; api: Api };
+type Hooks = {
+  upload: UseUploadReturn;
+  remove: UseDeleteReturn;
+  /** The list's `share` by default: a navigate `useDownload`. */
+  navigate: UseDownloadReturn;
+  api: Api;
+};
 
 type RenderOptions = {
   /** Records in place of {@link initialItems}. */
@@ -202,7 +217,11 @@ function renderList(options: RenderOptions = {}) {
     const list = useObjectList({
       ...memoryObjectSource(records, {
         getId: (item) => item.key,
-        getFile: (item) => ({ name: item.name, size: item.size }),
+        getFile: (item) => ({
+          name: item.name,
+          fileName: item.fileName,
+          size: item.size,
+        }),
         getFolder: (item) => item.folder,
         limits: options.limits,
         usage: options.usage,
@@ -221,7 +240,7 @@ function renderList(options: RenderOptions = {}) {
     });
     const remove = useDelete({ api, route: ROUTE });
     const share = useDownload({ api, route: ROUTE });
-    const hooks = { upload, remove, api };
+    const hooks = { upload, remove, navigate: share, api };
     return (
       <>
         <ObjectList
@@ -343,6 +362,36 @@ async function openMenu(name: string) {
   const user = userEvent.setup();
   await user.click(menuButton(name));
   return screen.findByRole("menu");
+}
+
+/** A `useFetchDownload` return that records its calls. */
+function fakeDownload(): UseFetchDownloadReturn {
+  return {
+    kind: "fetch",
+    instanceId: "download",
+    operations: [],
+    get: () => undefined,
+    pendingKeys: [],
+    isPending: false,
+    download: vi.fn(
+      async (key: string) => ({ status: "aborted", key }) as const,
+    ),
+    cancel: vi.fn(),
+    reset: vi.fn(),
+  };
+}
+
+/** A file listed under a title, saved under its file name. */
+function titledItems(): Item[] {
+  return [
+    {
+      key: "plans/site-plan.pdf",
+      name: "Site plan",
+      fileName: "site-plan.pdf",
+      size: 100,
+      folder: null,
+    },
+  ];
 }
 
 function toastTitles() {
@@ -1889,6 +1938,86 @@ describe("ObjectList", () => {
           ?.textContent,
       ).toContain("Link copied");
     });
+
+    it("falls back to a navigate download", async () => {
+      renderList({
+        props: ({ navigate }) => ({ download: navigate, share: undefined }),
+      });
+      await settle();
+
+      const menu = await openMenu("a.txt");
+      expect(
+        within(menu).getByRole("menuitem", { name: "Copy link" }),
+      ).toBeDefined();
+    });
+
+    it("is left out with share={false}, and download keeps Download", async () => {
+      renderList({
+        props: ({ navigate }) => ({ download: navigate, share: false }),
+      });
+      await settle();
+
+      const menu = await openMenu("a.txt");
+      expect(
+        within(menu).getByRole("menuitem", { name: "Download" }),
+      ).toBeDefined();
+      expect(
+        within(menu).queryByRole("menuitem", { name: "Copy link" }),
+      ).toBeNull();
+    });
+  });
+
+  describe("saved name", () => {
+    it("saves a titled file under its file name from the menu", async () => {
+      vi.spyOn(toast, "add").mockReturnValue("toast");
+      const user = userEvent.setup();
+      const download = fakeDownload();
+      const { api } = renderList({
+        items: titledItems(),
+        props: () => ({ download }),
+      });
+      await settle();
+
+      let menu = await openMenu("Site plan");
+      await user.click(
+        within(menu).getByRole("menuitem", { name: "Download" }),
+      );
+      expect(download.download).toHaveBeenCalledWith("plans/site-plan.pdf", {
+        fileName: "site-plan.pdf",
+        fileSize: 100,
+      });
+
+      menu = await openMenu("Site plan");
+      await user.click(
+        within(menu).getByRole("menuitem", { name: "Copy link" }),
+      );
+      await settle();
+      expect(api.download.mock.calls[0]?.[0]).toMatchObject({
+        key: "plans/site-plan.pdf",
+        name: "site-plan.pdf",
+      });
+    });
+
+    it("asks to delete the file by its title", async () => {
+      const user = userEvent.setup();
+      renderList({ items: titledItems() });
+      await settle();
+
+      const menu = await openMenu("Site plan");
+      await user.click(within(menu).getByRole("menuitem", { name: "Delete" }));
+
+      const dialog = await screen.findByRole("alertdialog");
+      expect(plain(dialog.textContent ?? "")).toContain("Site plan");
+      expect(plain(dialog.textContent ?? "")).not.toContain("site-plan.pdf");
+    });
+
+    it("draws the glyph from the file name", async () => {
+      renderList({ items: titledItems(), props: () => ({ view: "grid" }) });
+      await settle();
+
+      // The tile's glyph is labelled with the extension.
+      expect(entry("Site plan").textContent).toContain("pdf");
+    });
   });
 
   describe("Rename", () => {
@@ -2694,6 +2823,59 @@ describe("ObjectList", () => {
         expect(screen.queryByRole("dialog")).toBeNull();
       });
       expect(document.activeElement).toBe(trigger("b.txt"));
+    });
+
+    it("downloads from the dialog with share={false}", async () => {
+      const user = userEvent.setup();
+      renderList({
+        props: ({ api, navigate }) => ({
+          selection: undefined,
+          download: navigate,
+          share: false,
+          preview: { route: ROUTE, api },
+        }),
+      });
+      await settle();
+
+      await user.click(trigger("a.txt"));
+      const dialog = await screen.findByRole("dialog", { name: "a.txt" });
+      expect(
+        within(dialog).getByRole("button", { name: "Download a.txt" }),
+      ).toBeDefined();
+      // A file without a preview can still be saved from its panel.
+      await within(dialog).findByText(/No preview available/);
+      const panel = dialog.querySelector<HTMLElement>(
+        "[data-slot=object-preview-panel]",
+      );
+      if (!panel) throw new Error("No file panel");
+      expect(
+        within(panel).getByRole("button", { name: "Download" }),
+      ).toBeDefined();
+    });
+
+    it("titles the dialog with the name and saves the file name", async () => {
+      const user = userEvent.setup();
+      const download = fakeDownload();
+      renderList({
+        items: titledItems(),
+        props: ({ api }) => ({
+          selection: undefined,
+          download,
+          preview: { route: ROUTE, api },
+        }),
+      });
+      await settle();
+
+      await user.click(trigger("Site plan"));
+      const dialog = await screen.findByRole("dialog", { name: "Site plan" });
+      await user.click(
+        within(dialog).getByRole("button", { name: "Download Site plan" }),
+      );
+
+      expect(download.download).toHaveBeenCalledWith("plans/site-plan.pdf", {
+        fileName: "site-plan.pdf",
+        fileSize: 100,
+      });
     });
 
     it("rejects onOpenItem beside preview", () => {

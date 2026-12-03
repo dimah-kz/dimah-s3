@@ -55,8 +55,17 @@ export type ObjectListSearchScope = "folder" | "all";
  * bulk actions when present.
  */
 export type ObjectListFile = {
-  /** Label, accessible name, and the name the type glyph reads. */
+  /**
+   * Label and accessible name. Also the saved name, and the name the type
+   * glyph reads, unless `fileName` is set.
+   */
   name: string;
+  /**
+   * The name Download, Copy link, and the preview save the file as, and the
+   * name the type glyph reads. Set it when `name` is a title, such as
+   * "Site plan" for `site-plan.pdf`. Defaults to `name`.
+   */
+  fileName?: string | null;
   /**
    * Stored S3 object key. Download, Copy link, and Delete use it.
    * Falls back to the item key from `getId`.

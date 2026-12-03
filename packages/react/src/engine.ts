@@ -50,7 +50,7 @@ export {
   readObjectListLevel,
   type ObjectListLevel,
 } from "./list/read-object-list-level";
-export { objectListEntryKey, objectKeyOf } from "./list/entries";
+export { objectListEntryKey, objectKeyOf, fileNameOf } from "./list/entries";
 export type {
   ObjectListFile,
   ObjectListFolder,

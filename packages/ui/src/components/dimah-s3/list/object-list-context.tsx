@@ -89,7 +89,10 @@ export type ObjectListContextValue<TItem> = {
   selection: UseObjectListSelectionReturn<TItem> | null;
   upload: UseUploadReturn | null;
   download: AnyDownloadReturn | null;
-  /** Signs Copy link. Falls back to a navigate `download`. */
+  /**
+   * Signs Copy link, which falls back to a navigate `download`. `null`
+   * without `share`, and when `share={false}` leaves Copy link out.
+   */
   share: UseDownloadReturn | null;
   delete: UseDeleteReturn | null;
   /**
@@ -177,7 +180,10 @@ export type ObjectListEntryScope<TItem> = Omit<
   folderUploads: boolean;
   /** The list has `download`. */
   download: boolean;
-  /** Copy link can sign: `share`, or a navigate-mode `download`. */
+  /**
+   * Copy link can sign: `share`, or a navigate-mode `download` unless
+   * `share` is `false`.
+   */
   share: boolean;
   /** The list has `delete`. */
   delete: boolean;

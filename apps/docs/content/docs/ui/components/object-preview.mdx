@@ -170,7 +170,7 @@ that signs its own URL with [`useObjectUrl`](/docs/react/hooks/object-url).
 
 ## Accessibility
 
-- The dialog is named by the file name. Escape closes it, and focus goes back to the control that opened it, or to `finalFocus()`.
+- The dialog is named by the file's `title`, else its name. Escape closes it, and focus goes back to the control that opened it, or to `finalFocus()`.
 - The image's `alt`, the frame's `title`, and the player's name are the file name.
 - The text is one tab stop, so the keyboard can scroll it. Its direction follows its first strong character.
 - Previous and Next stay focusable when disabled, so focus does not jump at the ends of the set. In a right-to-left page, ArrowLeft goes to the next file.
@@ -217,12 +217,17 @@ Also accepts every `div` prop except `children`.
 
 Fields marked `?` are optional.
 
-| Property       | Type             | Description                                 |
-| -------------- | ---------------- | ------------------------------------------- |
-| `objectKey`    | `string`         | Key of the stored file                      |
-| `fileName?`    | `string`         | Title and saved name. Defaults to the key's |
-| `contentType?` | `string \| null` | The file's type, such as a listed object's  |
-| `fileSize?`    | `number \| null` | Size in bytes, shown under the title        |
+| Property       | Type             | Description                                       |
+| -------------- | ---------------- | ------------------------------------------------- |
+| `objectKey`    | `string`         | Key of the stored file                            |
+| `fileName?`    | `string`         | Saved name. Defaults to the key's                 |
+| `title?`       | `string`         | Title and accessible name. Defaults to `fileName` |
+| `contentType?` | `string \| null` | The file's type, such as a listed object's        |
+| `fileSize?`    | `number \| null` | Size in bytes, shown under the title              |
+
+Set `title` when the dialog shows a name other than the saved one, such as
+"Site plan" for `site-plan.pdf`: the header and the panel show the title, and
+Download saves `fileName`.
 
 ## Frequently asked questions
 
