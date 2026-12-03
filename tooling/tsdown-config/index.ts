@@ -37,6 +37,11 @@ export function packageConfig(options: PackageConfigOptions) {
     // A bundle drops the `"use client"` of its modules; `clientEntries`
     // puts the directive back on the entries that need it.
     checks: { moduleLevelDirective: false },
+    // Doc comments ship in the `.d.ts` files, where editors read them.
+    // License comments and `@__PURE__` annotations stay for consumers.
+    outputOptions: {
+      comments: { legal: true, annotation: true, jsdoc: false },
+    },
     ...rest,
     ...(clients.size > 0
       ? {
