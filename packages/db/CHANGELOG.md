@@ -1,3 +1,26 @@
+## @dimah-s3/db@2.8.0
+
+### Current dependencies
+
+`@dimah-s3/server`, `@dimah-s3/db`, `@dimah-s3/share`, and the starters that `@dimah-s3/cli` scaffolds move to the latest patch and minor releases of their dependencies.
+
+- **`@dimah-s3/server`** depends on `@aws-sdk/s3-presigned-post` and `@aws-sdk/s3-request-presigner` `^3.1184.0`.
+- **`@dimah-s3/db` and `@dimah-s3/share`** depend on `fumadb` `~0.9.1`.
+- **`@dimah-s3/cli`** scaffolds the Next.js, Vite, and Hono starters with `@aws-sdk/client-s3` `^3.1183.0` and `lucide-react` `^1.85.0`.
+
+### Guarded writes return their row
+
+`@dimah-s3/db` and `@dimah-s3/share` take the row a guarded write changed from the write itself, with FumaDB 0.9.1's `updateMany().forceReturning()`. FumaDB 0.9.1 checks the write's condition as it writes on every adapter, Prisma with MySQL included.
+
+- **No read after the write.** Counting a share download, updating or revoking a link, starting or confirming an upload, updating an object, and claiming a row for purge no longer read the row again.
+- **The row this write left.** `onDownloaded` and `onUpdated` receive the link as their own write changed it, not as a later write left it.
+
+### Built with tsdown
+
+The packages bundle their JavaScript with tsdown in place of tsup, which is no longer maintained. Exports and type declarations are unchanged.
+
+- **Shared chunks.** Entry points of one package that use the same code import it from one chunk in `dist/` instead of each bundling a copy. `@dimah-s3/ui` and `@dimah-s3/ui/share`, `@dimah-s3/server` and `@dimah-s3/server/testing`, and `@dimah-s3/share/client` and `@dimah-s3/share/react` now load that code once, so a context or a class from one entry point is the same one in the other.
+
 ## @dimah-s3/db@2.6.0
 
 ### Built on FumaDB 0.9

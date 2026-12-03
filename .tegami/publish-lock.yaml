@@ -1,37 +1,51 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: minor\n---\n\n### Download responses carry the object's type\n\n`DownloadPresignResponse` has an optional `contentType`: the `Content-Type` the URL serves, from HeadObject. `createS3Client().download` returns it as the server sends it.\n\n- **Optional.** It is missing for an object stored without a type, and from a custom backend that does not send it. Existing backends keep working.\n"
-    filename: 2026-12-01-download-content-type-core.md
+  - content: "---\npackages:\n  \"@dimah-s3/server\":\n    type: patch\n  \"@dimah-s3/db\":\n    type: patch\n  \"@dimah-s3/share\":\n    type: patch\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Current dependencies\n\n`@dimah-s3/server`, `@dimah-s3/db`, `@dimah-s3/share`, and the starters that `@dimah-s3/cli` scaffolds move to the latest patch and minor releases of their dependencies.\n\n- **`@dimah-s3/server`** depends on `@aws-sdk/s3-presigned-post` and `@aws-sdk/s3-request-presigner` `^3.1184.0`.\n- **`@dimah-s3/db` and `@dimah-s3/share`** depend on `fumadb` `~0.9.1`.\n- **`@dimah-s3/cli`** scaffolds the Next.js, Vite, and Hono starters with `@aws-sdk/client-s3` `^3.1183.0` and `lucide-react` `^1.85.0`.\n"
+    filename: 2026-12-03-dependency-updates.md
     v: 0.0.0
-  - content: "---\npackages:\n  \"@dimah-s3/react\":\n    type: minor\n---\n\n### Preview stored files\n\n`useObjectPreview` tells you how to show one stored file without saving it: an image, a video, audio, a PDF, or text. It signs the inline URL with `useObjectUrl` and reads the start of a text file. [useObjectPreview](https://s3.dimah.dev/docs/react/hooks/object-preview).\n\n- **The server decides.** A file previews only when the route's `inlineTypes` lets it open in the browser. The type the server reports picks the `kind`: `image`, `video`, `audio`, `pdf`, or `text`, else `null`.\n- **Nothing wasted.** A `contentType` or file name that rules out a preview, or a kind left out of `kinds`, signs and reads nothing. The URL is the one `useObjectUrl` signs for thumbnails, so an image on screen opens from the browser cache.\n- **Text.** One ranged `GET` reads at most `maxTextBytes` (256 KiB by default), decoded with the charset of the response. `text.truncated` says the file goes on. In presign mode this needs `GET` in the bucket's CORS rules.\n- **`refresh()`.** Reads a text file again, and signs any other file again, such as one whose video failed after its URL expired.\n- **`useObjectUrl`.** Returns `disposition` and `contentType`, as the server signed them.\n- **`resolvePreviewKind` and `OBJECT_PREVIEW_KINDS`.** From `@dimah-s3/react/engine`: the kind of a type or file name, without a request.\n"
-    filename: 2026-12-01-object-preview-react.md
+  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n  \"@dimah-s3/server\":\n    type: patch\n  \"@dimah-s3/react\":\n    type: patch\n  \"@dimah-s3/ui\":\n    type: patch\n  \"@dimah-s3/db\":\n    type: patch\n  \"@dimah-s3/share\":\n    type: patch\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Built with tsdown\n\nThe packages bundle their JavaScript with tsdown in place of tsup, which is no longer maintained. Exports and type declarations are unchanged.\n\n- **Shared chunks.** Entry points of one package that use the same code import it from one chunk in `dist/` instead of each bundling a copy. `@dimah-s3/ui` and `@dimah-s3/ui/share`, `@dimah-s3/server` and `@dimah-s3/server/testing`, and `@dimah-s3/share/client` and `@dimah-s3/share/react` now load that code once, so a context or a class from one entry point is the same one in the other.\n"
+    filename: 2026-12-03-tsdown-builds.md
     v: 0.0.0
-  - content: "---\npackages:\n  \"@dimah-s3/server\":\n    type: minor\n---\n\n### Downloads report the object's type\n\n`GET /presign/download` and `s3.api.download` return `contentType`, the `Content-Type` the URL serves, in presign and proxy mode. It comes from the HeadObject the download already runs, so no request is added.\n\n- **Value.** The stored type, or, for an object stored without one that opens inline, the type matched from its file name, which the URL is signed or served with. It is left out when the object has no type.\n- **Plugins.** `env.download.presign` returns the same fields as before.\n"
-    filename: 2026-12-01-download-content-type-server.md
+  - content: "---\npackages:\n  \"@dimah-s3/db\":\n    type: patch\n  \"@dimah-s3/share\":\n    type: patch\n---\n\n### Guarded writes return their row\n\n`@dimah-s3/db` and `@dimah-s3/share` take the row a guarded write changed from the write itself, with FumaDB 0.9.1's `updateMany().forceReturning()`. FumaDB 0.9.1 checks the write's condition as it writes on every adapter, Prisma with MySQL included.\n\n- **No read after the write.** Counting a share download, updating or revoking a link, starting or confirming an upload, updating an object, and claiming a row for purge no longer read the row again.\n- **The row this write left.** `onDownloaded` and `onUpdated` receive the link as their own write changed it, not as a later write left it.\n"
+    filename: 2026-12-03-guarded-writes-return-rows.md
     v: 0.0.0
-  - content: "---\npackages:\n  \"@dimah-s3/ui\":\n    type: minor\n---\n\n### Object preview\n\n`ObjectPreview` shows a stored image, video, audio file, PDF, or the start of a text file in your layout, and `ObjectPreviewDialog` shows it in a large dialog. `ObjectList` opens files in that dialog with `preview`. [Object Preview](https://s3.dimah.dev/docs/ui/components/object-preview).\n\n- **Built on the browser.** An `<img>`, the `<video>` and `<audio>` controls, the browser's PDF viewer, or a `<pre>`. A browser without an inline PDF viewer gets Open in new tab. Any other file, and any file the route's `inlineTypes` keeps out of the browser, shows a panel with its icon, name, size, and Download.\n- **Expired URLs.** A media element keeps the URL it opened with. When it fails on an expired URL, it is signed again once, and a video or audio track goes on from where it was.\n- **Dialog.** The header shows the name and size, Open in new tab, Download for the `download` hook you pass, and Previous and Next with `position`. The arrow keys move between files, flipped in a right-to-left page, except while a video or a field has focus.\n- **Customize.** `kinds` limits what previews, `maxTextBytes` caps the text read, `render` replaces the view for some files, and `actions` adds header controls.\n- **`ObjectList` `preview`.** `preview={{ route }}` opens a file in the dialog when its row is clicked or opened with Enter, moves through the loaded files, and focuses the row of the last file shown on close. Pass it or `onOpenItem`, not both.\n- **Registry.** `npx shadcn@latest add @dimah-s3/object-preview` adds both components. The `object-list` and `shared-view` items now ship them too, and need `@dimah-s3/react` 2.7.0 or later.\n"
-    filename: 2026-12-01-object-preview-ui.md
+  - content: "---\npackages:\n  \"@dimah-s3/react\":\n    type: minor\n  \"@dimah-s3/ui\":\n    type: minor\n---\n\n### Saved file names apart from titles, and Copy link off\n\nAn `ObjectList` row can show a title, such as \"Site plan\", and save the stored file under its own name, `site-plan.pdf`. `share={false}` leaves Copy link out of the file menu while `download` still adds Download to the menu and the preview.\n\n- **`ObjectListFile.fileName`.** `getFile` can return `fileName` beside `name`. Download, Copy link, and the preview dialog save the file under it, and the file's icon and thumbnail read its extension. The row, the dialog's title, and the delete confirmation keep `name`. Without `fileName`, everything uses `name` as before.\n- **`fileNameOf(entry)`.** `@dimah-s3/react/engine` returns the name a file entry is saved as: `entry.file.fileName`, else `entry.file.name`.\n- **`ObjectPreviewFile.title`.** `ObjectPreviewDialog` shows `title` in its header and file panel and names the preview with it. Download saves `fileName`. `title` defaults to `fileName`.\n- **`ObjectList` `share={false}`.** Copy link stays out of the file menu, even with a `useDownload` `download`. The menu and the preview dialog keep Download.\n- **`ObjectListEntryMenu` `fileName`.** Inside a list, Download and Copy link default to the entry's `fileName`, else its name. The delete confirmation still shows the entry's name.\n"
+    filename: 2026-12-03-object-list-saved-names.md
     v: 0.0.0
 core:packages:
-  - id: npm:@dimah-s3/cli
+  - changelogIds:
+      - 2026-12-03-dependency-updates.md
+      - 2026-12-03-tsdown-builds.md
+    id: npm:@dimah-s3/cli
     updated: true
   - changelogIds:
-      - 2026-12-01-download-content-type-core.md
+      - 2026-12-03-tsdown-builds.md
     id: npm:@dimah-s3/core
     updated: true
-  - id: npm:@dimah-s3/db
+  - changelogIds:
+      - 2026-12-03-dependency-updates.md
+      - 2026-12-03-guarded-writes-return-rows.md
+      - 2026-12-03-tsdown-builds.md
+    id: npm:@dimah-s3/db
     updated: true
   - changelogIds:
-      - 2026-12-01-object-preview-react.md
+      - 2026-12-03-object-list-saved-names.md
+      - 2026-12-03-tsdown-builds.md
     id: npm:@dimah-s3/react
     updated: true
   - changelogIds:
-      - 2026-12-01-download-content-type-server.md
+      - 2026-12-03-dependency-updates.md
+      - 2026-12-03-tsdown-builds.md
     id: npm:@dimah-s3/server
     updated: true
-  - id: npm:@dimah-s3/share
+  - changelogIds:
+      - 2026-12-03-dependency-updates.md
+      - 2026-12-03-guarded-writes-return-rows.md
+      - 2026-12-03-tsdown-builds.md
+    id: npm:@dimah-s3/share
     updated: true
   - changelogIds:
-      - 2026-12-01-object-preview-ui.md
+      - 2026-12-03-object-list-saved-names.md
+      - 2026-12-03-tsdown-builds.md
     id: npm:@dimah-s3/ui
     updated: true
 npm:packages:
