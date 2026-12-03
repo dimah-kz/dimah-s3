@@ -1,58 +1,41 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/server\":\n    type: patch\n  \"@dimah-s3/db\":\n    type: patch\n  \"@dimah-s3/share\":\n    type: patch\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Current dependencies\n\n`@dimah-s3/server`, `@dimah-s3/db`, `@dimah-s3/share`, and the starters that `@dimah-s3/cli` scaffolds move to the latest patch and minor releases of their dependencies.\n\n- **`@dimah-s3/server`** depends on `@aws-sdk/s3-presigned-post` and `@aws-sdk/s3-request-presigner` `^3.1184.0`.\n- **`@dimah-s3/db` and `@dimah-s3/share`** depend on `fumadb` `~0.9.1`.\n- **`@dimah-s3/cli`** scaffolds the Next.js, Vite, and Hono starters with `@aws-sdk/client-s3` `^3.1183.0` and `lucide-react` `^1.85.0`.\n"
-    filename: 2026-12-03-dependency-updates.md
-    v: 0.0.0
-  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n  \"@dimah-s3/server\":\n    type: patch\n  \"@dimah-s3/react\":\n    type: patch\n  \"@dimah-s3/ui\":\n    type: patch\n  \"@dimah-s3/db\":\n    type: patch\n  \"@dimah-s3/share\":\n    type: patch\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Built with tsdown\n\nThe packages bundle their JavaScript with tsdown in place of tsup, which is no longer maintained. Exports and type declarations are unchanged.\n\n- **Shared chunks.** Entry points of one package that use the same code import it from one chunk in `dist/` instead of each bundling a copy. `@dimah-s3/ui` and `@dimah-s3/ui/share`, `@dimah-s3/server` and `@dimah-s3/server/testing`, and `@dimah-s3/share/client` and `@dimah-s3/share/react` now load that code once, so a context or a class from one entry point is the same one in the other.\n"
-    filename: 2026-12-03-tsdown-builds.md
-    v: 0.0.0
-  - content: "---\npackages:\n  \"@dimah-s3/db\":\n    type: patch\n  \"@dimah-s3/share\":\n    type: patch\n---\n\n### Guarded writes return their row\n\n`@dimah-s3/db` and `@dimah-s3/share` take the row a guarded write changed from the write itself, with FumaDB 0.9.1's `updateMany().forceReturning()`. FumaDB 0.9.1 checks the write's condition as it writes on every adapter, Prisma with MySQL included.\n\n- **No read after the write.** Counting a share download, updating or revoking a link, starting or confirming an upload, updating an object, and claiming a row for purge no longer read the row again.\n- **The row this write left.** `onDownloaded` and `onUpdated` receive the link as their own write changed it, not as a later write left it.\n"
-    filename: 2026-12-03-guarded-writes-return-rows.md
-    v: 0.0.0
-  - content: "---\npackages:\n  \"@dimah-s3/react\":\n    type: minor\n  \"@dimah-s3/ui\":\n    type: minor\n---\n\n### Saved file names apart from titles, and Copy link off\n\nAn `ObjectList` row can show a title, such as \"Site plan\", and save the stored file under its own name, `site-plan.pdf`. `share={false}` leaves Copy link out of the file menu while `download` still adds Download to the menu and the preview.\n\n- **`ObjectListFile.fileName`.** `getFile` can return `fileName` beside `name`. Download, Copy link, and the preview dialog save the file under it, and the file's icon and thumbnail read its extension. The row, the dialog's title, and the delete confirmation keep `name`. Without `fileName`, everything uses `name` as before.\n- **`fileNameOf(entry)`.** `@dimah-s3/react/engine` returns the name a file entry is saved as: `entry.file.fileName`, else `entry.file.name`.\n- **`ObjectPreviewFile.title`.** `ObjectPreviewDialog` shows `title` in its header and file panel and names the preview with it. Download saves `fileName`. `title` defaults to `fileName`.\n- **`ObjectList` `share={false}`.** Copy link stays out of the file menu, even with a `useDownload` `download`. The menu and the preview dialog keep Download.\n- **`ObjectListEntryMenu` `fileName`.** Inside a list, Download and Copy link default to the entry's `fileName`, else its name. The delete confirmation still shows the entry's name.\n"
-    filename: 2026-12-03-object-list-saved-names.md
+  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n  \"@dimah-s3/server\":\n    type: patch\n  \"@dimah-s3/react\":\n    type: patch\n  \"@dimah-s3/ui\":\n    type: patch\n  \"@dimah-s3/db\":\n    type: patch\n  \"@dimah-s3/share\":\n    type: patch\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Smaller `dist/` JavaScript\n\nThe JavaScript in `dist/` no longer carries doc comments. They stay in the `.d.ts` files, where editors show them. License comments and `@__PURE__` annotations stay, so bundlers still tree-shake the same code.\n\n- **Size.** With the shared chunks of the tsdown build, the JavaScript of all seven packages is about a third smaller than in 2.7.0. `@dimah-s3/ui` and `@dimah-s3/server` are about half the size.\n"
+    filename: 2026-12-03-dist-without-doc-comments.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - 2026-12-03-dependency-updates.md
-      - 2026-12-03-tsdown-builds.md
-    id: npm:@dimah-s3/cli
-    updated: true
-  - changelogIds:
-      - 2026-12-03-tsdown-builds.md
+      - 2026-12-03-dist-without-doc-comments.md
     id: npm:@dimah-s3/core
     updated: true
   - changelogIds:
-      - 2026-12-03-dependency-updates.md
-      - 2026-12-03-guarded-writes-return-rows.md
-      - 2026-12-03-tsdown-builds.md
+      - 2026-12-03-dist-without-doc-comments.md
+    id: npm:@dimah-s3/cli
+    updated: true
+  - changelogIds:
+      - 2026-12-03-dist-without-doc-comments.md
     id: npm:@dimah-s3/db
     updated: true
   - changelogIds:
-      - 2026-12-03-object-list-saved-names.md
-      - 2026-12-03-tsdown-builds.md
+      - 2026-12-03-dist-without-doc-comments.md
     id: npm:@dimah-s3/react
     updated: true
   - changelogIds:
-      - 2026-12-03-dependency-updates.md
-      - 2026-12-03-tsdown-builds.md
+      - 2026-12-03-dist-without-doc-comments.md
     id: npm:@dimah-s3/server
     updated: true
   - changelogIds:
-      - 2026-12-03-dependency-updates.md
-      - 2026-12-03-guarded-writes-return-rows.md
-      - 2026-12-03-tsdown-builds.md
+      - 2026-12-03-dist-without-doc-comments.md
     id: npm:@dimah-s3/share
     updated: true
   - changelogIds:
-      - 2026-12-03-object-list-saved-names.md
-      - 2026-12-03-tsdown-builds.md
+      - 2026-12-03-dist-without-doc-comments.md
     id: npm:@dimah-s3/ui
     updated: true
 npm:packages:
   - distTag: latest
-    id: npm:@dimah-s3/cli
-  - distTag: latest
     id: npm:@dimah-s3/core
+  - distTag: latest
+    id: npm:@dimah-s3/cli
   - distTag: latest
     id: npm:@dimah-s3/db
   - distTag: latest
