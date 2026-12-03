@@ -2,7 +2,7 @@
 
 import {
   createContext,
-  useContext,
+  use,
   useSyncExternalStore,
   type DragEvent,
   type ReactNode,
@@ -295,7 +295,7 @@ export const ObjectListHeaderContext =
 
 /** The nearest `ObjectListHeader`, or `null` outside one. @internal */
 export function useOptionalObjectListHeader() {
-  return useContext(ObjectListHeaderContext);
+  return use(ObjectListHeaderContext);
 }
 
 const ObjectListContext = createContext<ObjectListContextValue<unknown> | null>(
@@ -324,19 +324,19 @@ export function ObjectListProvider<TItem>({
   children: ReactNode;
 }) {
   return (
-    <ObjectListContext.Provider
+    <ObjectListContext
       value={value as unknown as ObjectListContextValue<unknown>}
     >
-      <ObjectListInternalContext.Provider
+      <ObjectListInternalContext
         value={(internal ?? null) as ObjectListInternalValue<unknown> | null}
       >
-        <ObjectListEntryScopeContext.Provider
+        <ObjectListEntryScopeContext
           value={(scope ?? null) as ObjectListEntryScope<unknown> | null}
         >
           {children}
-        </ObjectListEntryScopeContext.Provider>
-      </ObjectListInternalContext.Provider>
-    </ObjectListContext.Provider>
+        </ObjectListEntryScopeContext>
+      </ObjectListInternalContext>
+    </ObjectListContext>
   );
 }
 
@@ -349,9 +349,9 @@ export function ObjectListEntryProvider<TItem>({
   children: ReactNode;
 }) {
   return (
-    <ObjectListEntryContext.Provider value={entry as ObjectListEntry<unknown>}>
+    <ObjectListEntryContext value={entry as ObjectListEntry<unknown>}>
       {children}
-    </ObjectListEntryContext.Provider>
+    </ObjectListEntryContext>
   );
 }
 
@@ -362,7 +362,7 @@ export function ObjectListEntryProvider<TItem>({
 export function useObjectListContext<
   TItem = unknown,
 >(): ObjectListContextValue<TItem> {
-  const value = useContext(ObjectListContext);
+  const value = use(ObjectListContext);
   if (!value) {
     throw new Error(
       "[dimah-s3] Object list parts must be rendered inside <ObjectList>.",
@@ -375,14 +375,14 @@ export function useObjectListContext<
 export function useOptionalObjectListContext<
   TItem = unknown,
 >(): ObjectListContextValue<TItem> | null {
-  return useContext(ObjectListContext) as ObjectListContextValue<TItem> | null;
+  return use(ObjectListContext) as ObjectListContextValue<TItem> | null;
 }
 
 /** What the list's own parts read. Throws outside an `ObjectList`. @internal */
 export function useObjectListInternal<
   TItem = unknown,
 >(): ObjectListInternalValue<TItem> {
-  const value = useContext(ObjectListInternalContext);
+  const value = use(ObjectListInternalContext);
   if (!value) {
     throw new Error(
       "[dimah-s3] Object list parts must be rendered inside <ObjectList>.",
@@ -395,16 +395,14 @@ export function useObjectListInternal<
 export function useObjectListEntry<
   TItem = unknown,
 >(): ObjectListEntry<TItem> | null {
-  return useContext(ObjectListEntryContext) as ObjectListEntry<TItem> | null;
+  return use(ObjectListEntryContext) as ObjectListEntry<TItem> | null;
 }
 
 /** The nearest list's {@link ObjectListEntryScope}, or `null`. @internal */
 export function useOptionalObjectListEntryScope<
   TItem = unknown,
 >(): ObjectListEntryScope<TItem> | null {
-  return useContext(
-    ObjectListEntryScopeContext,
-  ) as ObjectListEntryScope<TItem> | null;
+  return use(ObjectListEntryScopeContext) as ObjectListEntryScope<TItem> | null;
 }
 
 /** Like {@link useOptionalObjectListEntryScope}, inside a list only. @internal */

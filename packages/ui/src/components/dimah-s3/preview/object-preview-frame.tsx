@@ -185,7 +185,7 @@ function PreviewBody({
       );
     case "video":
       return (
-        // eslint-disable-next-line jsx-a11y/media-has-caption -- a stored file comes with no caption track.
+        // eslint-disable-next-line jsx-a11y-x/media-has-caption -- a stored file comes with no caption track.
         <video
           data-slot="object-preview-video"
           src={src}
@@ -209,7 +209,7 @@ function PreviewBody({
           <p className="max-w-full truncate text-sm font-medium" dir="auto">
             {name}
           </p>
-          {/* eslint-disable-next-line jsx-a11y/media-has-caption -- a stored file comes with no caption track. */}
+          {/* eslint-disable-next-line jsx-a11y-x/media-has-caption -- a stored file comes with no caption track. */}
           <audio
             data-slot="object-preview-audio"
             src={src}
@@ -264,7 +264,7 @@ function TextView({
         <pre
           data-slot="object-preview-text"
           dir="auto"
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the keyboard scrolls a box only once it has focus.
+          // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- the keyboard scrolls a box only once it has focus.
           tabIndex={0}
           aria-label={name}
           className="min-h-0 flex-1 overflow-auto p-4 text-start font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap outline-none focus-visible:ring-3 focus-visible:ring-dimah-s3-ring/50 focus-visible:ring-inset"
@@ -390,7 +390,7 @@ function usePreviewSource(preview: UseObjectPreviewReturn) {
     retry: "none",
     failed: false,
   });
-  const resume = useRef<{
+  const resumeRef = useRef<{
     objectKey: string | null;
     time: number;
     playing: boolean;
@@ -422,7 +422,7 @@ function usePreviewSource(preview: UseObjectPreviewReturn) {
     failMedia(event: { currentTarget: HTMLMediaElement }) {
       const media = event.currentTarget;
       if (current.retry === "none") {
-        resume.current = {
+        resumeRef.current = {
           objectKey: current.objectKey,
           time: media.currentTime,
           playing: !media.paused,
@@ -431,8 +431,8 @@ function usePreviewSource(preview: UseObjectPreviewReturn) {
       fail();
     },
     resumeMedia(event: { currentTarget: HTMLMediaElement }) {
-      const at = resume.current;
-      resume.current = null;
+      const at = resumeRef.current;
+      resumeRef.current = null;
       // Only the track that failed goes on, not the next file's.
       if (at?.objectKey !== current.objectKey) return;
       const media = event.currentTarget;

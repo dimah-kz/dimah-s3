@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { createRequire } from "node:module";
-import { packageConfig } from "@workspace/tsup-config";
+import { packageConfig } from "@workspace/tsdown-config";
 
 const { version } = createRequire(import.meta.url)("./package.json") as {
   version: string;

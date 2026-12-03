@@ -269,8 +269,8 @@ export function ObjectList<TItem>({
   const [previewKey, setPreviewKey] = useState<string | null>(null);
   // The entries a drag inside the list carries, while it lasts.
   const draggedRef = useRef<readonly ObjectListEntry<TItem>[] | null>(null);
-  const renameFocusKey = useRef<string | null>(null);
-  const previousRenaming = useRef<string | null>(null);
+  const renameFocusKeyRef = useRef<string | null>(null);
+  const previousRenamingRef = useRef<string | null>(null);
   // The row left the page (another folder, a search). Drop the field.
   if (
     renamingKey != null &&
@@ -287,11 +287,11 @@ export function ObjectList<TItem>({
   }
 
   useEffect(() => {
-    const previous = previousRenaming.current;
-    previousRenaming.current = renamingKey;
+    const previous = previousRenamingRef.current;
+    previousRenamingRef.current = renamingKey;
     if (previous == null || renamingKey != null) return;
-    const focusKey = renameFocusKey.current;
-    renameFocusKey.current = null;
+    const focusKey = renameFocusKeyRef.current;
+    renameFocusKeyRef.current = null;
     if (focusKey !== previous) return;
     deleteFocus.frameRef.current
       ?.querySelector<HTMLElement>(
@@ -336,7 +336,7 @@ export function ObjectList<TItem>({
   }, [list.entries, renamingKey, selectedKeys, selecting, store]);
 
   // Commands read the newest props when they run, so they never change.
-  const latest = useRef({
+  const latestRef = useRef({
     list,
     selection,
     upload,
@@ -346,7 +346,7 @@ export function ObjectList<TItem>({
     onViewChange,
   });
   useLayoutEffect(() => {
-    latest.current = {
+    latestRef.current = {
       list,
       selection,
       upload,
@@ -357,7 +357,7 @@ export function ObjectList<TItem>({
     };
   });
   const startNewFolder = useCallback(() => {
-    if (latest.current.list.createFolder) setNewFolderOpen(true);
+    if (latestRef.current.list.createFolder) setNewFolderOpen(true);
   }, []);
   const closeNewFolder = useCallback(() => setNewFolderOpen(false), []);
   useLayoutEffect(() => {
@@ -365,7 +365,7 @@ export function ObjectList<TItem>({
     bindObjectListCommands(commands, {
       startNewFolder,
       openMenu(entryKey) {
-        const entries = latest.current.list.entries;
+        const entries = latestRef.current.list.entries;
         if (!entries.some((entry) => entry.key === entryKey)) return;
         store.set({ menu: entryKey });
       },
@@ -373,14 +373,14 @@ export function ObjectList<TItem>({
     return () => bindObjectListCommands(commands, null);
   }, [commands, startNewFolder, store]);
   const setView = useCallback((next: ObjectListView) => {
-    if (latest.current.viewProp === undefined) setLocalView(next);
-    latest.current.onViewChange?.(next);
+    if (latestRef.current.viewProp === undefined) setLocalView(next);
+    latestRef.current.onViewChange?.(next);
   }, []);
   // The entry's field opens and closes in the same render as the list, so
   // focus that follows a rename finds the row as it now is.
   const startRename = useCallback(
     (key: string) => {
-      const current = latest.current.list;
+      const current = latestRef.current.list;
       const target = current.entries.find((entry) => entry.key === key);
       if (!target || !canRenameEntry(target, current)) return;
       setRenamingKey(key);
@@ -390,7 +390,7 @@ export function ObjectList<TItem>({
   );
   const endRename = useCallback(
     (key: string, focus = false) => {
-      if (focus) renameFocusKey.current = key;
+      if (focus) renameFocusKeyRef.current = key;
       // A save that lands after another rename started leaves that one open.
       setRenamingKey((current) => (current === key ? null : current));
       if (store.get().renaming === key) store.set({ renaming: null });
@@ -400,14 +400,14 @@ export function ObjectList<TItem>({
   const revealEntry = useCallback((entry: ObjectListEntry<TItem>) => {
     const { location } = entry;
     if (!location) return;
-    const current = latest.current.list;
+    const current = latestRef.current.list;
     revealRef.current = entry.key;
     current.setSearch("");
     current.navigate(location);
   }, []);
   const startMove = useCallback<ObjectListContextValue<TItem>["startMove"]>(
     (entries, options = {}) => {
-      const current = latest.current.list;
+      const current = latestRef.current.list;
       if (!current.moveEntries) return;
       const movable = entries.filter((entry) => current.canMove(entry));
       if (movable.length === 0) return;
@@ -428,7 +428,7 @@ export function ObjectList<TItem>({
         accepts() {
           const dragged = draggedRef.current;
           if (!dragged || dragged.length === 0) return false;
-          const current = latest.current.list;
+          const current = latestRef.current.list;
           // Not into a folder that moves, nor into one below it.
           const depth = current.trail.findIndex((step) => step.id === id);
           const path = current.trail.slice(0, depth + 1);
@@ -449,11 +449,11 @@ export function ObjectList<TItem>({
   );
   const moveSource = useCallback(
     (entry: ObjectListEntry<TItem>): ObjectListMoveSourceProps | null => {
-      if (!latest.current.list.canMove(entry)) return null;
+      if (!latestRef.current.list.canMove(entry)) return null;
       return {
         draggable: true,
         onDragStart(event) {
-          const { list: current, selection: selected } = latest.current;
+          const { list: current, selection: selected } = latestRef.current;
           // A selected entry takes the rest of the selection with it.
           const entries =
             selected?.isSelected(entry.key) === true
@@ -474,14 +474,14 @@ export function ObjectList<TItem>({
     [],
   );
   const open = useCallback((entry: ObjectListEntry<TItem>) => {
-    const current = latest.current;
+    const current = latestRef.current;
     if (entry.kind === "folder") current.list.openFolder(entry.folder);
     else if (current.preview) setPreviewKey(entry.key);
     else current.onOpenItem?.(entry.item);
   }, []);
   const toggle = useCallback(
     (key: string, options?: { range?: boolean; value?: boolean }) => {
-      latest.current.selection?.toggle(key, options);
+      latestRef.current.selection?.toggle(key, options);
     },
     [],
   );
@@ -490,7 +490,7 @@ export function ObjectList<TItem>({
     // the current ones instead of keeping those of the row's last render.
     const handler =
       (name: DragHandlerName) => (event: DragEvent<HTMLElement>) => {
-        const current = latest.current;
+        const current = latestRef.current;
         current.upload
           ?.getDropTargetProps(
             {},
@@ -585,6 +585,7 @@ export function ObjectList<TItem>({
     const row = trigger.closest<HTMLElement>("[data-slot=object-list-entry]");
     row?.setAttribute("data-revealed", "");
     // Outlives the effect, so a render meanwhile does not keep the highlight.
+    // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
     window.setTimeout(() => row?.removeAttribute("data-revealed"), 2000);
   }, [
     deleteFocus.frameRef,
@@ -619,8 +620,8 @@ export function ObjectList<TItem>({
   // The search the rows on screen answer. While a new search loads, the
   // previous rows stay and keep what they were: results, or a folder.
   const currentSearch = list.isSearching ? list.search.trim() : "";
-  const [search, setShownSearch] = useState(currentSearch);
-  if (!list.isLoading && !list.isRefreshing && search !== currentSearch) {
+  const [shownSearch, setShownSearch] = useState(currentSearch);
+  if (!list.isLoading && !list.isRefreshing && shownSearch !== currentSearch) {
     setShownSearch(currentSearch);
   }
   const scope = useMemo<ObjectListEntryScope<TItem>>(
@@ -638,7 +639,7 @@ export function ObjectList<TItem>({
       moveFile,
       moveFolder,
       thumbnails: thumbnailSource,
-      search,
+      search: shownSearch,
       open,
       toggle,
       folderDropTarget,
@@ -672,8 +673,8 @@ export function ObjectList<TItem>({
       renderDescription,
       renderMeta,
       revealEntry,
-      search,
       selectableKeys,
+      shownSearch,
       startMove,
       startRename,
       store,

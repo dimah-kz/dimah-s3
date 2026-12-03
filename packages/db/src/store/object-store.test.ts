@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { insertObject, testDatabases, useTestDatabase } from "@/test/databases";
+import {
+  insertObject,
+  testDatabases,
+  setupTestDatabase,
+} from "@/test/databases";
 import { createDbStore } from "./create-db-store";
 import {
   PURGE_CLAIM_MS,
@@ -30,7 +34,7 @@ function pending(
 }
 
 describe.each(testDatabases)("object store ($name)", (factory) => {
-  const client = useTestDatabase(factory);
+  const client = setupTestDatabase(factory);
   const store = () => createDbStore<{ starred: boolean }>(client()).objects;
 
   describe("upsertPending", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { testDatabases, useTestDatabase } from "@/test/databases";
+import { testDatabases, setupTestDatabase } from "@/test/databases";
 import { shareLinkStatus, type ShareLinkStatus } from "@/types/link";
 import type { CreateLinkInput } from "./link-store";
 import { createShareStore } from "./create-share-store";
@@ -7,7 +7,7 @@ import { createShareStore } from "./create-share-store";
 const DAY = 24 * 60 * 60 * 1000;
 
 describe.each(testDatabases)("link store ($name)", (factory) => {
-  const client = useTestDatabase(factory);
+  const client = setupTestDatabase(factory);
   const links = () => createShareStore(client()).links;
 
   let counter = 0;

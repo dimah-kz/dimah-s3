@@ -85,6 +85,8 @@ export default function Layout({ children }: LayoutProps<"/">) {
       <head>
         <script
           type="application/ld+json"
+          // JSON-LD from `serializeJsonLd`, which escapes `<`.
+          // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
           dangerouslySetInnerHTML={{
             __html: serializeJsonLd(jsonLd),
           }}

@@ -157,7 +157,7 @@ export const testDatabases: readonly TestDatabaseFactory[] = [
  * Opens `factory`'s database once for the enclosing `describe` and empties
  * both tables before each test. Returns the client getter.
  */
-export function useTestDatabase(
+export function setupTestDatabase(
   factory: TestDatabaseFactory,
 ): () => DimahS3DbClient {
   let database: TestDatabase | undefined;

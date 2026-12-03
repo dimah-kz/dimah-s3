@@ -126,7 +126,7 @@ export function ObjectListHeader({
   const searching = searchExpanded && !creatingFolder && !replaced;
 
   return (
-    <ObjectListHeaderContext.Provider value={header}>
+    <ObjectListHeaderContext value={header}>
       <div
         data-slot="object-list-header"
         data-selecting={selecting ? "" : undefined}
@@ -188,7 +188,7 @@ export function ObjectListHeader({
           />
         ) : null}
       </div>
-    </ObjectListHeaderContext.Provider>
+    </ObjectListHeaderContext>
   );
 }
 

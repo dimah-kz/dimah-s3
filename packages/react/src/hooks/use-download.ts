@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useId, useMemo } from "react";
+import { use, useCallback, useId, useMemo } from "react";
 import type { S3Api } from "@dimah-s3/core";
 import { S3Context } from "@/s3-provider";
 import { abortable } from "@/internal/abortable";
@@ -28,7 +28,7 @@ import type {
  */
 export function useDownload(options: UseDownloadOptions): UseDownloadReturn {
   const instanceId = useId();
-  const contextApi = useContext(S3Context);
+  const contextApi = use(S3Context);
   const optionsRef = useLiveRef(options);
   const apiRef = useLiveRef(contextApi);
   const { store, operations, pendingKeys, get } = useOperationStore<

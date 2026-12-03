@@ -14,7 +14,7 @@ describe("useFormatSpeed", () => {
   it("follows the provider locale and translations", () => {
     const hook = renderHook(useFormatSpeed, {
       wrapper: ({ children }) => (
-        <S3LocaleContext.Provider value="fa">
+        <S3LocaleContext value="fa">
           <TranslationProvider
             translations={{
               "MB(file size unit)": "مگابایت",
@@ -23,7 +23,7 @@ describe("useFormatSpeed", () => {
           >
             {children}
           </TranslationProvider>
-        </S3LocaleContext.Provider>
+        </S3LocaleContext>
       ),
     });
     expect(hook.current(1.5 * 1024 * 1024)).toBe("۱٫۵ مگابایت در ثانیه");

@@ -1,5 +1,5 @@
 {
-  "name": "@workspace/tsup-config",
+  "name": "@workspace/tsdown-config",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "lint": "eslint --cache --cache-strategy content --max-warnings 0"
   },
   "dependencies": {
-    "tsup": "catalog:"
+    "tsdown": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

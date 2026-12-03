@@ -13,8 +13,6 @@ export const ignorePatterns = [
   "**/.eslintcache",
   "**/.prettiercache",
   "**/next-env.d.ts",
-  // tsup writes ephemeral bundled configs next to tsup.config.ts during builds
-  "**/tsup.config.bundled_*.mjs",
 ];
 
 /** @type {import("eslint").Linter.Config} */

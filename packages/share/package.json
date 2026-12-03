@@ -55,7 +55,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup --config tsup.config.ts && tsc --emitDeclarationOnly -p tsconfig.build.json && tsc-alias && node ../../tooling/tsup-config/dts-extensions.mjs",
+    "build": "tsdown && tsc --emitDeclarationOnly -p tsconfig.build.json && tsc-alias && node ../../tooling/tsdown-config/dts-extensions.mjs",
     "check-types": "tsc --noEmit",
     "lint": "eslint --cache --cache-strategy content --max-warnings 0",
     "test": "vitest run"
@@ -76,18 +76,18 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@workspace/eslint-config": "workspace:*",
-    "@workspace/tsup-config": "workspace:*",
+    "@workspace/tsdown-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "@workspace/vitest-config": "workspace:*",
     "better-sqlite3": "^13.2.0",
-    "drizzle-orm": "1.0.0-rc.5",
+    "drizzle-orm": "1.0.0-rc.6",
     "eslint": "catalog:",
     "jsdom": "^31.0.1",
     "kysely": "^0.29.9",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tsc-alias": "catalog:",
-    "tsup": "catalog:",
+    "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

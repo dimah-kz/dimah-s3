@@ -61,7 +61,7 @@ export const baseConfig = defineConfig(
             "*.mjs",
             "*.js",
             "eslint.config.js",
-            "tsup.config.ts",
+            "tsdown.config.ts",
             "vitest.config.ts",
             "scripts/*.ts",
           ],

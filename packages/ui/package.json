@@ -54,7 +54,7 @@
     "css"
   ],
   "scripts": {
-    "build": "pnpm run normalize-imports && tsup --config tsup.config.ts && tsc --emitDeclarationOnly -p tsconfig.build.json && tsc-alias && node ../../tooling/tsup-config/dts-extensions.mjs",
+    "build": "pnpm run normalize-imports && tsdown && tsc --emitDeclarationOnly -p tsconfig.build.json && tsc-alias && node ../../tooling/tsdown-config/dts-extensions.mjs",
     "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.registry.json",
     "lint": "eslint --cache --cache-strategy content --max-warnings 0",
     "normalize-imports": "node ./scripts/enforce-src-alias-imports.mjs",
@@ -82,7 +82,7 @@
     "@types/react-dom": "catalog:",
     "@types/react-file-icon": "^1.0.5",
     "@workspace/eslint-config": "workspace:*",
-    "@workspace/tsup-config": "workspace:*",
+    "@workspace/tsdown-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "@workspace/vitest-config": "workspace:*",
     "class-variance-authority": "^0.7.1",
@@ -95,7 +95,7 @@
     "shadcn": "^4.23.1",
     "tailwindcss": "catalog:",
     "tsc-alias": "catalog:",
-    "tsup": "catalog:",
+    "tsdown": "catalog:",
     "tsx": "^4.23.15",
     "typescript": "catalog:",
     "vitest": "catalog:"

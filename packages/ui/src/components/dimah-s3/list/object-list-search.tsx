@@ -492,6 +492,8 @@ export function ObjectListLocation({
         className="me-1 inline-block size-3 shrink-0 align-[-0.125rem]"
       />
       {shown.map((name, index) => (
+        // A path's folders by position: a name can repeat.
+        // eslint-disable-next-line @eslint-react/no-array-index-key
         <span key={index}>
           {index > 0 ? (
             <>

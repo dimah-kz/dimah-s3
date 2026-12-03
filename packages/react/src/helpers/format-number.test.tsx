@@ -20,13 +20,13 @@ describe("useFormatFileSize / useFormatNumber", () => {
       () => ({ size: useFormatFileSize(), number: useFormatNumber() }),
       {
         wrapper: ({ children }) => (
-          <S3LocaleContext.Provider value="fa">
+          <S3LocaleContext value="fa">
             <TranslationProvider
               translations={{ "MB(file size unit)": "مگابایت" }}
             >
               {children}
             </TranslationProvider>
-          </S3LocaleContext.Provider>
+          </S3LocaleContext>
         ),
       },
     );

@@ -41,7 +41,7 @@
     "docs"
   ],
   "scripts": {
-    "build": "tsup --config tsup.config.ts && tsc --emitDeclarationOnly -p tsconfig.build.json && tsc-alias && node ../../tooling/tsup-config/dts-extensions.mjs",
+    "build": "tsdown && tsc --emitDeclarationOnly -p tsconfig.build.json && tsc-alias && node ../../tooling/tsdown-config/dts-extensions.mjs",
     "bundle-docs": "node --disable-warning=DEP0205 ../../apps/docs/scripts/export-package-docs.mts",
     "check-types": "tsc --noEmit",
     "lint": "eslint --cache --cache-strategy content --max-warnings 0",
@@ -55,12 +55,12 @@
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",
-    "@workspace/tsup-config": "workspace:*",
+    "@workspace/tsdown-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "@workspace/vitest-config": "workspace:*",
     "eslint": "catalog:",
     "tsc-alias": "catalog:",
-    "tsup": "catalog:",
+    "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

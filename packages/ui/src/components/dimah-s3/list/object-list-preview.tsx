@@ -44,9 +44,9 @@ export function ObjectListPreviewDialog<TItem>({
       : files.findIndex((entry) => entry.key === previewKey);
   const entry = index >= 0 ? files[index] : undefined;
   // Focus goes back to this row on close, after `previewKey` is cleared.
-  const shownKey = useRef<string | null>(null);
+  const shownKeyRef = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (entry) shownKey.current = entry.key;
+    if (entry) shownKeyRef.current = entry.key;
   });
 
   const file = useMemo<ObjectPreviewFile | null>(
@@ -81,7 +81,7 @@ export function ObjectListPreviewDialog<TItem>({
       onNext={next ? () => onPreview(next.key) : undefined}
       position={index >= 0 ? { index, count: files.length } : undefined}
       finalFocus={() => {
-        const key = shownKey.current;
+        const key = shownKeyRef.current;
         if (key == null) return null;
         const trigger = frameRef.current?.querySelector<HTMLElement>(
           `[data-slot="object-list-entry-trigger"][data-entry-key="${CSS.escape(key)}"]`,

@@ -8,15 +8,16 @@ import {
 
 /** Renders `` `code` `` spans of a plain string as inline code. */
 function InlineCode({ text }: { text: string }) {
-  return text
-    .split("`")
-    .map((part, index) =>
-      index % 2 === 1 ? (
-        <code key={index}>{part}</code>
-      ) : (
-        <Fragment key={index}>{part}</Fragment>
-      ),
-    );
+  return text.split("`").map((part, index) =>
+    // The parts of one string, which never move.
+    index % 2 === 1 ? (
+      // eslint-disable-next-line @eslint-react/no-array-index-key
+      <code key={index}>{part}</code>
+    ) : (
+      // eslint-disable-next-line @eslint-react/no-array-index-key
+      <Fragment key={index}>{part}</Fragment>
+    ),
+  );
 }
 
 /**

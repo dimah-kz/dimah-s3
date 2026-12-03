@@ -40,7 +40,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup --config tsup.config.ts && node ./scripts/snapshot-templates.mjs",
+    "build": "tsdown && node ./scripts/snapshot-templates.mjs",
     "check-types": "tsc --noEmit",
     "lint": "eslint --cache --cache-strategy content --max-warnings 0",
     "test": "vitest run"
@@ -54,11 +54,11 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@workspace/eslint-config": "workspace:*",
-    "@workspace/tsup-config": "workspace:*",
+    "@workspace/tsdown-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "@workspace/vitest-config": "workspace:*",
     "eslint": "catalog:",
-    "tsup": "catalog:",
+    "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

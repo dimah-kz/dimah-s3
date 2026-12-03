@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useMemo } from "react";
+import { use, useCallback, useMemo } from "react";
 import { useTranslations } from "@fuma-translate/react";
 import { S3LocaleContext } from "@/s3-provider";
 import { formatFileSize, type FileSizeUnit } from "./format-file-size";
@@ -11,7 +11,7 @@ import { formatFileSize, type FileSizeUnit } from "./format-file-size";
  * Without a `locale`, sizes read `12.4 MB`.
  */
 export function useFormatFileSize(): (bytes: number) => string {
-  const locale = useContext(S3LocaleContext);
+  const locale = use(S3LocaleContext);
   const t = useTranslations();
 
   return useMemo(() => {
@@ -33,7 +33,7 @@ export function useFormatFileSize(): (bytes: number) => string {
  * Without a `locale`, counts read as plain digits.
  */
 export function useFormatNumber(): (value: number) => string {
-  const locale = useContext(S3LocaleContext);
+  const locale = use(S3LocaleContext);
 
   return useCallback(
     (value: number) =>

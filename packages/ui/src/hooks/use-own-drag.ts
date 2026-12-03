@@ -12,22 +12,22 @@ import { useRef, useState, type DragEvent } from "react";
  * and leave, so it counts the entered nodes.
  */
 export function useOwnDrag() {
-  const entered = useRef(new Set<EventTarget>());
+  const enteredRef = useRef(new Set<EventTarget>());
   const [over, setOver] = useState(false);
 
   return {
     over,
     enter(event: DragEvent<HTMLElement>) {
       if (!hasFiles(event)) return;
-      entered.current.add(event.target);
+      enteredRef.current.add(event.target);
       setOver(true);
     },
     leave(event: DragEvent<HTMLElement>) {
-      entered.current.delete(event.target);
-      if (entered.current.size === 0) setOver(false);
+      enteredRef.current.delete(event.target);
+      if (enteredRef.current.size === 0) setOver(false);
     },
     end() {
-      entered.current.clear();
+      enteredRef.current.clear();
       setOver(false);
     },
   };

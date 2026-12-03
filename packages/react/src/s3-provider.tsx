@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, use, type ReactNode } from "react";
 import type { APIError, S3Api } from "@dimah-s3/core";
 import { TranslationProvider } from "@fuma-translate/react";
 import type { Translations } from "./translations/types";
@@ -79,15 +79,15 @@ export function S3Provider<TApi extends S3Api>({
   children,
 }: S3ProviderProps<TApi>) {
   return (
-    <S3Context.Provider value={api}>
-      <S3LocaleContext.Provider value={locale}>
-        <S3FormatErrorContext.Provider value={formatError}>
+    <S3Context value={api}>
+      <S3LocaleContext value={locale}>
+        <S3FormatErrorContext value={formatError}>
           <TranslationProvider translations={translations ?? NO_TRANSLATIONS}>
             {children}
           </TranslationProvider>
-        </S3FormatErrorContext.Provider>
-      </S3LocaleContext.Provider>
-    </S3Context.Provider>
+        </S3FormatErrorContext>
+      </S3LocaleContext>
+    </S3Context>
   );
 }
 
@@ -100,7 +100,7 @@ export function S3Provider<TApi extends S3Api>({
  * @throws if no `S3Provider` is found in the tree.
  */
 export function useS3Api<TApi extends S3Api = S3Api>(): TApi {
-  const ctx = useContext(S3Context);
+  const ctx = use(S3Context);
   if (!ctx) {
     throw new Error(
       "[dimah-s3] No S3Api found. Wrap your app with <S3Provider api={...}>.",

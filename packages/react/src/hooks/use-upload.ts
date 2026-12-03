@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useId, useMemo } from "react";
+import { use, useCallback, useId, useMemo } from "react";
 import type { APIError } from "@dimah-s3/core";
 import { S3Context } from "@/s3-provider";
 import { useLiveRef } from "@/internal/hooks";
@@ -169,7 +169,7 @@ export type UseUploadReturn = {
  */
 export function useUpload(options: UseUploadOptions): UseUploadReturn {
   const instanceId = useId();
-  const contextApi = useContext(S3Context);
+  const contextApi = use(S3Context);
   const api = requireApi(options.api ?? contextApi, "useUpload");
   const maxFiles = options.maxFiles ?? DEFAULT_MAX_FILES;
 

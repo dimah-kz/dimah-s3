@@ -421,6 +421,8 @@ function ItemMenuItems({
         <DropdownMenuGroup>
           {extra.map((action, index) => (
             <DropdownMenuItem
+              // Actions have no id, and a label can repeat.
+              // eslint-disable-next-line @eslint-react/no-array-index-key
               key={`${action.label}-${index}`}
               variant={action.destructive ? "destructive" : "default"}
               disabled={action.disabled}
