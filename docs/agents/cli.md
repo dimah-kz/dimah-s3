@@ -47,7 +47,7 @@ On CLI `build`, the snapshot script copies each catalog id from `templates/<id>/
 
 The script imports `src/snapshot/transform.ts` as source (Node strips the types). The published package is the bin and `dist/templates` only: no `exports["."]`, and no build helper in `dist`.
 
-That script is the source of truth for copy/exclude/rewrite rules (including `.gitignore` → `_gitignore`). `tsup` uses `clean: true` on the bin entry, so the snapshot must run **after** tsup or `dist/templates/` is wiped.
+That script is the source of truth for copy/exclude/rewrite rules (including `.gitignore` → `_gitignore`). `tsdown` uses `clean: true` on the bin entry, so the snapshot must run **after** tsdown or `dist/templates/` is wiped.
 
 `packages/cli/turbo.json` tracks `../../templates/**`. That glob does not honor gitignore — `node_modules` / `.next` / `dist` under templates are negated there and in root `.turboignore`. Do not drop those negations.
 

@@ -127,8 +127,10 @@ export function useFileIntake(
   const { accept, maxFiles } = options;
   const onFilesRef = useLiveRef(options.onFiles);
   // Call options per drop or paste event, and for the next picker selection.
-  const eventCalls = useRef(new WeakMap<Event, UploadCallInput | undefined>());
-  const pickerCall = useRef<UploadCallInput | undefined>(undefined);
+  const eventCallsRef = useRef(
+    new WeakMap<Event, UploadCallInput | undefined>(),
+  );
+  const pickerCallRef = useRef<UploadCallInput | undefined>(undefined);
 
   // Every file reaches `onFiles`, also the ones dropzone rejected, so that
   // `useUpload` reports one set of rejections with catalog codes.
@@ -140,9 +142,9 @@ export function useFileIntake(
     ) => {
       const native = Array.isArray(event) ? null : nativeEventOf(event);
       const call =
-        native !== null && eventCalls.current.has(native)
-          ? eventCalls.current.get(native)
-          : pickerCall.current;
+        native !== null && eventCallsRef.current.has(native)
+          ? eventCallsRef.current.get(native)
+          : pickerCallRef.current;
       const files = [...accepted, ...rejections.map(({ file }) => file)];
       onFilesRef.current(files, resolveCall(call));
     },
@@ -195,11 +197,11 @@ export function useFileIntake(
         ...rest,
         onClick: (event: MouseEvent<HTMLElement>) => {
           onClick?.(event);
-          pickerCall.current = call;
+          pickerCallRef.current = call;
         },
         onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
           onKeyDown?.(event);
-          pickerCall.current = call;
+          pickerCallRef.current = call;
         },
       });
       const dropzonePaste = root.onPaste;
@@ -208,7 +210,7 @@ export function useFileIntake(
         ...dragHandlers(
           { onDragEnter, onDragOver, onDragLeave, onDrop: onRootDrop },
           root,
-          (event) => eventCalls.current.set(event.nativeEvent, call),
+          (event) => eventCallsRef.current.set(event.nativeEvent, call),
           false,
         ),
         // A paste whose default the consumer's handler prevented is theirs.
@@ -216,7 +218,7 @@ export function useFileIntake(
           onPaste?.(event);
           if (!dropzonePaste || event.defaultPrevented) return;
           if (!claim(event.nativeEvent)) return;
-          eventCalls.current.set(event.nativeEvent, call);
+          eventCallsRef.current.set(event.nativeEvent, call);
           dropzonePaste(event);
         },
       } as T;
@@ -235,7 +237,7 @@ export function useFileIntake(
         ...dragHandlers(
           props ?? {},
           getDropzoneRootProps<DropzoneRootProps>(),
-          (event) => eventCalls.current.set(event.nativeEvent, call),
+          (event) => eventCallsRef.current.set(event.nativeEvent, call),
           true,
         ),
       }) as T & DropTargetProps,
@@ -273,7 +275,7 @@ export function useFileIntake(
       // Typed as a function, but react-dropzone sets `null` when disabled.
       const openPicker = openDropzone as (() => void) | null;
       if (disabled || !openPicker) return;
-      pickerCall.current = call;
+      pickerCallRef.current = call;
       const inputs = inputsRef.current;
       for (const node of inputs) {
         if (!node.isConnected) inputs.delete(node);

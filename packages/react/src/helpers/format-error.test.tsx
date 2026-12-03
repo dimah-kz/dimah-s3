@@ -162,7 +162,7 @@ describe("useFormatError", () => {
   it("follows the provider locale and translations", () => {
     const hook = renderHook(useFormatError, {
       wrapper: ({ children }) => (
-        <S3LocaleContext.Provider value="fa">
+        <S3LocaleContext value="fa">
           <TranslationProvider
             translations={{
               "Too many files (max {maxFiles})(API error)":
@@ -171,7 +171,7 @@ describe("useFormatError", () => {
           >
             {children}
           </TranslationProvider>
-        </S3LocaleContext.Provider>
+        </S3LocaleContext>
       ),
     });
     expect(hook.current(s3Error("TOO_MANY_FILES", { maxFiles: 12 }))).toBe(
@@ -196,9 +196,9 @@ describe("useFormatError", () => {
     };
     const hook = renderHook(useFormatError, {
       wrapper: ({ children }) => (
-        <S3FormatErrorContext.Provider value={formatError}>
+        <S3FormatErrorContext value={formatError}>
           {children}
-        </S3FormatErrorContext.Provider>
+        </S3FormatErrorContext>
       ),
     });
 

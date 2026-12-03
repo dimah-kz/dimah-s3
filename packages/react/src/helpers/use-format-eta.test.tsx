@@ -36,7 +36,7 @@ describe("useFormatEta", () => {
   it("follows the provider locale and translations", () => {
     const hook = renderHook(useFormatEta, {
       wrapper: ({ children }) => (
-        <S3LocaleContext.Provider value="fa">
+        <S3LocaleContext value="fa">
           <TranslationProvider
             translations={{
               "{minutes}m left(time remaining)": "{minutes} دقیقه مانده",
@@ -44,7 +44,7 @@ describe("useFormatEta", () => {
           >
             {children}
           </TranslationProvider>
-        </S3LocaleContext.Provider>
+        </S3LocaleContext>
       ),
     });
     expect(hook.current(progress(720, 1))).toBe("۱۲ دقیقه مانده");

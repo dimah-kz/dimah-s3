@@ -42,11 +42,11 @@ export function AttachmentTweetVideo() {
   );
 }
 
-function useCompositionTime(timeline: RefObject<EFTimegroupElement | null>) {
+function useCompositionTime(timelineRef: RefObject<EFTimegroupElement | null>) {
   const [time, setTime] = useState(0);
 
   useLayoutEffect(() => {
-    const node = timeline.current;
+    const node = timelineRef.current;
     if (!node) return;
 
     const apply = (next: number) => {
@@ -54,20 +54,23 @@ function useCompositionTime(timeline: RefObject<EFTimegroupElement | null>) {
     };
     apply(node.currentTime);
     return node.addFrameTask((info) => {
+      // The frame is captured when the task returns, so it must hold this
+      // frame's time already.
+      // eslint-disable-next-line @eslint-react/dom-no-flush-sync
       flushSync(() => apply(info.ownCurrentTime));
     });
-  }, [timeline]);
+  }, [timelineRef]);
 
   return time;
 }
 
 function AttachmentTweetTimeline({ id }: { id: string }) {
-  const timeline = useRef<EFTimegroupElement>(null);
-  const time = useCompositionTime(timeline);
+  const timelineRef = useRef<EFTimegroupElement>(null);
+  const time = useCompositionTime(timelineRef);
 
   return (
     <Timegroup
-      ref={timeline}
+      ref={timelineRef}
       id={id}
       data-brand-frame=""
       mode="fixed"
@@ -207,10 +210,10 @@ function isPlaybackTimeline(
 }
 
 function PlaybackBoot() {
-  const host = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const node = host.current;
+    const node = hostRef.current;
     if (!node || node.closest("[data-render-clone]")) return;
     const timeline = node.closest("ef-timegroup");
     if (!isPlaybackTimeline(timeline)) return;
@@ -219,7 +222,7 @@ function PlaybackBoot() {
 
   return (
     <div
-      ref={host}
+      ref={hostRef}
       className="pointer-events-none absolute size-0 overflow-hidden"
       aria-hidden
     />

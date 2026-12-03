@@ -2,8 +2,8 @@
 
 import {
   createContext,
+  use,
   useCallback,
-  useContext,
   useEffect,
   useEffectEvent,
   useMemo,
@@ -241,7 +241,7 @@ export function UploadField({
   );
 
   return (
-    <UploadFieldContext.Provider value={contextValue}>
+    <UploadFieldContext value={contextValue}>
       {/* No `name`, so it never submits. */}
       <input ref={anchorRef} type="hidden" />
       {value.map((key) => (
@@ -250,13 +250,13 @@ export function UploadField({
       <Upload upload={fieldUpload} isFull={isFull} hideUploaded>
         {children}
       </Upload>
-    </UploadFieldContext.Provider>
+    </UploadFieldContext>
   );
 }
 
 /** The nearest {@link UploadField}. Use it to build your own parts. */
 export function useUploadFieldContext(): UploadFieldContextValue {
-  const value = useContext(UploadFieldContext);
+  const value = use(UploadFieldContext);
   if (!value) {
     throw new Error(
       "[dimah-s3] UploadField parts must be rendered inside <UploadField>.",

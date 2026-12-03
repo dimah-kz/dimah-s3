@@ -112,3 +112,10 @@ export function objectKeyOf(entry: {
 }): string {
   return entry.file.objectKey || entry.id;
 }
+
+/** Name a file entry is saved as: `file.fileName`, else `file.name`. */
+export function fileNameOf(entry: {
+  file: Pick<ObjectListFile, "name" | "fileName">;
+}): string {
+  return entry.file.fileName || entry.file.name;
+}

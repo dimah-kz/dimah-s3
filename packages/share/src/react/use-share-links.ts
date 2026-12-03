@@ -217,7 +217,7 @@ export function useShareLinks(
   }, []);
 
   // The newest render's values, for callbacks that outlive it.
-  const latest = useRef({
+  const latestRef = useRef({
     share,
     target,
     includeRevoked,
@@ -226,7 +226,7 @@ export function useShareLinks(
     key,
   });
   useEffect(() => {
-    latest.current = { share, target, includeRevoked, statuses, limit, key };
+    latestRef.current = { share, target, includeRevoked, statuses, limit, key };
   });
   const abortRef = useRef<AbortController | null>(null);
   /** Bumped by every load, so an older answer is dropped. */
@@ -234,7 +234,7 @@ export function useShareLinks(
 
   const run = useCallback(
     async (requested: FetchMode) => {
-      const current = latest.current;
+      const current = latestRef.current;
       if (current.target === null || current.key === null) return;
       const listed = current.key;
       const before = stateRef.current;
@@ -355,7 +355,7 @@ export function useShareLinks(
         key: forKey,
         includeRevoked: keep,
         statuses: only,
-      } = latest.current;
+      } = latestRef.current;
       editLinks(forKey, (links) => {
         if (!listed(link, keep, only)) {
           return links.filter((row) => row.id !== link.id);
@@ -370,7 +370,7 @@ export function useShareLinks(
 
   const create = useCallback(
     async (settings: ShareLinkSettingsInput = {}) => {
-      const { share: actions, target: shared } = latest.current;
+      const { share: actions, target: shared } = latestRef.current;
       if (shared === null) {
         throw new TypeError("useShareLinks: create needs a target.");
       }
@@ -390,7 +390,7 @@ export function useShareLinks(
 
   const updateLink = useCallback(
     async (id: string, settings: ShareLinkSettingsInput) => {
-      const { share: actions } = latest.current;
+      const { share: actions } = latestRef.current;
       try {
         const { link } = await actions.updateLink({ ...settings, id });
         placeLink(link, "in place");
@@ -404,7 +404,7 @@ export function useShareLinks(
 
   const revoke = useCallback(
     async (id: string) => {
-      const { share: actions } = latest.current;
+      const { share: actions } = latestRef.current;
       try {
         const { link } = await actions.revokeLink({ id });
         placeLink(link, "in place");

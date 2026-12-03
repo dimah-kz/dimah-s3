@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { DB_SCHEMA_VERSION, type DimahS3DbClient } from "@/fuma-db";
-import { insertObject, testDatabases, useTestDatabase } from "@/test/databases";
+import {
+  insertObject,
+  testDatabases,
+  setupTestDatabase,
+} from "@/test/databases";
 import type { StorageFolder } from "@/types/storage-object";
 import { createDbStore } from "./create-db-store";
 
 describe.each(testDatabases)("folder store ($name)", (factory) => {
-  const client = useTestDatabase(factory);
+  const client = setupTestDatabase(factory);
   const folders = () => createDbStore(client()).folders;
 
   const paths = async (scope = "user:1") => {

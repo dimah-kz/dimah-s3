@@ -2,7 +2,7 @@
  * Gives every relative import in the emitted declarations its `.js` path.
  * Each library package runs it after `tsc-alias`, from the package directory:
  *
- *   node ../../tooling/tsup-config/dts-extensions.mjs
+ *   node ../../tooling/tsdown-config/dts-extensions.mjs
  *
  * The packages compile with `moduleResolution: Bundler`, so `tsc` keeps
  * extensionless specifiers such as `export * from "./helpers"`. The packages

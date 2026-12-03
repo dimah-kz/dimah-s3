@@ -124,6 +124,48 @@ describe("ObjectPreviewDialog", () => {
     });
   });
 
+  it("shows a title and saves the file name", async () => {
+    const user = userEvent.setup();
+    const download = fakeDownload();
+    const { baseElement } = renderDialog({
+      api: fakeApi(() => ({
+        disposition: "attachment",
+        contentType: "application/pdf",
+      })),
+      file: {
+        objectKey: "plans/7f3a.pdf",
+        title: "Site plan",
+        fileName: "site-plan.pdf",
+        fileSize: 2048,
+      },
+      download,
+    });
+
+    const dialog = await screen.findByRole("dialog", { name: "Site plan" });
+    // The panel shows the title, and its glyph reads the file name.
+    const panel = await waitFor(() => {
+      const element = baseElement.querySelector<HTMLElement>(
+        "[data-slot=object-preview-panel]",
+      );
+      if (!element) throw new Error("No panel yet");
+      return element;
+    });
+    expect(within(panel).getByText("Site plan")).toBeDefined();
+    expect(panel.textContent).toContain("pdf");
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Download Site plan" }),
+    );
+    await user.click(within(panel).getByRole("button", { name: "Download" }));
+    expect(download.download).toHaveBeenCalledTimes(2);
+    for (const call of vi.mocked(download.download).mock.calls) {
+      expect(call).toEqual([
+        "plans/7f3a.pdf",
+        { fileName: "site-plan.pdf", fileSize: 2048 },
+      ]);
+    }
+  });
+
   it("asks to close from its Close button", async () => {
     const user = userEvent.setup();
     const { onOpenChange } = renderDialog();

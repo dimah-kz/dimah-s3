@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, use, type ReactNode } from "react";
 import {
   useFormatFileSize,
   useFormatNumber,
@@ -67,7 +67,7 @@ export type ObjectListUsageMeterProps = {
 const ObjectListUsageContext = createContext<ObjectListUsageState | null>(null);
 
 function useObjectListUsageState() {
-  const value = useContext(ObjectListUsageContext);
+  const value = use(ObjectListUsageContext);
   if (!value) {
     throw new Error(
       "[dimah-s3] ObjectListUsageMeter must be rendered inside <ObjectListUsage>.",
@@ -95,7 +95,7 @@ export function ObjectListUsage({
   if (!state) return null;
 
   return (
-    <ObjectListUsageContext.Provider value={state}>
+    <ObjectListUsageContext value={state}>
       <div
         data-slot="object-list-usage"
         data-over={state.over ? "" : undefined}
@@ -115,7 +115,7 @@ export function ObjectListUsage({
           children
         )}
       </div>
-    </ObjectListUsageContext.Provider>
+    </ObjectListUsageContext>
   );
 }
 

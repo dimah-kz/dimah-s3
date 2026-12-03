@@ -46,10 +46,15 @@ export function previewName(
   );
 }
 
-/** The root and view of a preview, for a `useObjectPreview` return. */
+/**
+ * The root and view of a preview, for a `useObjectPreview` return. `name`
+ * is shown and names the media; `fileName` is what Download saves and the
+ * glyph reads, and defaults to `name`.
+ */
 export function ObjectPreviewFrame({
   preview,
   name,
+  fileName = name,
   contentType,
   fileSize,
   download,
@@ -59,6 +64,7 @@ export function ObjectPreviewFrame({
 }: Omit<ComponentProps<"div">, "children"> & {
   preview: UseObjectPreviewReturn;
   name: string;
+  fileName?: string;
   contentType?: string | null;
   fileSize?: number | null;
   download?: AnyDownloadReturn;
@@ -72,6 +78,7 @@ export function ObjectPreviewFrame({
       <PreviewBody
         preview={preview}
         name={name}
+        fileName={fileName}
         contentType={preview.contentType ?? contentType ?? undefined}
         fileSize={fileSize}
         download={download}
@@ -98,6 +105,7 @@ export function ObjectPreviewFrame({
 type BodyProps = {
   preview: UseObjectPreviewReturn;
   name: string;
+  fileName: string;
   contentType: string | undefined;
   fileSize: number | null | undefined;
   download: AnyDownloadReturn | undefined;
@@ -107,6 +115,7 @@ type BodyProps = {
 function PreviewBody({
   preview,
   name,
+  fileName,
   contentType,
   fileSize,
   download,
@@ -118,6 +127,7 @@ function PreviewBody({
   const panel = (description: ReactNode, actions?: ReactNode) => (
     <FilePanel
       name={name}
+      fileName={fileName}
       contentType={contentType}
       fileSize={fileSize}
       description={description}
@@ -175,7 +185,7 @@ function PreviewBody({
       );
     case "video":
       return (
-        // eslint-disable-next-line jsx-a11y/media-has-caption -- a stored file comes with no caption track.
+        // eslint-disable-next-line jsx-a11y-x/media-has-caption -- a stored file comes with no caption track.
         <video
           data-slot="object-preview-video"
           src={src}
@@ -192,14 +202,14 @@ function PreviewBody({
       return (
         <div className="flex w-full max-w-md flex-col items-center gap-4 p-6">
           <FileTypeGlyph
-            fileName={name}
+            fileName={fileName}
             contentType={contentType}
             className="size-24"
           />
           <p className="max-w-full truncate text-sm font-medium" dir="auto">
             {name}
           </p>
-          {/* eslint-disable-next-line jsx-a11y/media-has-caption -- a stored file comes with no caption track. */}
+          {/* eslint-disable-next-line jsx-a11y-x/media-has-caption -- a stored file comes with no caption track. */}
           <audio
             data-slot="object-preview-audio"
             src={src}
@@ -254,7 +264,7 @@ function TextView({
         <pre
           data-slot="object-preview-text"
           dir="auto"
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the keyboard scrolls a box only once it has focus.
+          // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- the keyboard scrolls a box only once it has focus.
           tabIndex={0}
           aria-label={name}
           className="min-h-0 flex-1 overflow-auto p-4 text-start font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap outline-none focus-visible:ring-3 focus-visible:ring-dimah-s3-ring/50 focus-visible:ring-inset"
@@ -274,6 +284,7 @@ function TextView({
 /** The panel of a file the browser does not show: glyph, name, actions. */
 function FilePanel({
   name,
+  fileName,
   contentType,
   fileSize,
   description,
@@ -282,6 +293,7 @@ function FilePanel({
   actions,
 }: {
   name: string;
+  fileName: string;
   contentType: string | undefined;
   fileSize: number | null | undefined;
   description: ReactNode;
@@ -295,7 +307,7 @@ function FilePanel({
     <Empty data-slot="object-preview-panel" className="border-0">
       <EmptyHeader>
         <EmptyMedia className="size-20">
-          <FileTypeGlyph fileName={name} contentType={contentType} />
+          <FileTypeGlyph fileName={fileName} contentType={contentType} />
         </EmptyMedia>
         <EmptyTitle className="max-w-full [overflow-wrap:anywhere]" dir="auto">
           {name}
@@ -312,7 +324,7 @@ function FilePanel({
           {download && objectKey ? (
             <DownloadTrigger
               objectKey={objectKey}
-              fileName={name}
+              fileName={fileName}
               fileSize={fileSize}
             />
           ) : null}
@@ -378,7 +390,7 @@ function usePreviewSource(preview: UseObjectPreviewReturn) {
     retry: "none",
     failed: false,
   });
-  const resume = useRef<{
+  const resumeRef = useRef<{
     objectKey: string | null;
     time: number;
     playing: boolean;
@@ -410,7 +422,7 @@ function usePreviewSource(preview: UseObjectPreviewReturn) {
     failMedia(event: { currentTarget: HTMLMediaElement }) {
       const media = event.currentTarget;
       if (current.retry === "none") {
-        resume.current = {
+        resumeRef.current = {
           objectKey: current.objectKey,
           time: media.currentTime,
           playing: !media.paused,
@@ -419,8 +431,8 @@ function usePreviewSource(preview: UseObjectPreviewReturn) {
       fail();
     },
     resumeMedia(event: { currentTarget: HTMLMediaElement }) {
-      const at = resume.current;
-      resume.current = null;
+      const at = resumeRef.current;
+      resumeRef.current = null;
       // Only the track that failed goes on, not the next file's.
       if (at?.objectKey !== current.objectKey) return;
       const media = event.currentTarget;

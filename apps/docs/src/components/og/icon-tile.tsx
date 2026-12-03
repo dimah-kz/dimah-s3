@@ -43,6 +43,8 @@ export function IconTile({ icon }: { icon: IconNode }) {
         width={88}
       >
         {icon.map(([tag, attrs], index) =>
+          // The nodes of one static icon, which never move.
+          // eslint-disable-next-line @eslint-react/no-array-index-key
           createElement(tag, { ...attrs, key: index }),
         )}
       </svg>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useState } from "react";
 import type {
   APIError,
   ContentDispositionType,
@@ -174,7 +174,7 @@ function isFresh(entry: CachedUrl, refreshBeforeMs: number): boolean {
  * cleared once it has expired.
  */
 export function useObjectUrl(options: UseObjectUrlOptions): UseObjectUrlReturn {
-  const contextApi = useContext(S3Context);
+  const contextApi = use(S3Context);
   const {
     route,
     fileName,

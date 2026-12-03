@@ -226,6 +226,36 @@ dialog's Download uses `download`. Closing it focuses the row of the file it
 showed last. `preview` also takes the dialog's `kinds`, `maxTextBytes`, and
 `render`. A file opens one way: pass `preview` or `onOpenItem`, not both.
 
+The dialog's title is the file's `name`, and Download saves its
+[`fileName`](#titles-and-file-names). A `useDownload` `download` also adds
+Copy link to the file menu: pass `share={false}` to keep the dialog's Download
+without it, as [Entry menu](#entry-menu) shows.
+
+## Titles and file names
+
+A row can show a title over the stored file, such as "Site plan" for
+`site-plan.pdf`. Return the title as `name` and the stored file's name as
+`fileName` from `getFile`:
+
+```tsx
+const list = useObjectList({
+  query,
+  getId: (file) => file.id,
+  getFile: (file) => ({
+    name: file.title,
+    fileName: file.fileName,
+    objectKey: file.objectKey,
+    size: file.size,
+    contentType: file.contentType,
+  }),
+});
+```
+
+The row, the preview dialog's title, and the delete confirmation show `name`.
+Download, Copy link, and the preview save the file as `fileName`, and the
+file's icon reads its extension. Without `fileName`, they use `name`. Rename
+edits `name`.
+
 ## Search and sort
 
 `ObjectListSearch` and `ObjectListSortMenu` set `list.search` and `list.sort`,
@@ -373,7 +403,18 @@ own rows with `actions`, or with children:
 ```
 
 Copy link signs a URL through `share`, else through a `useDownload`
-`download`.
+`download`. Pass `share={false}` to leave Copy link out, such as when files
+are shared through [share links](/docs/share), and keep Download in the menu
+and the preview:
+
+```tsx
+<ObjectList
+  list={list}
+  download={download}
+  share={false}
+  preview={{ route: "files" }}
+/>
+```
 
 ## Frame and paging
 
@@ -441,37 +482,37 @@ checkbox and menu have, so Tab stays on the entry.
 
 ### ObjectList
 
-| Prop                | Type                             | Default                                          | Description                                               |
-| ------------------- | -------------------------------- | ------------------------------------------------ | --------------------------------------------------------- |
-| `list`              | `UseObjectListReturn`            | required                                         | The `useObjectList` return to render                      |
-| `selection`         | `UseObjectListSelectionReturn`   | —                                                | Adds selection                                            |
-| `upload`            | `UseUploadReturn`                | —                                                | Adds drop, paste, and folder uploads                      |
-| `download`          | `AnyDownloadReturn`              | —                                                | Adds Download to the file menu                            |
-| `share`             | `UseDownloadReturn`              | —                                                | Signs Copy link. Falls back to a `useDownload` `download` |
-| `delete`            | `UseDeleteReturn`                | —                                                | Adds Delete to the entry menu and the selection bar       |
-| `toasts`            | `boolean`                        | `true`                                           | Toasts for the hooks above                                |
-| `view`              | `"list" \| "grid"`               | —                                                | Controlled view, with `onViewChange`                      |
-| `defaultView`       | `"list" \| "grid"`               | `"list"`                                         | Starting view                                             |
-| `onViewChange`      | `(view) => void`                 | —                                                | Runs when the view changes                                |
-| `onOpenItem`        | `(item) => void`                 | —                                                | Runs when a file is clicked or opened with Enter          |
-| `preview`           | `ObjectListPreview`              | —                                                | Opens files in a preview dialog. Not with `onOpenItem`    |
-| `thumbnails`        | `{ route, api? }`                | —                                                | Signs image thumbnails through this route                 |
-| `onDeleted`         | `(result: DeleteResult) => void` | —                                                | Runs after each confirmed delete                          |
-| `rootLabel`         | `string`                         | `"Files"`                                        | Root breadcrumb label and the list's accessible name      |
-| `breadcrumb`        | `boolean`                        | `true`                                           | Shows the path in the default header                      |
-| `toolbar`           | `ReactNode`                      | —                                                | Controls at the end of the default header                 |
-| `selectionActions`  | `ReactNode`                      | —                                                | Controls on the selection bar, beside Delete              |
-| `empty`             | `ReactNode`                      | —                                                | Replaces the empty state                                  |
-| `commands`          | `ObjectListCommands`             | —                                                | Opens New folder and entry menus from outside             |
-| `pagination`        | `"auto" \| "button"`             | `"auto"`                                         | How later pages load                                      |
-| `height`            | `number \| string`               | —                                                | Fixed frame height. Entries scroll inside                 |
-| `maxHeight`         | `number \| string`               | —                                                | Largest frame height                                      |
-| `renderEntry`       | `(entry) => ReactNode`           | —                                                | Replaces the whole row or tile                            |
-| `renderActions`     | `(entry) => ReactNode`           | Entry menu                                       | Replaces the trailing controls                            |
-| `renderDescription` | `(entry) => ReactNode`           | Size and date, or a folder's file count and size | Replaces the second line. Text only                       |
-| `renderMeta`        | `(entry) => ReactNode`           | —                                                | Text beside the name                                      |
-| `className`         | `string`                         | —                                                | Classes for the frame                                     |
-| `children`          | `ReactNode`                      | —                                                | Your own layout from the list parts                       |
+| Prop                | Type                             | Default                                          | Description                                                                  |
+| ------------------- | -------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `list`              | `UseObjectListReturn`            | required                                         | The `useObjectList` return to render                                         |
+| `selection`         | `UseObjectListSelectionReturn`   | —                                                | Adds selection                                                               |
+| `upload`            | `UseUploadReturn`                | —                                                | Adds drop, paste, and folder uploads                                         |
+| `download`          | `AnyDownloadReturn`              | —                                                | Adds Download to the file menu                                               |
+| `share`             | `UseDownloadReturn \| false`     | —                                                | Signs Copy link, else a `useDownload` `download` does. `false` leaves it out |
+| `delete`            | `UseDeleteReturn`                | —                                                | Adds Delete to the entry menu and the selection bar                          |
+| `toasts`            | `boolean`                        | `true`                                           | Toasts for the hooks above                                                   |
+| `view`              | `"list" \| "grid"`               | —                                                | Controlled view, with `onViewChange`                                         |
+| `defaultView`       | `"list" \| "grid"`               | `"list"`                                         | Starting view                                                                |
+| `onViewChange`      | `(view) => void`                 | —                                                | Runs when the view changes                                                   |
+| `onOpenItem`        | `(item) => void`                 | —                                                | Runs when a file is clicked or opened with Enter                             |
+| `preview`           | `ObjectListPreview`              | —                                                | Opens files in a preview dialog. Not with `onOpenItem`                       |
+| `thumbnails`        | `{ route, api? }`                | —                                                | Signs image thumbnails through this route                                    |
+| `onDeleted`         | `(result: DeleteResult) => void` | —                                                | Runs after each confirmed delete                                             |
+| `rootLabel`         | `string`                         | `"Files"`                                        | Root breadcrumb label and the list's accessible name                         |
+| `breadcrumb`        | `boolean`                        | `true`                                           | Shows the path in the default header                                         |
+| `toolbar`           | `ReactNode`                      | —                                                | Controls at the end of the default header                                    |
+| `selectionActions`  | `ReactNode`                      | —                                                | Controls on the selection bar, beside Delete                                 |
+| `empty`             | `ReactNode`                      | —                                                | Replaces the empty state                                                     |
+| `commands`          | `ObjectListCommands`             | —                                                | Opens New folder and entry menus from outside                                |
+| `pagination`        | `"auto" \| "button"`             | `"auto"`                                         | How later pages load                                                         |
+| `height`            | `number \| string`               | —                                                | Fixed frame height. Entries scroll inside                                    |
+| `maxHeight`         | `number \| string`               | —                                                | Largest frame height                                                         |
+| `renderEntry`       | `(entry) => ReactNode`           | —                                                | Replaces the whole row or tile                                               |
+| `renderActions`     | `(entry) => ReactNode`           | Entry menu                                       | Replaces the trailing controls                                               |
+| `renderDescription` | `(entry) => ReactNode`           | Size and date, or a folder's file count and size | Replaces the second line. Text only                                          |
+| `renderMeta`        | `(entry) => ReactNode`           | —                                                | Text beside the name                                                         |
+| `className`         | `string`                         | —                                                | Classes for the frame                                                        |
+| `children`          | `ReactNode`                      | —                                                | Your own layout from the list parts                                          |
 
 ### ObjectListHeader
 
@@ -538,15 +579,15 @@ checkbox and menu have, so Tab stays on the entry.
 
 ### ObjectListEntryMenu
 
-| Prop        | Type                          | Default            | Description                                                             |
-| ----------- | ----------------------------- | ------------------ | ----------------------------------------------------------------------- |
-| `objectKey` | `string`                      | The entry's key    | Key of the object                                                       |
-| `fileName`  | `string`                      | The entry's name   | Download name and dialog label                                          |
-| `fileSize`  | `number \| null`              | The entry's size   | Size in the delete dialog                                               |
-| `share`     | `UseDownloadReturn`           | The list's `share` | Signs Copy link                                                         |
-| `expiresIn` | `number`                      | —                  | Link lifetime in seconds, capped by the route                           |
-| `actions`   | `ObjectListEntryMenuAction[]` | —                  | Rows `{ label, onClick, icon?, disabled?, destructive? }` before Delete |
-| `children`  | `ReactNode`                   | —                  | `ObjectListEntryMenuItem`s after `actions`                              |
+| Prop        | Type                          | Default                               | Description                                                             |
+| ----------- | ----------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
+| `objectKey` | `string`                      | The entry's key                       | Key of the object                                                       |
+| `fileName`  | `string`                      | The entry's `fileName`, else its name | Download and Copy link name, and the delete dialog label                |
+| `fileSize`  | `number \| null`              | The entry's size                      | Size in the delete dialog                                               |
+| `share`     | `UseDownloadReturn`           | The list's `share`                    | Signs Copy link                                                         |
+| `expiresIn` | `number`                      | —                                     | Link lifetime in seconds, capped by the route                           |
+| `actions`   | `ObjectListEntryMenuAction[]` | —                                     | Rows `{ label, onClick, icon?, disabled?, destructive? }` before Delete |
+| `children`  | `ReactNode`                   | —                                     | `ObjectListEntryMenuItem`s after `actions`                              |
 
 ### ObjectListRow and ObjectListTile
 

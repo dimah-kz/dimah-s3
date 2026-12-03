@@ -2,8 +2,8 @@
 
 import {
   createContext,
+  use,
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -172,13 +172,13 @@ export function Delete({
   children,
 }: DeleteProps) {
   const [active, setActive] = useState<ActiveRequest | null>(null);
-  const [isDeleting, setDeleting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [focusReturn, setFocusReturn] = useState<FocusReturn | null>(null);
   const activeRef = useRef<ActiveRequest | null>(null);
   const runningRef = useRef<Promise<DeleteResult> | null>(null);
-  const latest = useRef({ del, confirmFirst, onDeleted, restoreFocus });
+  const latestRef = useRef({ del, confirmFirst, onDeleted, restoreFocus });
   useLayoutEffect(() => {
-    latest.current = { del, confirmFirst, onDeleted, restoreFocus };
+    latestRef.current = { del, confirmFirst, onDeleted, restoreFocus };
   });
 
   /** Deletes `request`'s targets. Never rejects: a throw is reported. */
@@ -187,7 +187,7 @@ export function Delete({
       const remove: DeleteTargetsFn = (targets) =>
         targets.length === 0
           ? Promise.resolve(EMPTY_RESULT)
-          : latest.current.del.removeMany(
+          : latestRef.current.del.removeMany(
               targets.map(({ objectKey, fileName }) => ({
                 key: objectKey,
                 fileName,
@@ -203,7 +203,10 @@ export function Delete({
         reportError(error);
         return EMPTY_RESULT;
       }
-      for (const onDeleted of [latest.current.onDeleted, request.onDeleted]) {
+      for (const onDeleted of [
+        latestRef.current.onDeleted,
+        request.onDeleted,
+      ]) {
         try {
           onDeleted?.(result);
         } catch (error) {
@@ -240,7 +243,7 @@ export function Delete({
         trigger,
         focusRoot: trigger?.closest<HTMLElement>(FOCUS_ROOT) ?? null,
       };
-      if (latest.current.confirmFirst) {
+      if (latestRef.current.confirmFirst) {
         // A request still waiting for an answer is replaced. One that is
         // deleting keeps going and reports through its `onDeleted`.
         const replaced = runningRef.current ? null : activeRef.current;
@@ -260,10 +263,10 @@ export function Delete({
     if (runningRef.current) return runningRef.current;
     const current = activeRef.current;
     if (!current) return Promise.resolve(EMPTY_RESULT);
-    setDeleting(true);
+    setIsDeleting(true);
     const running = removeTargets(current).then((result) => {
       runningRef.current = null;
-      setDeleting(false);
+      setIsDeleting(false);
       close(current);
       return result;
     });
@@ -281,7 +284,7 @@ export function Delete({
   useEffect(() => {
     if (!focusReturn || (!focusReturn.always && !isFocusLost())) return;
     const target = [
-      latest.current.restoreFocus?.(focusReturn.targets),
+      latestRef.current.restoreFocus?.(focusReturn.targets),
       focusReturn.trigger,
       focusReturn.focusRoot,
     ].find((element) => element?.isConnected);
@@ -313,16 +316,16 @@ export function Delete({
   );
 
   return (
-    <DeleteContext.Provider value={value}>
+    <DeleteContext value={value}>
       {children}
       {confirmFirst ? (dialog ?? <DeleteConfirmDialog />) : null}
-    </DeleteContext.Provider>
+    </DeleteContext>
   );
 }
 
 /** The nearest {@link Delete} root. Use it to build your own parts. */
 export function useDeleteContext(): DeleteContextValue {
-  const value = useContext(DeleteContext);
+  const value = use(DeleteContext);
   if (!value) {
     throw new Error(
       "[dimah-s3] Delete parts must be rendered inside <Delete>.",
@@ -333,7 +336,7 @@ export function useDeleteContext(): DeleteContextValue {
 
 /** Like {@link useDeleteContext}, but `null` outside a `Delete` root. */
 export function useOptionalDeleteContext(): DeleteContextValue | null {
-  return useContext(DeleteContext);
+  return use(DeleteContext);
 }
 
 /** Runs a request's `onDismissed`. A throw is reported. */

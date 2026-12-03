@@ -2,8 +2,8 @@
 
 import {
   createContext,
+  use,
   useCallback,
-  useContext,
   useEffect,
   useId,
   useMemo,
@@ -130,18 +130,18 @@ export function Upload({
   });
 
   return (
-    <UploadContext.Provider value={value}>
-      <UploadFocusContext.Provider value={focus}>
+    <UploadContext value={value}>
+      <UploadFocusContext value={focus}>
         <input {...upload.getInputProps()} />
         {children}
-      </UploadFocusContext.Provider>
-    </UploadContext.Provider>
+      </UploadFocusContext>
+    </UploadContext>
   );
 }
 
 /** The `upload` of the nearest {@link Upload}. Use it to build your own parts. */
 export function useUploadContext(): UploadContextValue {
-  const value = useContext(UploadContext);
+  const value = use(UploadContext);
   if (!value) {
     throw new Error(
       "[dimah-s3] Upload parts must be rendered inside <Upload>.",
@@ -158,7 +158,7 @@ export function useUploadContext(): UploadContextValue {
  * dropzone, else the nearest `[data-dimah-s3-focus-root]`. @internal
  */
 export function useUploadFocus(): UploadFocusValue {
-  const value = useContext(UploadFocusContext);
+  const value = use(UploadFocusContext);
   if (!value) {
     throw new Error(
       "[dimah-s3] Upload parts must be rendered inside <Upload>.",

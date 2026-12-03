@@ -129,9 +129,9 @@ export type ShareLinkStore = {
     id: string,
   ) => Promise<{ record: ShareLinkRecord; revoked: boolean } | null>;
   /**
-   * Counts one download in one statement, while the link is not revoked,
-   * has not expired, and is under `maxDownloads`, so concurrent downloads
-   * are all counted and never pass the limit. Returns the row after it.
+   * Counts one download in one write, while the link is not revoked, has
+   * not expired, and is under `maxDownloads`, so concurrent downloads are
+   * all counted and never pass the limit. Returns the row as it left it.
    * @throws `SHARE_LINK_REVOKED`, `SHARE_LINK_EXPIRED`, or
    * `SHARE_LINK_EXHAUSTED` for the state that kept it from counting,
    * `SHARE_LINK_NOT_FOUND` when the row is gone, or `CONFLICT` when the
@@ -393,59 +393,66 @@ export function createLinkStore(getOrm: GetShareOrm): ShareLinkStore {
 
     async update(id, input) {
       const orm = await getOrm();
-      const { count } = await orm.updateMany("shareLink", {
-        where: (b) => b.and(b("id", "=", id), b.isNull("revokedAt")),
-        set: {
-          ...(input.label !== undefined && { label: input.label }),
-          ...(input.passwordHash !== undefined && {
-            passwordHash: input.passwordHash,
-          }),
-          ...(input.expiresAt !== undefined && { expiresAt: input.expiresAt }),
-          ...(input.maxDownloads !== undefined && {
-            maxDownloads: input.maxDownloads,
-          }),
-          updatedAt: new Date(),
-        },
-      });
-      if (count === 0) return null;
-      const row = await findById(id);
-      return row && row.revokedAt === null ? row : null;
+      // A revoke meanwhile leaves no match.
+      const [row] = await orm
+        .updateMany("shareLink", {
+          where: (b) => b.and(b("id", "=", id), b.isNull("revokedAt")),
+          set: {
+            ...(input.label !== undefined && { label: input.label }),
+            ...(input.passwordHash !== undefined && {
+              passwordHash: input.passwordHash,
+            }),
+            ...(input.expiresAt !== undefined && {
+              expiresAt: input.expiresAt,
+            }),
+            ...(input.maxDownloads !== undefined && {
+              maxDownloads: input.maxDownloads,
+            }),
+            updatedAt: new Date(),
+          },
+        })
+        .forceReturning();
+      return row ? mapRow(row) : null;
     },
 
     async revoke(id) {
       const orm = await getOrm();
       const now = new Date();
-      const { count } = await orm.updateMany("shareLink", {
-        where: (b) => b.and(b("id", "=", id), b.isNull("revokedAt")),
-        set: { revokedAt: now, updatedAt: now },
-      });
+      // Only the call whose write matched turns it off.
+      const [row] = await orm
+        .updateMany("shareLink", {
+          where: (b) => b.and(b("id", "=", id), b.isNull("revokedAt")),
+          set: { revokedAt: now, updatedAt: now },
+        })
+        .forceReturning();
+      if (row) return { record: mapRow(row), revoked: true };
       const record = await findById(id);
-      if (!record) return null;
-      // Only the call whose write matched turned it off.
-      return { record, revoked: count > 0 };
+      return record ? { record, revoked: false } : null;
     },
 
     async countDownload(link) {
       const orm = await getOrm();
       const now = new Date();
-      // One statement: a revoke, an expiry, or the limit reached meanwhile
+      // One write: a revoke, an expiry, or the limit reached meanwhile
       // leaves no match, and concurrent downloads each add one.
-      const { count } = await orm.updateMany("shareLink", {
-        where: (b) =>
-          b.and(
-            b("id", "=", link.id),
-            b.isNull("revokedAt"),
-            b.or(b.isNull("expiresAt"), b("expiresAt", ">", now)),
-            b.or(
-              b.isNull("maxDownloads"),
-              b("downloadCount", "<", b.ref("maxDownloads")),
+      const [row] = await orm
+        .updateMany("shareLink", {
+          where: (b) =>
+            b.and(
+              b("id", "=", link.id),
+              b.isNull("revokedAt"),
+              b.or(b.isNull("expiresAt"), b("expiresAt", ">", now)),
+              b.or(
+                b.isNull("maxDownloads"),
+                b("downloadCount", "<", b.ref("maxDownloads")),
+              ),
             ),
-          ),
-        set: { downloadCount: increment(1), lastAccessedAt: now },
-      });
+          set: { downloadCount: increment(1), lastAccessedAt: now },
+        })
+        .forceReturning();
+      if (row) return mapRow(row);
       const current = await findById(link.id);
       if (!current) throw s3Error(SHARE_ERROR_CODES.SHARE_LINK_NOT_FOUND);
-      if (count > 0) return current;
       switch (shareLinkStatus(current, now)) {
         case "revoked":
           throw s3Error(SHARE_ERROR_CODES.SHARE_LINK_REVOKED);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useId, useMemo, useRef } from "react";
+import { use, useCallback, useId, useMemo, useRef } from "react";
 import {
   APIError,
   DELETE_MANY_MAX_KEYS,
@@ -43,7 +43,7 @@ type DeleteRequest = (
  */
 export function useDelete(options: UseDeleteOptions): UseDeleteReturn {
   const instanceId = useId();
-  const contextApi = useContext(S3Context);
+  const contextApi = use(S3Context);
   const optionsRef = useLiveRef(options);
   const apiRef = useLiveRef(contextApi);
   const batchCountRef = useRef(0);

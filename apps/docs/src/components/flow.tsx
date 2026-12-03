@@ -69,6 +69,8 @@ export function Flow({
           const endOfRow = wide && (index + 1) % 3 === 0;
 
           return (
+            // A step's name can repeat; its place in the flow cannot.
+            // eslint-disable-next-line @eslint-react/no-array-index-key
             <li key={`${step.name}-${index}`} className="contents">
               <div
                 className={cn(

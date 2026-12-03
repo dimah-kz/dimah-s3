@@ -7,7 +7,7 @@
  * Markdown, with the demos and the error table inlined (`llm-markdown.ts`).
  * Links between pages become relative file links, so they work offline.
  *
- * `@dimah-s3/core`'s `build` runs it after `tsup`: the error table reads the
+ * `@dimah-s3/core`'s `build` runs it after `tsdown`: the error table reads the
  * built catalog. Run it alone with `node --disable-warning=DEP0205
  * scripts/export-package-docs.mts` from `apps/docs`.
  */

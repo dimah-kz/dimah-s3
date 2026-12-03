@@ -199,8 +199,8 @@ function SharedContent({
   const [downloadError, setDownloadError] = useState<unknown>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [started, setStarted] = useState<string | null>(null);
-  const startedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(startedTimer.current), []);
+  const startedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(startedTimerRef.current), []);
   const [notice, announce] = useAnnouncer();
   const exhausted = link.downloadsLeft === 0;
 
@@ -212,12 +212,12 @@ function SharedContent({
     if (downloading !== null) return;
     setDownloading(key);
     setDownloadError(null);
-    clearTimeout(startedTimer.current);
+    clearTimeout(startedTimerRef.current);
     setStarted(null);
     try {
       await visit.download(id);
       setStarted(key);
-      startedTimer.current = setTimeout(() => setStarted(null), STARTED_MS);
+      startedTimerRef.current = setTimeout(() => setStarted(null), STARTED_MS);
       announce(t("Download started", { note: "shared view" }));
     } catch (error) {
       setDownloadError(error);

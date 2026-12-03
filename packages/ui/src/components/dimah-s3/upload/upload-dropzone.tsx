@@ -2,7 +2,7 @@
 
 import {
   createContext,
-  useContext,
+  use,
   useId,
   useMemo,
   type DragEvent,
@@ -92,7 +92,7 @@ export function UploadDropzone({
   );
 
   return (
-    <DropzoneContext.Provider value={context}>
+    <DropzoneContext value={context}>
       <div
         // The hook keeps `data-drag-active` on a drop target itself.
         {...upload.getDropTargetProps(
@@ -136,7 +136,7 @@ export function UploadDropzone({
       <div className="sr-only" aria-live="polite">
         {dragMessage}
       </div>
-    </DropzoneContext.Provider>
+    </DropzoneContext>
   );
 }
 
@@ -167,7 +167,7 @@ export function UploadDropzoneTrigger({
   const t = useTranslations();
   const { upload, isFull } = useUploadContext();
   const { intakeProps } = useUploadFocus();
-  const dropzone = useContext(DropzoneContext);
+  const dropzone = use(DropzoneContext);
   if (!dropzone) {
     throw new Error(
       "[dimah-s3] UploadDropzoneTrigger must be rendered inside <UploadDropzone>.",

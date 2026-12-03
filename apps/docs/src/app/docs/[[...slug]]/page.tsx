@@ -50,6 +50,8 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     <>
       <script
         type="application/ld+json"
+        // JSON-LD from `serializeJsonLd`, which escapes `<`.
+        // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd(jsonLd),
         }}

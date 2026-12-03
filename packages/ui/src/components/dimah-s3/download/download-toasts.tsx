@@ -66,16 +66,16 @@ function ActiveDownloadToasts({ download }: DownloadToastsProps) {
   const formatDownloadedBytes = useFormatDownloadedBytes();
   const { operations, cancel } = download;
   /** Settled operations already announced, or settled before this owner took over. */
-  const announced = useRef<Set<string>>(null);
+  const announcedRef = useRef<Set<string>>(null);
   /** Open "Downloading" toast per running operation id. */
-  const loading = useRef(new Map<string, string>());
+  const loadingRef = useRef(new Map<string, string>());
 
   useEffect(() => {
-    announced.current ??= new Set(
+    announcedRef.current ??= new Set(
       operations.filter((op) => !isDownloadRunning(op)).map((op) => op.id),
     );
-    const done = announced.current;
-    const open = loading.current;
+    const done = announcedRef.current;
+    const open = loadingRef.current;
     const current = new Set(operations.map((op) => op.id));
 
     const describe = (
@@ -191,7 +191,7 @@ function ActiveDownloadToasts({ download }: DownloadToastsProps) {
 
   // Close the open "Downloading" toasts when this owner unmounts or hands over.
   useEffect(() => {
-    const open = loading.current;
+    const open = loadingRef.current;
     return () => {
       for (const id of open.values()) toast.close(id);
       open.clear();

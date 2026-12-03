@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext } from "react";
+import { use, useCallback } from "react";
 import { S3LocaleContext } from "@/s3-provider";
 import { toTimestamp, type DateInput } from "./to-timestamp";
 
@@ -12,7 +12,7 @@ export function useFormatDate(): (
   value: DateInput | null | undefined,
   options?: Intl.DateTimeFormatOptions,
 ) => string {
-  const locale = useContext(S3LocaleContext);
+  const locale = use(S3LocaleContext);
 
   return useCallback(
     (value, options) => {

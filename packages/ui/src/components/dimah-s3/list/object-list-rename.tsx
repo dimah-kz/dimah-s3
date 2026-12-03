@@ -65,8 +65,8 @@ export function ObjectListRenameField<TItem>({
   const inputId = useId();
   const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const lock = useRef(false);
-  const closed = useRef(false);
+  const lockRef = useRef(false);
+  const closedRef = useRef(false);
   const [name, setName] = useState(entry.name);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,13 +86,13 @@ export function ObjectListRenameField<TItem>({
   }, [entry.name, folder]);
 
   function finish(focus: boolean) {
-    if (closed.current) return;
-    closed.current = true;
+    if (closedRef.current) return;
+    closedRef.current = true;
     endRename(entry.key, focus);
   }
 
   async function save(focus: boolean) {
-    if (closed.current || lock.current) return;
+    if (closedRef.current || lockRef.current) return;
     const trimmed = name.trim();
     if (!trimmed) {
       setError(
@@ -106,7 +106,7 @@ export function ObjectListRenameField<TItem>({
       finish(focus);
       return;
     }
-    lock.current = true;
+    lockRef.current = true;
     setPending(true);
     setError(null);
     try {
@@ -116,7 +116,7 @@ export function ObjectListRenameField<TItem>({
         await list.renameFile?.(entry.item, trimmed);
       }
     } catch (err) {
-      lock.current = false;
+      lockRef.current = false;
       setPending(false);
       setError(formatError(err));
       // Only a submit keeps focus here: a save on blur lets focus leave.
@@ -127,7 +127,7 @@ export function ObjectListRenameField<TItem>({
   }
 
   function onBlur(event: FocusEvent<HTMLFormElement>) {
-    if (closed.current || lock.current) return;
+    if (closedRef.current || lockRef.current) return;
     const next = event.relatedTarget;
     if (next instanceof Node && event.currentTarget.contains(next)) return;
     const trimmed = name.trim();
@@ -197,7 +197,7 @@ export function ObjectListRenameField<TItem>({
       setError(null);
     },
     onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key !== "Escape" || lock.current) return;
+      if (event.key !== "Escape" || lockRef.current) return;
       event.preventDefault();
       finish(true);
     },

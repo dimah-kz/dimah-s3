@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import type {
   APIError,
   RouteCatalogResponse,
@@ -65,7 +65,7 @@ export function useRouteUploadPolicy(
 export function useRouteUploadPolicyState(
   options: UseRouteUploadPolicyOptions,
 ): [policy: UseRouteUploadPolicyReturn, reload: () => void] {
-  const contextApi = useContext(S3Context);
+  const contextApi = use(S3Context);
   const api = requireApi(options.api ?? contextApi, "useRouteUploadPolicy");
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<CatalogState | null>(null);

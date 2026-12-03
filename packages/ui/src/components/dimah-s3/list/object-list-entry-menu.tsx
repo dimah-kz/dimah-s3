@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { objectKeyOf } from "@dimah-s3/react/engine";
+import { fileNameOf, objectKeyOf } from "@dimah-s3/react/engine";
 import {
   useFormatError,
   type AnyDownloadReturn,
@@ -66,7 +66,11 @@ export type ObjectListEntryMenuProps = {
    * entry's `objectKey`. Named `objectKey` because React reserves `key`.
    */
   objectKey?: string;
-  /** Download filename and confirmation label. Defaults to the entry name. */
+  /**
+   * The name Download and Copy link save the file as, and the delete
+   * confirmation label. Inside a list, Download and Copy link default to
+   * the entry's `fileName`, else its name, and the confirmation to its name.
+   */
   fileName?: string;
   /** Shown in the delete confirmation. Defaults to the entry size. */
   fileSize?: number | null;
@@ -212,7 +216,8 @@ export function ObjectListEntryMenu({
           folderId={folder?.id ?? null}
           entryKey={entry?.key ?? null}
           objectKey={objectKey}
-          fileName={fileNameProp ?? file?.file.name}
+          fileName={fileNameProp ?? (file ? fileNameOf(file) : undefined)}
+          label={fileNameProp ?? file?.name}
           fileSize={fileSizeProp ?? file?.file.size}
           share={shareProp}
           expiresIn={expiresIn}
@@ -294,6 +299,7 @@ function ItemMenuItems({
   entryKey,
   objectKey,
   fileName,
+  label,
   fileSize,
   share: shareProp,
   expiresIn,
@@ -305,7 +311,10 @@ function ItemMenuItems({
   folderId: string | null;
   entryKey: string | null;
   objectKey: string;
+  /** The name Download and Copy link save. */
   fileName: string | undefined;
+  /** The name the delete confirmation shows. */
+  label: string | undefined;
   fileSize: number | null | undefined;
   share: UseDownloadReturn | undefined;
   expiresIn: number | undefined;
@@ -412,6 +421,8 @@ function ItemMenuItems({
         <DropdownMenuGroup>
           {extra.map((action, index) => (
             <DropdownMenuItem
+              // Actions have no id, and a label can repeat.
+              // eslint-disable-next-line @eslint-react/no-array-index-key
               key={`${action.label}-${index}`}
               variant={action.destructive ? "destructive" : "default"}
               disabled={action.disabled}
@@ -432,7 +443,7 @@ function ItemMenuItems({
           ) : (
             <DeleteItem
               objectKey={objectKey}
-              fileName={fileName}
+              fileName={label}
               fileSize={fileSize}
               triggerRef={triggerRef}
             />

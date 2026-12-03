@@ -34,8 +34,17 @@ import { isFieldTarget } from "@/lib/is-field-target";
 export type ObjectPreviewFile = {
   /** Stored object key. */
   objectKey: string;
-  /** Title, and the name the browser saves. Defaults to the key's file name. */
+  /**
+   * The name Download saves, and the one the type is read from when the
+   * object has none. Defaults to the key's file name.
+   */
   fileName?: string;
+  /**
+   * The dialog's title and the preview's accessible name, when it is not
+   * the file name, such as "Site plan" for `site-plan.pdf`. Defaults to
+   * `fileName`.
+   */
+  title?: string;
   /** The object's type when you know it. A type with no preview signs nothing. */
   contentType?: string | null;
   /** Size in bytes, shown under the title. */
@@ -208,7 +217,7 @@ function PreviewDialogBody({
   const t = useTranslations();
   const formatFileSize = useFormatFileSize();
   const formatNumber = useFormatNumber();
-  const { objectKey, fileName, contentType, fileSize } = file;
+  const { objectKey, fileName, title, contentType, fileSize } = file;
   const preview = useObjectPreview({
     api,
     route,
@@ -218,7 +227,8 @@ function PreviewDialogBody({
     kinds,
     maxTextBytes,
   });
-  const name = previewName(objectKey, fileName);
+  const savedName = previewName(objectKey, fileName);
+  const name = title ?? savedName;
   const size = fileSize == null ? null : formatFileSize(fileSize);
   const place = position
     ? t("{index} of {count}", {
@@ -280,7 +290,7 @@ function PreviewDialogBody({
             <Download download={download}>
               <DownloadTrigger
                 objectKey={objectKey}
-                fileName={name}
+                fileName={savedName}
                 fileSize={fileSize}
                 variant="ghost"
                 size="icon-sm"
@@ -307,6 +317,7 @@ function PreviewDialogBody({
       <ObjectPreviewFrame
         preview={preview}
         name={name}
+        fileName={savedName}
         contentType={contentType}
         fileSize={fileSize}
         download={download}

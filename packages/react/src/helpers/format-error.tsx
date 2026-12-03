@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext } from "react";
+import { use, useCallback } from "react";
 import { S3_ERROR_CODES, isAPIError, type S3ErrorCode } from "@dimah-s3/core";
 import { useTranslations } from "@fuma-translate/react";
 import { isRawAPIError, toClientError } from "@/internal/client-error";
@@ -30,7 +30,7 @@ export function useFormatError(): (error: unknown) => string {
   const t = useTranslations();
   const formatFileSize = useFormatFileSize();
   const formatNumber = useFormatNumber();
-  const formatOverride = useContext(S3FormatErrorContext);
+  const formatOverride = use(S3FormatErrorContext);
 
   return useCallback(
     (thrown: unknown): string => {

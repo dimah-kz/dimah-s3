@@ -13,10 +13,9 @@ import {
   useFormatNumber,
   type DropTargetProps,
   type ObjectListEntry,
-  type ObjectListFile,
   type ObjectListFolder,
 } from "@dimah-s3/react";
-import { objectKeyOf } from "@dimah-s3/react/engine";
+import { fileNameOf, objectKeyOf } from "@dimah-s3/react/engine";
 import { useTranslations } from "@fuma-translate/react";
 import { cn } from "cn";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -518,6 +517,7 @@ function EntryMedia<TItem>({
     return <FolderGlyph className={tile ? "size-14" : undefined} />;
   }
   const { file } = entry;
+  const fileName = fileNameOf(entry);
   const imageClass = cn(
     "shrink-0 object-cover",
     tile ? "size-full" : className,
@@ -536,16 +536,16 @@ function EntryMedia<TItem>({
   }
   const glyph = tile ? (
     <span className="flex size-16 items-center justify-center">
-      <FileTypeGlyph fileName={file.name} contentType={file.contentType} />
+      <FileTypeGlyph fileName={fileName} contentType={file.contentType} />
     </span>
   ) : (
     <FileTypeGlyph
       layout="icon"
-      fileName={file.name}
+      fileName={fileName}
       contentType={file.contentType}
     />
   );
-  if (!thumbnails || !showsInBrowser(file)) return glyph;
+  if (!thumbnails || !showsInBrowser(file.contentType, fileName)) return glyph;
   return (
     <EntryThumbnail
       thumbnails={thumbnails}
@@ -622,12 +622,15 @@ const BROWSER_IMAGE_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 
 /** An image the browser can draw: by its type, else by its extension. */
-function showsInBrowser(file: ObjectListFile): boolean {
-  const type = file.contentType?.split(";")[0]?.trim().toLowerCase();
+function showsInBrowser(
+  contentType: string | null | undefined,
+  fileName: string,
+): boolean {
+  const type = contentType?.split(";")[0]?.trim().toLowerCase();
   if (type) return BROWSER_IMAGE_TYPES.has(type);
-  const dot = file.name.lastIndexOf(".");
+  const dot = fileName.lastIndexOf(".");
   if (dot <= 0) return false;
-  return BROWSER_IMAGE_EXTENSIONS.has(file.name.slice(dot + 1).toLowerCase());
+  return BROWSER_IMAGE_EXTENSIONS.has(fileName.slice(dot + 1).toLowerCase());
 }
 
 type DragHandlerName = "onDragEnter" | "onDragOver" | "onDragLeave" | "onDrop";

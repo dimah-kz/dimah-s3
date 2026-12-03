@@ -2,8 +2,8 @@
 
 import {
   createContext,
+  use,
   useCallback,
-  useContext,
   useMemo,
   type ReactNode,
 } from "react";
@@ -36,16 +36,12 @@ const DownloadContext = createContext<DownloadContextValue | null>(null);
  */
 export function Download({ download, children }: DownloadProps) {
   const value = useMemo(() => ({ download }), [download]);
-  return (
-    <DownloadContext.Provider value={value}>
-      {children}
-    </DownloadContext.Provider>
-  );
+  return <DownloadContext value={value}>{children}</DownloadContext>;
 }
 
 /** The hook of the nearest {@link Download}. Use it to build your own parts. */
 export function useDownloadContext(): DownloadContextValue {
-  const value = useContext(DownloadContext);
+  const value = use(DownloadContext);
   if (!value) {
     throw new Error(
       "[dimah-s3] Download parts must be rendered inside <Download>.",

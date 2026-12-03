@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { insertObject, testDatabases, useTestDatabase } from "@/test/databases";
+import {
+  insertObject,
+  testDatabases,
+  setupTestDatabase,
+} from "@/test/databases";
 import type { DbListSort } from "@/types/client";
 import { createDbStore } from "./create-db-store";
 import type { ListObjectsInput, StorageObjectStore } from "./object-store";
@@ -50,7 +54,7 @@ async function listPages(
 }
 
 describe.each(testDatabases)("object store list ($name)", (factory) => {
-  const client = useTestDatabase(factory);
+  const client = setupTestDatabase(factory);
   const store = () => createDbStore(client()).objects;
 
   it("filters by an exact type or a type/* family", async () => {

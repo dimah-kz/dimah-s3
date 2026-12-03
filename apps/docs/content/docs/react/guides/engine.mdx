@@ -13,7 +13,7 @@ modules, workers, and scripts can import it.
 | Stores       | `createLocalStorageUploadStore`, `createMemoryUploadStore`                                                                         |
 | Route policy | `loadRouteCatalog`, `resolveRouteUploadPolicy`, `mergeRouteUploadPolicy`                                                           |
 | Custom API   | `defineApi`                                                                                                                        |
-| Object list  | `memoryObjectSource`, `readObjectListLevel`, `objectListEntryKey`, `objectKeyOf`                                                   |
+| Object list  | `memoryObjectSource`, `readObjectListLevel`, `objectListEntryKey`, `objectKeyOf`, `fileNameOf`                                     |
 | Formatting   | `formatFileSize`, `formatAcceptLabels`, `truncateFileName`, `toTimestamp`                                                          |
 
 The types `UploadFileOptions`, `UploadStore`, `StoredUpload`,
@@ -107,13 +107,14 @@ try {
 Both reasons are `DOMException`s named `AbortError`. `getUploadAbortKind`
 returns `"cancel"`, `"detach"`, or `null` for any other value.
 
-## Object list keys
+## Object list entries
 
-Two helpers name the keys of a [`useObjectList`](/docs/react/hooks/object-list)
-entry without the hook, for code that builds or matches entries itself:
+These helpers read a [`useObjectList`](/docs/react/hooks/object-list) entry
+without the hook, for code that builds or matches entries itself:
 
 - `objectListEntryKey(kind, id)` returns the `entry.key` of a row, such as `objectListEntryKey("file", id)` for the file whose `getId` is `id`. Selection uses these keys.
 - `objectKeyOf(entry)` returns the stored S3 object key of a file entry: `entry.file.objectKey`, or the row id when the source set none.
+- `fileNameOf(entry)` returns the name a file entry is saved as: `entry.file.fileName`, or `entry.file.name` when the source set none.
 
 ## API Reference
 

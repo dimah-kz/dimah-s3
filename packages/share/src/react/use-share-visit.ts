@@ -161,9 +161,9 @@ export function useShareVisit(
     setStored(state);
   }
 
-  const latest = useRef({ share, state });
+  const latestRef = useRef({ share, state });
   useEffect(() => {
-    latest.current = { share, state };
+    latestRef.current = { share, state };
   });
 
   /** Changes the state while it is still for `token` and `access`. */
@@ -246,7 +246,7 @@ export function useShareVisit(
 
   const unlock = useCallback(
     async (password: string) => {
-      const { share: actions, state: current } = latest.current;
+      const { share: actions, state: current } = latestRef.current;
       let granted: ShareAccess;
       try {
         ({ access: granted } = await actions.unlockLink({
@@ -271,7 +271,7 @@ export function useShareVisit(
 
   const download = useCallback(
     async (id?: string, downloadOptions: ShareVisitDownloadOptions = {}) => {
-      const { share: actions, state: current } = latest.current;
+      const { share: actions, state: current } = latestRef.current;
       try {
         const response = await downloadSharedFile(actions, id, {
           token: current.token,

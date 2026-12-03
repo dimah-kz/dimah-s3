@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  useContext,
+  use,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -133,7 +133,7 @@ export function useFileUpload(
   options: UseFileUploadOptions,
   instanceId: string,
 ): UseFileUploadReturn {
-  const contextApi = useContext(S3Context);
+  const contextApi = use(S3Context);
   const [queue] = useState(() =>
     createUploadQueue(options, contextApi, instanceId),
   );

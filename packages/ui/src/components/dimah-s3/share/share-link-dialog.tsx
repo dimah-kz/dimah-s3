@@ -183,10 +183,10 @@ export function ShareLinkDialog({
 
   // Opened again on a target it already loaded: load again, keeping the
   // rows on screen. A target that just arrived loads on its own.
-  const wasOpen = useRef(showing);
+  const wasOpenRef = useRef(showing);
   useEffect(() => {
-    const opened = showing && !wasOpen.current;
-    wasOpen.current = showing;
+    const opened = showing && !wasOpenRef.current;
+    wasOpenRef.current = showing;
     if (opened && (links.status === "ready" || links.status === "error")) {
       void links.refresh();
     }
@@ -250,8 +250,8 @@ function SharePanel({
   const [error, setError] = useState<unknown>(null);
   const [copied, setCopied] = useState<CopyState>(null);
   const [revoking, setRevoking] = useState<RevokeRequest | null>(null);
-  const copiedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(copiedTimer.current), []);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(copiedTimerRef.current), []);
   const [notice, announce] = useAnnouncer();
 
   /** Copies a link's URL; `true` once it is on the clipboard. */
@@ -265,9 +265,9 @@ function SharePanel({
       ok = false;
     }
     setCopied({ id: link.id, ok });
-    clearTimeout(copiedTimer.current);
+    clearTimeout(copiedTimerRef.current);
     if (ok) {
-      copiedTimer.current = setTimeout(() => setCopied(null), COPIED_MS);
+      copiedTimerRef.current = setTimeout(() => setCopied(null), COPIED_MS);
     }
     return ok;
   }
@@ -580,10 +580,10 @@ function LinkRow({
   const revoked = link.status === "revoked";
 
   // Closing the form gives focus back to Change.
-  const wasEditing = useRef(editing);
+  const wasEditingRef = useRef(editing);
   useEffect(() => {
-    if (wasEditing.current && !editing) editRef.current?.focus();
-    wasEditing.current = editing;
+    if (wasEditingRef.current && !editing) editRef.current?.focus();
+    wasEditingRef.current = editing;
   }, [editing]);
 
   async function onSave(event: FormEvent<HTMLFormElement>) {

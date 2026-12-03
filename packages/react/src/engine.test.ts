@@ -24,6 +24,7 @@ describe("@dimah-s3/react/engine", () => {
         "createLocalStorageUploadStore",
         "createMemoryUploadStore",
         "defineApi",
+        "fileNameOf",
         "formatAcceptLabels",
         "formatFileSize",
         "getUploadAbortKind",
