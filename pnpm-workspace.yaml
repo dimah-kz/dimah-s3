@@ -51,12 +51,24 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
-# pnpm 12 default is 1440; keep it explicit so minimumReleaseAgeExclude is meaningful.
-minimumReleaseAge: 0
+# Wait a day before installing a new release (the pnpm 12 default, kept explicit).
+# Lint and build run dependency code on the machine that publishes @dimah-s3/*.
+# To take one fresh release now, list it as name@version under
+# minimumReleaseAgeExclude, and remove it once it is a day old.
+minimumReleaseAge: 1440
+# From the 2026-12-04 update, made before the wait was back on. Remove after 2026-12-05 07:00 UTC.
 minimumReleaseAgeExclude:
-  - "@rolldown/binding-openharmony-arm64@1.2.8"
-  - zod@4.6.1
-  - eslint-plugin-unicorn@75.0.0
+  - "@fumadocs/base-ui@16.19.10"
+  - "@shadcn/registry@0.3.0"
+  - baseline-browser-mapping@2.11.42
+  - electron-to-chromium@1.5.501
+  - enhanced-resolve@5.27.2
+  - eslint-import-context@0.2.2
+  - eslint-plugin-import-x@4.19.0
+  - fumadocs-core@16.19.10
+  - get-tsconfig@4.14.4
+  - prettier@3.10.2
+  - shadcn@4.24.0
 
 engineStrict: true
 linkWorkspacePackages: true
