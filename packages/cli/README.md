@@ -1,6 +1,7 @@
 # `@dimah-s3/cli`
 
-Scaffold an official [dimah-s3](https://s3.dimah.dev/docs) starter.
+Scaffold an official [dimah-s3](https://s3.dimah.dev/docs) starter: a Next.js,
+Vite, or Hono app with S3 file uploads already set up.
 
 [Docs](https://s3.dimah.dev/docs/quickstart) · [llms.txt](https://s3.dimah.dev/llms.txt)
 

@@ -20,10 +20,10 @@ export const blogContentRoute = "/llms.mdx/blog";
 export const rssRoute = "/rss.xml";
 
 /** Landing H1, browser tab, and Open Graph title — keep these in sync. */
-export const siteTagline = "Full-stack S3 toolkit for the React ecosystem";
+export const siteTagline = "S3 file uploads for React and Next.js";
 export const siteTitle = `${appName} — ${siteTagline}`;
 export const siteDescription =
-  "Upload, download, and delete in your own S3-compatible bucket. Server, React hooks, optional shadcn UI and database — you pass an AWS SDK client.";
+  "File uploads for React and Next.js on your own S3, Cloudflare R2, or MinIO bucket. Presigned upload, download, and delete, with React hooks and shadcn UI.";
 
 /** Site-wide terms for the homepage, layout, and JSON-LD — not copied onto every docs page. */
 export const siteKeywords = [

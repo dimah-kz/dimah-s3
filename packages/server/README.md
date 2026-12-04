@@ -4,6 +4,9 @@ Presigned S3 upload, download, and delete handlers with route policies,
 guards, and lifecycle hooks. One instance gives you an HTTP `handler`, an
 in-process `api`, and `put` for server-side uploads.
 
+Part of [dimah-s3](https://github.com/dimah-kz/dimah-s3): S3 file uploads for
+React and Next.js, on a bucket you own.
+
 Full documentation: [s3.dimah.dev/docs/server](https://s3.dimah.dev/docs/server) ·
 [llms.txt](https://s3.dimah.dev/llms.txt)
 
