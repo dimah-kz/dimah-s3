@@ -1,0 +1,7 @@
+{
+  "title": "Concepts",
+  "description": "Routes, security, upload tickets, the file proxy, and errors",
+  "icon": "Lightbulb",
+  "defaultOpen": false,
+  "pages": ["routes", "security", "upload-tickets", "file-proxy", "errors"]
+}

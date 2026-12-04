@@ -1,0 +1,7 @@
+{
+  "title": "Guides",
+  "description": "Outcomes and errors, upload stores, forms, and TanStack Query",
+  "icon": "BookOpen",
+  "defaultOpen": false,
+  "pages": ["../guides/outcomes", "upload-store", "forms", "tanstack-query"]
+}
