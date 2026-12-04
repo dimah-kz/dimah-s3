@@ -35,6 +35,8 @@ Things I cared about:
 - Headless React hooks, plus optional shadcn components: a dropzone, an avatar upload, and a file browser.
 - Optional plugins for database records (ownership, folders, quotas) and for share links.
 
+The API design is inspired by Better Auth, so it should feel familiar if you use it.
+
 It does not wrap the rest of the S3 API on purpose. List, copy, and tagging stay in your own AWS SDK code.
 
 Compared with UploadThing, your files stay in your bucket. Compared with Better Upload, it covers more of what happens after the upload. The docs have a comparison page.

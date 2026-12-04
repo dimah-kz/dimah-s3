@@ -13,9 +13,10 @@ Cloudflare R2, MinIO, ArvanCloud, and any other S3-compatible store. You get
 upload, download, and delete, with headless React hooks and optional
 [shadcn](https://ui.shadcn.com) components.
 
-Think of it as an open-source [UploadThing](https://uploadthing.com) that runs
-on your own storage: no hosted file service in between, and you pay only your
-storage provider.
+Think of it as an open-source [UploadThing](https://uploadthing.com) alternative
+that runs on your own storage: no hosted file service in between, and you pay
+only your storage provider. The API design is inspired by
+[Better Auth](https://www.better-auth.com).
 
 <p align="center">
   <a href="https://s3.dimah.dev/docs/ui/components/object-list">
