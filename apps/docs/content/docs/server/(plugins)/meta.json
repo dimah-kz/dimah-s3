@@ -1,0 +1,6 @@
+{
+  "title": "Plugins",
+  "description": "Build plugins, find community ones, and test them",
+  "defaultOpen": false,
+  "pages": ["plugins", "community-plugins", "testing"]
+}

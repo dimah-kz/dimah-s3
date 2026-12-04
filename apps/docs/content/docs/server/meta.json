@@ -14,8 +14,6 @@
     "---Hooks---",
     "...hooks",
     "---Extend---",
-    "plugins",
-    "community-plugins",
-    "testing"
+    "(plugins)"
   ]
 }
