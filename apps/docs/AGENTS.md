@@ -17,3 +17,11 @@ Writing rules, navigation, and page templates: [docs/agents/docs.md](../../docs/
 Do not map `@dimah-s3/*` to source in this app's tsconfig (Next.js would compile those files with the docs `@/` alias).
 
 `scripts/export-package-docs.mts` writes the docs that `@dimah-s3/core` ships (`bundle-docs`). It runs in Node, so what it imports from `src/lib` stays free of JSX and the `@/` alias: [docs/agents/docs.md](../../docs/agents/docs.md#bundled-copy).
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
