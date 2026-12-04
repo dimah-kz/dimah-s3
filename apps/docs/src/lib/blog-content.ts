@@ -2,13 +2,42 @@ import type { InferPageType } from "fumadocs-core/source";
 import { getPosts } from "@/lib/blog";
 import { absolutizeMarkdownUrls } from "@/lib/llm-intro";
 import { blogAuthors, blogSource } from "@/lib/source";
-import { blogImageRoute, blogRoute } from "@/lib/shared";
+import { appName, blogImageRoute, blogRoute, rssRoute } from "@/lib/shared";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const blogDescription =
   "Notes on direct uploads to an S3 bucket you own.";
 
+/** `alternates.types` entry that points feed readers at the RSS feed. */
+export const blogFeed = {
+  "application/rss+xml": [{ title: `${appName} Blog`, url: rssRoute }],
+};
+
 export type BlogPage = InferPageType<typeof blogSource>;
+
+/** Words a minute, for reading time. Code blocks count like prose. */
+const wordsPerMinute = 220;
+
+/** Minutes to read a post, at least one. */
+export async function readingTime(page: BlogPage) {
+  const text = await page.data.getText("processed");
+  const words = text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  return Math.max(1, Math.round(words / wordsPerMinute));
+}
+
+/** Posts of `pages`, newest first, with their reading time. */
+export async function getBlogPosts(pages = blogSource.getPages()) {
+  const minutes = new Map(
+    await Promise.all(
+      pages.map(async (page) => [page.url, await readingTime(page)] as const),
+    ),
+  );
+
+  return getPosts(pages, blogAuthors).map((post) => ({
+    ...post,
+    readingTime: minutes.get(post.url),
+  }));
+}
 
 /** Newest first, in the order `getPosts()` uses. */
 export function getBlogPages() {

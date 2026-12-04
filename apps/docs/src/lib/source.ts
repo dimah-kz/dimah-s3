@@ -23,8 +23,10 @@ export const blogSource = loader({
 export const blogAuthors: Record<string, BlogAuthor> = {
   dimah: {
     name: "dimah",
+    title: "Creator of dimah-s3",
     url: "https://github.com/dimah-kz",
     image: "/dimah-avatar.png",
+    x: "dimahkzx",
   },
 };
 

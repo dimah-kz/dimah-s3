@@ -16,6 +16,8 @@ export const docsContentRoute = "/llms.mdx/docs";
 export const blogRoute = "/blog";
 export const blogImageRoute = "/og/blog";
 export const blogContentRoute = "/llms.mdx/blog";
+/** RSS 2.0 feed of the blog. */
+export const rssRoute = "/rss.xml";
 
 /** Landing H1, browser tab, and Open Graph title — keep these in sync. */
 export const siteTagline = "Full-stack S3 toolkit for the React ecosystem";

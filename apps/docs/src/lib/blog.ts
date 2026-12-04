@@ -10,6 +10,8 @@ export const blogPageSchema = pageSchema.extend({
   authors: z.array(z.string()).optional(),
   /** cover image URL */
   image: z.string().optional(),
+  /** Lucide icon of the generated cover, for a post without `image` */
+  icon: z.string().optional(),
 });
 
 export interface BlogAuthor {
@@ -20,6 +22,8 @@ export interface BlogAuthor {
   url?: string;
   /** avatar URL */
   image?: string;
+  /** X handle, without `@` */
+  x?: string;
 }
 
 export interface BlogTag {
@@ -38,6 +42,10 @@ export interface BlogPost {
   date?: Date;
   /** cover image URL */
   image?: string;
+  /** Lucide icon of the generated cover */
+  icon?: string;
+  /** minutes to read, see `getBlogPosts()` */
+  readingTime?: number;
   tags: BlogTag[];
   authors: BlogAuthor[];
 }
@@ -78,6 +86,7 @@ export function getPosts(
       description: data.description,
       date: data.date === undefined ? undefined : new Date(data.date),
       image: data.image,
+      icon: data.icon,
       tags: [],
       authors: [],
     };

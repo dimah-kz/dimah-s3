@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
-  BlogAuthors,
   BlogBackLink,
   BlogBody,
-  BlogDate,
+  BlogByline,
   BlogDescription,
   BlogHeader,
   BlogPage,
@@ -14,7 +13,7 @@ import {
 } from "@/components/blog";
 import { getMDXComponents } from "@/components/mdx";
 import { findPost, getPosts } from "@/lib/blog";
-import { getBlogPageImage } from "@/lib/blog-content";
+import { blogFeed, getBlogPageImage, readingTime } from "@/lib/blog-content";
 import { blogAuthors, blogSource } from "@/lib/source";
 import { appName, docsPageKeywords, shareImage } from "@/lib/shared";
 
@@ -30,20 +29,17 @@ export default async function Page(props: PageProps<"/blog/[slug]">) {
 
   return (
     <BlogPage toc={page.data.toc}>
-      <BlogHeader>
+      <BlogHeader className="gap-6 border-b pt-4 pb-8">
         <BlogBackLink href="/blog" />
-        <BlogTitle>{post.title}</BlogTitle>
-        <BlogDescription>{post.description}</BlogDescription>
-        <BlogAuthors authors={post.authors} />
-        <div className="flex w-full flex-row flex-wrap items-center gap-2">
+        <div className="flex flex-col items-start gap-4">
           <BlogTags tags={post.tags} />
-          {post.date ? (
-            <BlogDate
-              date={post.date}
-              className="ms-auto text-sm text-fd-muted-foreground"
-            />
-          ) : null}
+          <BlogTitle>{post.title}</BlogTitle>
+          <BlogDescription>{post.description}</BlogDescription>
         </div>
+        <BlogByline
+          post={{ ...post, readingTime: await readingTime(page) }}
+          size="lg"
+        />
       </BlogHeader>
       <BlogBody>
         <MDX components={getMDXComponents()} />
@@ -75,6 +71,7 @@ export async function generateMetadata(
       canonical: page.url,
       types: {
         "text/markdown": `${page.url}.md`,
+        ...blogFeed,
       },
     },
     description: page.data.description,
