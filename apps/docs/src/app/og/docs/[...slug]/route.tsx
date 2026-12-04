@@ -2,7 +2,6 @@ import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { findPath } from "fumadocs-core/page-tree";
 import type * as PageTree from "fumadocs-core/page-tree";
-import type { InferPageType } from "fumadocs-core/source";
 import { HeroCard } from "@/components/og/hero-card";
 import { IconTile, lucideIcon } from "@/components/og/icon-tile";
 import { OgCard, ogSize } from "@/components/og/og-card";
@@ -36,15 +35,13 @@ async function renderDocsImage(slug: string[]) {
     );
   }
 
-  const lang = page.data.lang ?? "en";
-  const path = sidebarPath(page);
+  const path = sidebarPath(page.url);
 
   return renderImage(
     <OgCard
       art={<IconTile icon={lucideIcon(page.data.icon ?? iconName(path))} />}
       description={plain(page.data.description)}
-      eyebrow={lang === "fa" ? "مستندات" : eyebrow(path, page.data.title)}
-      lang={lang}
+      eyebrow={eyebrow(path, page.data.title)}
       path={page.url}
       title={page.data.title}
     />,
@@ -58,25 +55,16 @@ export function generateStaticParams() {
   }));
 }
 
-/**
- * Sidebar nodes from the top down to the page. A translation left out of
- * the sidebar takes its English original's place.
- */
-function sidebarPath(page: InferPageType<typeof source>): PageTree.Node[] {
-  const tree = source.getPageTree();
-
-  for (const url of [page.url, page.data.translations?.en]) {
-    if (!url) continue;
-    const path = findPath(
-      tree.children,
+/** Sidebar nodes from the top down to the page. */
+function sidebarPath(url: string): PageTree.Node[] {
+  return (
+    findPath(
+      source.getPageTree().children,
       (node) =>
         (node.type === "page" && node.url === url) ||
         (node.type === "folder" && node.index?.url === url),
-    );
-    if (path) return path;
-  }
-
-  return [];
+    ) ?? []
+  );
 }
 
 /**

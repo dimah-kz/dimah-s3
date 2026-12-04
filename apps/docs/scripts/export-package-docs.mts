@@ -104,7 +104,7 @@ const catalog = rewriteLinks(
     .join("\n"),
 ).trimEnd();
 
-// A page outside the sidebar tree, such as a translation, still gets a line.
+// A page outside the sidebar tree still gets a line.
 const unlisted = pages
   .filter((page) => !catalog.includes(`](${fileOf(page.url)})`))
   .map((page) =>

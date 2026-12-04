@@ -22,7 +22,6 @@ export function Byline({
 }) {
   return (
     <div
-      dir="ltr"
       style={{
         alignItems: "center",
         color: colors.inkMuted,
