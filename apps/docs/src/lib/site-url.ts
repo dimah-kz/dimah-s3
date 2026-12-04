@@ -1,4 +1,4 @@
-/** Canonical origin for these docs. 1.x docs are at https://v1.s3.dimah.dev. */
+/** Canonical origin for these docs. */
 export const PRODUCTION_SITE_ORIGIN = "https://s3.dimah.dev";
 
 export function isProductionDeploy(): boolean {

@@ -6,6 +6,7 @@ const withMDX = createMDX();
 
 /** Hosts that should not be canonical. One 308 onto https://s3.dimah.dev. */
 const alternateHosts = [
+  "v1.s3.dimah.dev",
   "v2.s3.dimah.dev",
   "www.s3.dimah.dev",
   "dimah-s3.vercel.app",

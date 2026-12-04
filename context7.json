@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "dimah-s3",
-  "description": "S3 file uploads for React and Next.js on a bucket you own. Presigned upload, download, and delete with server routes and guards, headless React hooks, optional shadcn UI, and optional plugins for database tracking and share links. Works with Amazon S3, Cloudflare R2, MinIO, and other S3-compatible stores.",
+  "description": "S3 file uploads for React and Next.js on a bucket you own: an open-source UploadThing alternative. Presigned upload, download, and delete with server routes and guards, headless React hooks, optional shadcn UI, and optional plugins for database tracking and share links. The API design is inspired by Better Auth. Works with Amazon S3, Cloudflare R2, MinIO, and other S3-compatible stores.",
   "folders": ["apps/docs/content/docs", "packages"],
   "excludeFiles": ["CHANGELOG.md", "api-report.md", "AGENTS.md"],
   "rules": [

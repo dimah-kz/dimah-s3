@@ -10,7 +10,7 @@ Reddit renders Markdown. Paste the body as it is.
 **Title**
 
 ```text
-I built an open-source library for direct uploads from Next.js to your own S3 or R2 bucket
+I built an open-source UploadThing alternative: uploads from Next.js straight to your own S3 or R2 bucket
 ```
 
 **Body**
@@ -41,7 +41,7 @@ It also does multipart uploads that resume after a reload, private downloads, gu
 - GitHub: https://github.com/dimah-kz/dimah-s3
 - R2 guide: https://s3.dimah.dev/blog/cloudflare-r2-nextjs-uploads
 
-It is MIT licensed. I would love feedback on the API, especially from anyone who has built this by hand before.
+The API design is inspired by Better Auth. It is MIT licensed. I would love feedback on the API, especially from anyone who has built this by hand before.
 ````
 
 ## r/reactjs

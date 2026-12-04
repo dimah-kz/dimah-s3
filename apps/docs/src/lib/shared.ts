@@ -23,7 +23,7 @@ export const rssRoute = "/rss.xml";
 export const siteTagline = "S3 file uploads for React and Next.js";
 export const siteTitle = `${appName} — ${siteTagline}`;
 export const siteDescription =
-  "File uploads for React and Next.js on your own S3, Cloudflare R2, or MinIO bucket. Presigned upload, download, and delete, with React hooks and shadcn UI.";
+  "File uploads for React and Next.js on your own S3, Cloudflare R2, or MinIO bucket. An open-source UploadThing alternative, with React hooks and shadcn UI.";
 
 /** Site-wide terms for the homepage, layout, and JSON-LD — not copied onto every docs page. */
 export const siteKeywords = [
@@ -61,6 +61,7 @@ export const siteKeywords = [
   "uploadthing alternative",
   "better upload alternative",
   "self-hosted uploadthing",
+  "open source uploadthing alternative",
   "s3 compatible",
   "typescript",
 ];

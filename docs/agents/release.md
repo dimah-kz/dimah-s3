@@ -10,11 +10,11 @@ All `@dimah-s3/*` published packages version **together** (`group: dimah-s3` wit
 
 ### 1.x
 
-1.x is no longer maintained. The `v1` branch is a read-only archive of the last 1.x commit (`1.7.2`), locked by the `Archive v1` ruleset. It is not a release line: CI does not run on it and nothing publishes from it. Do not cherry-pick fixes onto it. Its docs deploy from `v1` in the `dimah-s3-docs` Vercel project at [v1.s3.dimah.dev](https://v1.s3.dimah.dev/docs).
+1.x is no longer maintained. The `v1` branch is a read-only archive of the last 1.x commit (`1.7.2`), locked by the `Archive v1` ruleset. It is not a release line: CI does not run on it and nothing publishes from it. Do not cherry-pick fixes onto it. Its docs no longer deploy anywhere — the `dimah-s3-docs` Vercel project is deleted, and `v1.s3.dimah.dev` now redirects to `s3.dimah.dev`.
 
 ### Docs deploys
 
-`s3.dimah.dev` deploys from `main` in the `dimah-s3-docs-v2` Vercel project and is the canonical origin. `v2.s3.dimah.dev` redirects there. The app treats `VERCEL_ENV=production` or `VERCEL_GIT_COMMIT_REF=main` as `https://s3.dimah.dev`.
+`s3.dimah.dev` deploys from `main` in the `dimah-s3-docs-v2` Vercel project and is the canonical origin. `v1.s3.dimah.dev` and `v2.s3.dimah.dev` redirect there (`alternateHosts` in `apps/docs/next.config.ts`). The app treats `VERCEL_ENV=production` or `VERCEL_GIT_COMMIT_REF=main` as `https://s3.dimah.dev`.
 
 ### A prerelease line
 

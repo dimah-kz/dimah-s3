@@ -45,7 +45,7 @@ Node Weekly for the server side, JavaScript Weekly for the launch.
 ```text
 Hi, a link you might want for an upcoming issue:
 
-dimah-s3 - open-source file uploads for React and Next.js on your own S3, R2, or MinIO bucket
+dimah-s3 - an open-source UploadThing alternative for React and Next.js, on your own S3, R2, or MinIO bucket
 https://github.com/dimah-kz/dimah-s3
 
 The server signs each upload, the browser sends the file straight to the bucket, and the server checks the stored size with HeadObject. MIT licensed. I'm the author.
