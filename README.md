@@ -154,7 +154,7 @@ npx skills add dimah-kz/dimah-s3
 
 Follow the [upgrade guide](https://s3.dimah.dev/docs/migration-2-0). 1.x is no
 longer maintained. Its code is on the [`v1`](https://github.com/dimah-kz/dimah-s3/tree/v1)
-branch and its docs at [v1.s3.dimah.dev](https://v1.s3.dimah.dev/docs).
+branch.
 
 ## Contributing
 
