@@ -83,6 +83,22 @@ for (const token of cssThemeTokens) {
   }
 }
 
+// The packages release in lockstep, so every item installs them with one range.
+const dimahS3Ranges = new Set(
+  components.flatMap((item) =>
+    (item.dependencies ?? [])
+      .filter((dependency) => dependency.startsWith("@dimah-s3/"))
+      .map((dependency) =>
+        dependency.slice(dependencyName(dependency).length + 1),
+      ),
+  ),
+);
+if (dimahS3Ranges.size !== 1 || dimahS3Ranges.has("")) {
+  fail(
+    `@dimah-s3/* dependencies must share one range, found: ${[...dimahS3Ranges].map((range) => range || "(none)").join(", ")}`,
+  );
+}
+
 let errors = 0;
 
 for (const item of components) {
