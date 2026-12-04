@@ -150,21 +150,23 @@ const shareLinkDialogFiles: RegistryFile[] = [
 ];
 
 /**
- * The share components need `@dimah-s3/share/react` (2.2.0), and the
- * dialog sends `expiresIn`, which `share()` takes since 2.3.0.
+ * The range of every `@dimah-s3/*` package an item installs. The site serves
+ * the registry from the current source, and the packages release in lockstep,
+ * so one range covers `core`, `react`, and `share`. A bare name would install
+ * the `latest` dist-tag, which can be another major.
+ *
+ * Its floor is the oldest release the copied source runs on: raise it when a
+ * component starts using a newer API. `fileNameOf` from
+ * `@dimah-s3/react/engine` is new in 2.8.0.
  */
-const shareDependency = "@dimah-s3/share@^2.3.0";
+const dimahS3Range = "^2.8.0";
 
-/**
- * The `@dimah-s3/*` packages the copied source imports, with a range: a
- * bare name installs the `latest` dist-tag, which can be another major.
- * This range takes every 2.x release and the 2.0.0 prereleases, so it
- * never needs editing.
- */
 const dimahS3Dependencies = [
-  "@dimah-s3/core@^2.0.0-beta.0",
-  "@dimah-s3/react@^2.0.0-beta.0",
+  `@dimah-s3/core@${dimahS3Range}`,
+  `@dimah-s3/react@${dimahS3Range}`,
 ] as const;
+
+const shareDependency = `@dimah-s3/share@${dimahS3Range}`;
 
 const componentDependencies = [
   ...dimahS3Dependencies,
@@ -172,18 +174,6 @@ const componentDependencies = [
   "cn",
   "lucide-react",
 ] as const;
-
-/** `useObjectPreview` is new in `@dimah-s3/react` 2.7.0. */
-const previewReactDependency = "@dimah-s3/react@^2.7.0";
-
-/** `dependencies` with the `@dimah-s3/react` range the preview files need. */
-function withPreviewReact(dependencies: readonly string[]): string[] {
-  return dependencies.map((dependency) =>
-    dependency.startsWith("@dimah-s3/react@")
-      ? previewReactDependency
-      : dependency,
-  );
-}
 
 /** Theme tokens that `--dimah-s3-*` and the `*-dimah-s3-*` utilities cover. */
 const themeTokens = [
@@ -386,7 +376,6 @@ export const components: Registry["items"] = [
     description:
       "Preview of a stored object without saving it: image, video, audio, the browser's PDF viewer, or the start of a text file, inline or in a dialog with Previous and Next.",
     ...glyphInstallMeta,
-    dependencies: withPreviewReact(glyphInstallMeta.dependencies),
     registryDependencies: ["button", "dialog", "empty", "spinner", "tooltip"],
     files: files(previewFiles),
   },
@@ -421,7 +410,6 @@ export const components: Registry["items"] = [
     description:
       "Composable file and folder browser: list and grid views, search, sort, folders, selection with bulk move and delete, drop upload with folders, image thumbnails, a file preview dialog, and a file menu.",
     ...glyphInstallMeta,
-    dependencies: withPreviewReact(glyphInstallMeta.dependencies),
     registryDependencies: [...objectListRegistryDependencies],
     files: files(
       objectListFiles,
@@ -463,10 +451,7 @@ export const components: Registry["items"] = [
     description:
       "The page a share link opens: password form, the shared file with its download, or the shared folder in a read-only Object List, and a message for a link that does not open.",
     ...glyphInstallMeta,
-    dependencies: [
-      ...withPreviewReact(glyphInstallMeta.dependencies),
-      shareDependency,
-    ],
+    dependencies: [...glyphInstallMeta.dependencies, shareDependency],
     registryDependencies: [
       ...objectListRegistryDependencies,
       "alert",

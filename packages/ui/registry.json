@@ -7,8 +7,8 @@
       "title": "Attachment",
       "description": "FileAttachment and StatusAttachment rows, file type and folder glyphs, and a progress ring for upload, download, and delete feedback.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.0.0-beta.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react",
@@ -89,8 +89,8 @@
       "title": "Upload",
       "description": "Composable upload family: Upload root, trigger button, dropzone with the progress inside, status and file list as rows or a grid, paste, and toasts.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.0.0-beta.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react",
@@ -246,8 +246,8 @@
       "title": "Upload Field",
       "description": "Form field whose value is the keys of the files uploaded through it, with the upload family to fill it.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.0.0-beta.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react",
@@ -408,8 +408,8 @@
       "title": "Avatar Upload",
       "description": "Round image button that uploads a new picture, with a preview, a progress ring, and live status.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.0.0-beta.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react"
@@ -481,10 +481,7 @@
       "type": "registry:component",
       "title": "Object Image",
       "description": "Image that loads an S3 object through a presigned URL and refreshes it before it expires.",
-      "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.0.0-beta.0"
-      ],
+      "dependencies": ["@dimah-s3/core@^2.8.0", "@dimah-s3/react@^2.8.0"],
       "cssVars": {
         "light": {
           "dimah-s3-success-default": "oklch(0.627 0.194 149.214)",
@@ -523,8 +520,8 @@
       "title": "Object Card",
       "description": "Card for one stored object with download and delete actions, its download progress, and a deleting state.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.0.0-beta.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react",
@@ -671,8 +668,8 @@
       "title": "Object Preview",
       "description": "Preview of a stored object without saving it: image, video, audio, the browser's PDF viewer, or the start of a text file, inline or in a dialog with Previous and Next.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.7.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react",
@@ -754,8 +751,8 @@
       "title": "Download",
       "description": "Composable download family: Download root, trigger button, progress, and toasts.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.0.0-beta.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react"
@@ -829,8 +826,8 @@
       "title": "Delete",
       "description": "Composable delete family: Delete root with its confirm dialog, trigger button, and toasts.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.0.0-beta.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react"
@@ -909,8 +906,8 @@
       "title": "Object List",
       "description": "Composable file and folder browser: list and grid views, search, sort, folders, selection with bulk move and delete, drop upload with folders, image thumbnails, a file preview dialog, and a file menu.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.7.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react",
@@ -1243,12 +1240,12 @@
       "title": "Share Link Dialog",
       "description": "Owner dialog for the share links of one file or folder: create a link with a lifetime, password, download limit, and note, copy it, and change or turn off its links.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.0.0-beta.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react",
-        "@dimah-s3/share@^2.3.0"
+        "@dimah-s3/share@^2.8.0"
       ],
       "cssVars": {
         "light": {
@@ -1317,13 +1314,13 @@
       "title": "Shared View",
       "description": "The page a share link opens: password form, the shared file with its download, or the shared folder in a read-only Object List, and a message for a link that does not open.",
       "dependencies": [
-        "@dimah-s3/core@^2.0.0-beta.0",
-        "@dimah-s3/react@^2.7.0",
+        "@dimah-s3/core@^2.8.0",
+        "@dimah-s3/react@^2.8.0",
         "@fuma-translate/react",
         "cn",
         "lucide-react",
         "react-file-icon",
-        "@dimah-s3/share@^2.3.0"
+        "@dimah-s3/share@^2.8.0"
       ],
       "cssVars": {
         "light": {
