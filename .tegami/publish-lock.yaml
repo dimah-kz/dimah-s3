@@ -1,41 +1,29 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n  \"@dimah-s3/server\":\n    type: patch\n  \"@dimah-s3/react\":\n    type: patch\n  \"@dimah-s3/ui\":\n    type: patch\n  \"@dimah-s3/db\":\n    type: patch\n  \"@dimah-s3/share\":\n    type: patch\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Smaller `dist/` JavaScript\n\nThe JavaScript in `dist/` no longer carries doc comments. They stay in the `.d.ts` files, where editors show them. License comments and `@__PURE__` annotations stay, so bundlers still tree-shake the same code.\n\n- **Size.** With the shared chunks of the tsdown build, the JavaScript of all seven packages is about a third smaller than in 2.7.0. `@dimah-s3/ui` and `@dimah-s3/server` are about half the size.\n"
-    filename: 2026-12-03-dist-without-doc-comments.md
+  - content: "---\npackages:\n  \"@dimah-s3/ui\":\n    type: patch\n---\n\n### Registry items install 2.8.0 or later\n\nEvery registry item installs `@dimah-s3/core` and `@dimah-s3/react` with one range, `^2.8.0`. `share-link-dialog` and `shared-view` install `@dimah-s3/share` with the same range.\n\n- **`object-list` and `shared-view` build on 2.8.** Their copied source imports `fileNameOf` from `@dimah-s3/react/engine`, which is new in 2.8.0. The items asked for `@dimah-s3/react@^2.7.0`, so a project that stayed on 2.7 could not build them.\n- **One range.** The other items move from `^2.0.0-beta.0`, and the share items from `@dimah-s3/share@^2.3.0`.\n"
+    filename: 2026-12-04-registry-dependency-range.md
     v: 0.0.0
 core:packages:
-  - changelogIds:
-      - 2026-12-03-dist-without-doc-comments.md
-    id: npm:@dimah-s3/core
+  - id: npm:@dimah-s3/cli
+    updated: true
+  - id: npm:@dimah-s3/core
+    updated: true
+  - id: npm:@dimah-s3/db
+    updated: true
+  - id: npm:@dimah-s3/react
+    updated: true
+  - id: npm:@dimah-s3/server
+    updated: true
+  - id: npm:@dimah-s3/share
     updated: true
   - changelogIds:
-      - 2026-12-03-dist-without-doc-comments.md
-    id: npm:@dimah-s3/cli
-    updated: true
-  - changelogIds:
-      - 2026-12-03-dist-without-doc-comments.md
-    id: npm:@dimah-s3/db
-    updated: true
-  - changelogIds:
-      - 2026-12-03-dist-without-doc-comments.md
-    id: npm:@dimah-s3/react
-    updated: true
-  - changelogIds:
-      - 2026-12-03-dist-without-doc-comments.md
-    id: npm:@dimah-s3/server
-    updated: true
-  - changelogIds:
-      - 2026-12-03-dist-without-doc-comments.md
-    id: npm:@dimah-s3/share
-    updated: true
-  - changelogIds:
-      - 2026-12-03-dist-without-doc-comments.md
+      - 2026-12-04-registry-dependency-range.md
     id: npm:@dimah-s3/ui
     updated: true
 npm:packages:
   - distTag: latest
-    id: npm:@dimah-s3/core
-  - distTag: latest
     id: npm:@dimah-s3/cli
+  - distTag: latest
+    id: npm:@dimah-s3/core
   - distTag: latest
     id: npm:@dimah-s3/db
   - distTag: latest
