@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "dimah-s3",
+  "description": "S3 file uploads for React and Next.js on a bucket you own. Presigned upload, download, and delete with server routes and guards, headless React hooks, optional shadcn UI, and optional plugins for database tracking and share links. Works with Amazon S3, Cloudflare R2, MinIO, and other S3-compatible stores.",
+  "folders": ["apps/docs/content/docs", "packages"],
+  "excludeFiles": ["CHANGELOG.md", "api-report.md", "AGENTS.md"],
+  "rules": [
+    "Keep every @dimah-s3/* package on the same version.",
+    "Never put S3 credentials in client code. The client sends a route name, and the server picks the object key.",
+    "Set DIMAH_S3_SECRET to at least 32 characters, the same on every server instance, or pass dimahS3({ secret }).",
+    "Create the S3Client with requestChecksumCalculation: \"WHEN_REQUIRED\". The SDK default breaks presigned uploads.",
+    "Read the stored size and type in onConfirmed, which comes from HeadObject. Do not trust the size or type the browser declared.",
+    "Reject a caller in a guard by throwing s3Error(\"UNAUTHORIZED\") or another S3_ERROR_CODES code.",
+    "Use @aws-sdk/client-s3 directly for list, copy, tagging, and other S3 operations that dimah-s3 does not cover."
+  ]
+}

@@ -1,0 +1,27 @@
+# Launch
+
+Paste sources for introducing dimah-s3 outside X: Hacker News, Reddit, dev.to,
+newsletters, directories, and people who write roundups. These files are not
+site routes. X posts stay in [`../x/`](../x/README.md).
+
+Facts stay aligned with the docs and the root README. When a post names a
+feature, the docs page for it must exist.
+
+| File                               | Where it goes                                                      |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| [show-hn.md](./show-hn.md)         | Hacker News: title, URL, and the first comment                     |
+| [reddit.md](./reddit.md)           | r/nextjs, r/reactjs, r/webdev, r/CloudFlare                        |
+| [dev-to.md](./dev-to.md)           | dev.to, Hashnode, and Medium copy of the R2 guide, with canonical  |
+| [newsletters.md](./newsletters.md) | This Week in React, JavaScript Weekly, React Status, Node Weekly   |
+| [directories.md](./directories.md) | shadcn directory, Context7, awesome lists, alternative directories |
+| [outreach.md](./outreach.md)       | Messages to roundup authors and to people asking about uploads     |
+
+## Before you post
+
+- Read the community's self-promotion rules and use the flair it asks for.
+- Say that you built it.
+- Rewrite the opening paragraph in your own words. Readers spot a template.
+- Stay for the first few hours and answer every comment.
+- One channel a day. Do not paste the same text into several communities at
+  once.
+- Link the docs or a guide, not only the repository.

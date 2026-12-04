@@ -81,7 +81,7 @@ export function toMarkdownTwinUrls(markdown: string, origin: string) {
 export function llmDecisionSheet(): string {
   return `# dimah-s3
 
-> Presign-first S3 toolkit: the server signs, the browser talks to your bucket. Not a hosted uploader, and not an S3 SDK wrapper.
+> S3 file uploads for React and Next.js, on a bucket you own. Presign-first: the server signs, the browser talks to your bucket. Not a hosted uploader, and not an S3 SDK wrapper.
 
 TypeScript packages: \`@dimah-s3/server\` (handlers and hooks), \`@dimah-s3/react\` (headless client), optional \`@dimah-s3/ui\` (shadcn), \`@dimah-s3/db\` (object tracking), and \`@dimah-s3/share\` (share links on top of db). Protocol types live in \`@dimah-s3/core\`. You pass an AWS SDK \`S3Client\`.
 
