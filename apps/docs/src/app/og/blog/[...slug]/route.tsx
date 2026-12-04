@@ -96,7 +96,6 @@ async function blogCard(segments: string[]) {
   const page = blogSource.getPage(segments);
   if (!page) return null;
 
-  const lang = page.data.lang ?? "en";
   const authorId = page.data.authors?.[0];
   const author = authorId
     ? (blogAuthors[authorId] ?? { name: authorId })
@@ -107,8 +106,7 @@ async function blogCard(segments: string[]) {
   return (
     <OgCard
       description={page.data.description?.replaceAll("`", "").trim()}
-      eyebrow={lang === "fa" ? "بلاگ" : "Blog"}
-      lang={lang}
+      eyebrow="Blog"
       meta={
         author ? (
           <Byline

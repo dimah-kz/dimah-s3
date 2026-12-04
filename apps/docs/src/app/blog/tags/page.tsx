@@ -3,6 +3,7 @@ import {
   BlogBackLink,
   BlogDescription,
   BlogHeader,
+  BlogShell,
   BlogTagCards,
   BlogTitle,
 } from "@/components/blog";
@@ -42,13 +43,13 @@ export default function Page() {
   const tags = getTags(getPosts(blogSource.getPages()));
 
   return (
-    <div className="mx-auto flex w-full max-w-page flex-col gap-4 px-4 py-12">
-      <BlogHeader>
+    <BlogShell>
+      <BlogHeader className="gap-5">
         <BlogBackLink href="/blog" />
-        <BlogTitle>All Tags</BlogTitle>
-        <BlogDescription>{tags.length} tags in total.</BlogDescription>
+        <BlogTitle className="text-4xl sm:text-5xl">Tags</BlogTitle>
+        <BlogDescription>{description}</BlogDescription>
       </BlogHeader>
       <BlogTagCards tags={tags} />
-    </div>
+    </BlogShell>
   );
 }

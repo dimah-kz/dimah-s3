@@ -2,11 +2,10 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { render, type RenderInput, type RenderOptions } from "takumi-js";
 
-/** Family names for `fontFamily`, as on the site: Geist, Geist Mono, and Vazirmatn for Persian. */
+/** Family names for `fontFamily`, as on the site: Geist and Geist Mono. */
 export const ogFonts = {
   sans: "Geist",
   mono: "Geist Mono",
-  persian: "Vazirmatn",
 } as const;
 
 // Read once, at module scope, so prerendering sees no I/O. The path starts at
@@ -16,11 +15,10 @@ export const ogFonts = {
 const fontsDir = join(process.cwd(), "src/assets/og");
 const readFont = (file: string) => readFile(join(fontsDir, file));
 
-const [geistLatin, geistLatinExt, geistMono, vazirmatn] = await Promise.all([
+const [geistLatin, geistLatinExt, geistMono] = await Promise.all([
   readFont("geist-latin.woff2"),
   readFont("geist-latin-ext.woff2"),
   readFont("geist-mono-latin.woff2"),
-  readFont("vazirmatn-variable.woff2"),
 ]);
 
 /** Google Fonts' `latin` subset, the file `next/font` serves the site. */
@@ -65,34 +63,18 @@ const latinExt: [number, number][] = [
 ];
 
 /**
- * Vazirmatn serves Arabic script only, like the site's `arabic` subset, so
- * Latin words inside Persian text stay in Geist. The zero-width non-joiner
- * (U+200C) is in range: Persian words break without it.
- */
-const arabic: [number, number][] = [
-  [0x0600, 0x06ff],
-  [0x0750, 0x077f],
-  [0x0870, 0x08ff],
-  [0x200c, 0x200f],
-  [0xfb50, 0xfdff],
-  [0xfe70, 0xfeff],
-];
-
-/**
  * Variable fonts registered without a `weight` keep their axes live, so
- * `fontWeight` picks any weight they have (Geist 100–900, Vazirmatn 100–900).
+ * `fontWeight` picks any weight they have (Geist 100–900).
  */
 const fonts = [
   { name: ogFonts.sans, data: geistLatin, unicodeRange: latin },
   { name: ogFonts.sans, data: geistLatinExt, unicodeRange: latinExt },
   { name: ogFonts.mono, data: geistMono, unicodeRange: latin },
-  { name: ogFonts.persian, data: vazirmatn, unicodeRange: arabic },
 ] satisfies RenderOptions["fonts"];
 
 /**
  * Renders JSX to PNG bytes. Every generated image (share cards, icons, the X
- * cover) goes through it, so the engine and fonts change in one file. Takumi
- * shapes Persian and lays out right-to-left text; `next/og` (Satori) does not.
+ * cover) goes through it, so the engine and fonts change in one file.
  *
  * Call it inside a `'use cache'` function. Takumi renders on a native thread,
  * which Cache Components counts as request-time work, so without the cache the

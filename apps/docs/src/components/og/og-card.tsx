@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { BrandMark } from "@/components/og/brand-mark";
 import { ogColors as colors } from "@/components/og/colors";
 import { ogFonts } from "@/components/og/render-image";
-import type { PageLanguage } from "@/lib/page-language";
 import { appName } from "@/lib/shared";
 import { PRODUCTION_SITE_ORIGIN } from "@/lib/site-url";
 
@@ -19,8 +18,6 @@ const inset = 72;
 const gridSize = 40;
 
 export interface OgCardProps {
-  /** Language of the copy. Persian lays out right to left in Vazirmatn. */
-  lang?: PageLanguage;
   /** Short label above the title, after a hairline: the section or "Blog". */
   eyebrow?: string;
   title: string;
@@ -48,12 +45,10 @@ const heroTitleSize = 58;
 
 /**
  * The share card, in the site's light theme: white, a drafting grid that
- * fades out from the top corner, and Geist set like the site's headings. It
- * lays out in the copy's direction, so a Persian card reads right to left.
+ * fades out from the top corner, and Geist set like the site's headings.
  * Title and description stop at two lines each.
  */
 export function OgCard({
-  lang = "en",
   eyebrow,
   title,
   titleTail,
@@ -63,27 +58,23 @@ export function OgCard({
   meta,
   art,
 }: OgCardProps) {
-  const rtl = lang === "fa";
-  const fontFamily = rtl ? `${ogFonts.persian}, ${ogFonts.sans}` : ogFonts.sans;
   const size = titleTail ? heroTitleSize : titleSize(title, Boolean(art));
 
   return (
     <div
-      dir={rtl ? "rtl" : "ltr"}
-      lang={lang}
       style={{
         backgroundColor: colors.paper,
         // Fades the grid from the top corner on the end side, so the copy
         // sits on plain white.
         backgroundImage: [
-          `radial-gradient(ellipse 80% 110% at ${rtl ? "0%" : "100%"} 0%, transparent 0%, ${colors.paper} 75%)`,
+          `radial-gradient(ellipse 80% 110% at 100% 0%, transparent 0%, ${colors.paper} 75%)`,
           `linear-gradient(to right, ${colors.grid} 1px, transparent 1px)`,
           `linear-gradient(to bottom, ${colors.grid} 1px, transparent 1px)`,
         ].join(", "),
         backgroundSize: `100% 100%, ${gridSize}px ${gridSize}px, ${gridSize}px ${gridSize}px`,
         color: colors.ink,
         display: "flex",
-        fontFamily,
+        fontFamily: ogFonts.sans,
         height: "100%",
         width: "100%",
       }}
@@ -103,16 +94,16 @@ export function OgCard({
         <Brand badge={badge} />
 
         <div style={{ display: "flex", flexDirection: "column" }}>
-          {eyebrow ? <Eyebrow rtl={rtl}>{eyebrow}</Eyebrow> : null}
+          {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
               fontSize: size,
               fontWeight: 600,
-              // The site's `tracking-[-0.035em]`; tracking pulls joined scripts apart.
-              letterSpacing: rtl ? 0 : "-0.04em",
-              lineHeight: rtl ? 1.35 : 1.08,
+              // The site's `tracking-[-0.035em]`.
+              letterSpacing: "-0.04em",
+              lineHeight: 1.08,
             }}
           >
             {titleTail ? (
@@ -132,7 +123,7 @@ export function OgCard({
                 color: colors.inkSoft,
                 fontSize: 28,
                 lineClamp: 2,
-                lineHeight: rtl ? 1.65 : 1.45,
+                lineHeight: 1.45,
                 marginTop: 22,
                 maxWidth: 860,
                 textWrap: "pretty",
@@ -152,7 +143,6 @@ export function OgCard({
           }}
         >
           <div
-            dir="ltr"
             style={{
               color: colors.inkMuted,
               display: "flex",
@@ -183,11 +173,10 @@ export function OgCard({
   );
 }
 
-/** The logo lockup reads left to right in either direction, on the start edge. */
+/** The logo lockup, on the start edge. */
 function Brand({ badge }: { badge?: string }) {
   return (
     <div
-      dir="ltr"
       style={{
         alignItems: "center",
         alignSelf: "flex-start",
@@ -225,7 +214,7 @@ function Brand({ badge }: { badge?: string }) {
   );
 }
 
-function Eyebrow({ children, rtl }: { children: string; rtl: boolean }) {
+function Eyebrow({ children }: { children: string }) {
   return (
     <div
       style={{
@@ -235,7 +224,7 @@ function Eyebrow({ children, rtl }: { children: string; rtl: boolean }) {
         fontSize: 24,
         fontWeight: 500,
         gap: 16,
-        letterSpacing: rtl ? 0 : "-0.01em",
+        letterSpacing: "-0.01em",
         marginBottom: 22,
       }}
     >

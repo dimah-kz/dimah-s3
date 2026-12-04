@@ -6,16 +6,10 @@
   "pages": [
     "index",
     "setup",
-    "routes",
-    "security",
-    "upload-tickets",
-    "file-proxy",
-    "errors",
+    "(concepts)",
     "---Hooks---",
     "...hooks",
     "---Extend---",
-    "plugins",
-    "community-plugins",
-    "testing"
+    "(plugins)"
   ]
 }

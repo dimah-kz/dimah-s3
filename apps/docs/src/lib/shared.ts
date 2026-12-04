@@ -16,6 +16,8 @@ export const docsContentRoute = "/llms.mdx/docs";
 export const blogRoute = "/blog";
 export const blogImageRoute = "/og/blog";
 export const blogContentRoute = "/llms.mdx/blog";
+/** RSS 2.0 feed of the blog. */
+export const rssRoute = "/rss.xml";
 
 /** Landing H1, browser tab, and Open Graph title — keep these in sync. */
 export const siteTagline = "Full-stack S3 toolkit for the React ecosystem";
@@ -112,8 +114,6 @@ export function docsArticleJsonLd(input: {
   url: string;
   title: string;
   description: string;
-  /** @default "en" */
-  language?: string;
 }) {
   const pageUrl = `${input.origin}${input.url}`;
 
@@ -123,7 +123,7 @@ export function docsArticleJsonLd(input: {
     headline: input.title,
     description: input.description,
     url: pageUrl,
-    inLanguage: input.language ?? "en",
+    inLanguage: "en",
     isPartOf: {
       "@type": "WebSite",
       name: appName,

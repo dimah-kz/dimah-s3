@@ -1,10 +1,8 @@
 import { createGetUrl } from "fumadocs-core/source";
 import { pageSchema } from "fumadocs-core/source/schema";
 import { z } from "zod";
-import { pageLanguageFields, type PageLanguage } from "./page-language";
 
 export const blogPageSchema = pageSchema.extend({
-  ...pageLanguageFields,
   /** publish date, posts are sorted by it */
   date: z.iso.date().or(z.date()).optional(),
   tags: z.array(z.string()).optional(),
@@ -12,6 +10,8 @@ export const blogPageSchema = pageSchema.extend({
   authors: z.array(z.string()).optional(),
   /** cover image URL */
   image: z.string().optional(),
+  /** Lucide icon of the generated cover, for a post without `image` */
+  icon: z.string().optional(),
 });
 
 export interface BlogAuthor {
@@ -22,6 +22,8 @@ export interface BlogAuthor {
   url?: string;
   /** avatar URL */
   image?: string;
+  /** X handle, without `@` */
+  x?: string;
 }
 
 export interface BlogTag {
@@ -40,8 +42,10 @@ export interface BlogPost {
   date?: Date;
   /** cover image URL */
   image?: string;
-  /** language the post is written in, English when unset */
-  lang?: PageLanguage;
+  /** Lucide icon of the generated cover */
+  icon?: string;
+  /** minutes to read, see `getBlogPosts()` */
+  readingTime?: number;
   tags: BlogTag[];
   authors: BlogAuthor[];
 }
@@ -82,7 +86,7 @@ export function getPosts(
       description: data.description,
       date: data.date === undefined ? undefined : new Date(data.date),
       image: data.image,
-      lang: data.lang,
+      icon: data.icon,
       tags: [],
       authors: [],
     };

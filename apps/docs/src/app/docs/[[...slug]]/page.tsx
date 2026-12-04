@@ -20,14 +20,7 @@ import {
   shareImage,
 } from "@/lib/shared";
 import { getSiteUrl } from "@/lib/site-url";
-import {
-  languageAlternates,
-  languageAttributes,
-  ogLocale,
-  translationLinks,
-} from "@/lib/page-language";
 import { DocsSponsors } from "@/components/docs-sponsors";
-import { TranslationLink } from "@/components/translation-link";
 import { documentTitle } from "@/lib/source/navigation";
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
@@ -37,13 +30,11 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 
   const MDX = page.data.body;
   const markdownUrl = getPageMarkdownUrl(page).url;
-  const language = languageAttributes(page.data.lang);
   const jsonLd = docsArticleJsonLd({
     origin: getSiteUrl().origin,
     url: page.url,
     title: page.data.title,
     description: page.data.description ?? "",
-    language: page.data.lang,
   });
 
   return (
@@ -62,8 +53,8 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
         tableOfContent={{ footer: <DocsSponsors /> }}
         tableOfContentPopover={{ footer: <DocsSponsors /> }}
       >
-        <DocsTitle {...language}>{page.data.title}</DocsTitle>
-        <DocsDescription className="mb-0" {...language}>
+        <DocsTitle>{page.data.title}</DocsTitle>
+        <DocsDescription className="mb-0">
           {page.data.description}
         </DocsDescription>
         <div className="flex flex-row flex-wrap items-center gap-2 border-b pb-6">
@@ -72,11 +63,8 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
             markdownUrl={markdownUrl}
             githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/${gitConfig.contentPath}/${page.path}`}
           />
-          {translationLinks(page.data.translations).map((link) => (
-            <TranslationLink key={link.lang} {...link} />
-          ))}
         </div>
-        <DocsBody {...language}>
+        <DocsBody>
           <MDX
             components={getMDXComponents({
               // this allows you to link to other pages with relative file paths
@@ -110,11 +98,6 @@ export async function generateMetadata(
     keywords: docsPageKeywords(page.data.title),
     alternates: {
       canonical: page.url,
-      languages: languageAlternates(
-        page.url,
-        page.data.lang,
-        page.data.translations,
-      ),
       types: {
         "text/markdown": markdownUrl,
       },
@@ -125,7 +108,7 @@ export async function generateMetadata(
       url: page.url,
       siteName: appName,
       images: image,
-      locale: ogLocale(page.data.lang),
+      locale: "en_US",
       type: "article",
     },
     twitter: {

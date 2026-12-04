@@ -5,27 +5,43 @@ import {
   BlogCards,
   BlogDescription,
   BlogHeader,
+  BlogShell,
+  BlogTagFilter,
   BlogTitle,
 } from "@/components/blog";
 import { getPosts, getTagPosts, getTags } from "@/lib/blog";
-import { getBlogTagImage, tagDescription } from "@/lib/blog-content";
-import { blogAuthors, blogSource } from "@/lib/source";
+import {
+  getBlogPosts,
+  getBlogTagImage,
+  tagDescription,
+} from "@/lib/blog-content";
+import { blogSource } from "@/lib/source";
 import { appName, shareImage } from "@/lib/shared";
 
 export default async function Page(props: PageProps<"/blog/tags/[tag]">) {
   const { tag } = await props.params;
-  const result = getTagPosts(getPosts(blogSource.getPages(), blogAuthors), tag);
+  const posts = await getBlogPosts();
+  const result = getTagPosts(posts, tag);
   if (!result) notFound();
 
   return (
-    <div className="mx-auto flex w-full max-w-page flex-col gap-4 px-4 py-12">
-      <BlogHeader>
-        <BlogBackLink href="/blog/tags">All Tags</BlogBackLink>
-        <BlogTitle>{result.tag.name}</BlogTitle>
-        <BlogDescription>{result.posts.length} matching posts.</BlogDescription>
+    <BlogShell>
+      <BlogHeader className="gap-5">
+        <BlogBackLink href="/blog" />
+        <BlogTitle className="text-4xl sm:text-5xl">
+          {result.tag.name}
+        </BlogTitle>
+        <BlogDescription>
+          {tagDescription(result.tag.name, result.posts.length)}
+        </BlogDescription>
+        <BlogTagFilter
+          tags={getTags(posts)}
+          active={result.tag.slug}
+          className="pt-1"
+        />
       </BlogHeader>
       <BlogCards posts={result.posts} />
-    </div>
+    </BlogShell>
   );
 }
 

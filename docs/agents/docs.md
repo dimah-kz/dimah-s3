@@ -13,8 +13,8 @@ Four sidebar tabs, one root folder each. Each page lives in exactly one tab.
 | React       | `react/`                   | `/docs/react/*`  | `@dimah-s3/react`: setup, hooks, guides, custom backend                                  |
 | UI          | `ui/`                      | `/docs/ui/*`     | `@dimah-s3/ui`: installation, components, theming                                        |
 
-- Order pages in `meta.json`. Group with `---Label---` separators, not with extra folders.
-- Moving or renaming a page changes its URL. Add a permanent redirect in `apps/docs/next.config.ts` (`movedPages`) and update every link to it in `content/`, `src/`, package READMEs, and `templates/*/README.md`.
+- Order pages in `meta.json`. Group with `---Label---` separators. To collapse a group, put its pages in a folder named in parentheses, so it stays out of the URL: Get Started's `(resources)/` keeps `/docs/cli`, and Server's `(concepts)/` keeps `/docs/server/routes`. A page whose URL needs its own folder joins with a `../` path in `pages`, like `../guides/outcomes` in React's `(guides)/`.
+- Moving a page into or out of a parenthesized folder keeps its URL. Any other move or rename changes the URL. Add a permanent redirect in `apps/docs/next.config.ts` (`movedPages`) and update every link to it in `content/`, `src/`, package READMEs, and `templates/*/README.md`.
 - Link other pages with absolute paths: `/docs/server/routes#upload`.
 
 ## Voice

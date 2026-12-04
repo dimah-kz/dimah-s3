@@ -27,7 +27,6 @@ const icons = {
 export function UploadPanel() {
   return (
     <div
-      dir="ltr"
       style={{
         backgroundColor: colors.paper,
         border: `1px solid ${colors.line}`,

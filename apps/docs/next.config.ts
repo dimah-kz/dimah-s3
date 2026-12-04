@@ -12,7 +12,7 @@ const alternateHosts = [
   "dimah-s3-docs-v2.vercel.app",
 ] as const;
 
-/** Docs pages removed in 2.0, mapped onto the page that replaced them. */
+/** Pages removed from the site, mapped onto the page that replaced them. */
 const movedPages = {
   "/docs/react/ui/components/upload-button": "/docs/ui/components/upload",
   "/docs/react/ui/components/upload-dropzone": "/docs/ui/components/upload",
@@ -26,6 +26,9 @@ const movedPages = {
   "/docs/react/ui/components": "/docs/ui",
   "/docs/react/ui": "/docs/ui",
   "/docs/migration-1-8": "/docs/migration-2-0",
+  // The Persian ArvanCloud guide and blog post; the English guide replaces both.
+  "/docs/providers/arvancloud-fa": "/docs/providers/arvancloud",
+  "/blog/arvancloud-s3": "/docs/providers/arvancloud",
 } as const;
 
 /**

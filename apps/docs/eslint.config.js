@@ -6,8 +6,8 @@ const ogImageEngine = "Use renderImage from @/components/og/render-image.";
 export default defineConfig(
   nextJsConfig,
   {
-    // `next/og` can't shape Persian. Every generated image goes through the
-    // one Takumi helper, so its fonts and engine change in one file.
+    // Every generated image goes through the one Takumi helper, so its fonts
+    // and engine change in one file.
     rules: {
       "no-restricted-imports": [
         "error",

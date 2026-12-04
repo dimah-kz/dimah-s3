@@ -1,15 +1,16 @@
-import Link from "fumadocs-core/link";
-import { TagsIcon } from "lucide-react";
 import type { Metadata } from "next";
 import {
   BlogCards,
   BlogDescription,
+  BlogFeaturedCard,
   BlogHeader,
+  BlogRssLink,
+  BlogShell,
+  BlogTagFilter,
   BlogTitle,
 } from "@/components/blog";
-import { getPosts } from "@/lib/blog";
-import { blogDescription } from "@/lib/blog-content";
-import { blogAuthors, blogSource } from "@/lib/source";
+import { getTags } from "@/lib/blog";
+import { blogDescription, blogFeed, getBlogPosts } from "@/lib/blog-content";
 import { appName, blogImageRoute, blogRoute, shareImage } from "@/lib/shared";
 
 const blogTitle = "Blog";
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
     canonical: blogRoute,
     types: {
       "text/markdown": `${blogRoute}.md`,
+      ...blogFeed,
     },
   },
   description: blogDescription,
@@ -42,23 +44,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
-  const posts = getPosts(blogSource.getPages(), blogAuthors);
+export default async function Page() {
+  const posts = await getBlogPosts();
+  const [latest, ...older] = posts;
 
   return (
-    <div className="mx-auto flex w-full max-w-page flex-col gap-4 px-4 py-12">
-      <BlogHeader>
-        <BlogTitle>{blogTitle}</BlogTitle>
+    <BlogShell>
+      <BlogHeader className="gap-5">
+        <div className="flex w-full items-center justify-between gap-4">
+          <BlogTitle className="text-4xl sm:text-5xl">{blogTitle}</BlogTitle>
+          <BlogRssLink className="-me-3" />
+        </div>
         <BlogDescription>{blogDescription}</BlogDescription>
-        <Link
-          href="/blog/tags"
-          className="inline-flex items-center gap-2 rounded-lg border bg-fd-secondary px-3 py-1.5 text-sm transition-colors hover:bg-fd-accent"
-        >
-          <TagsIcon className="size-4" />
-          All Tags
-        </Link>
+        <BlogTagFilter tags={getTags(posts)} className="pt-1" />
       </BlogHeader>
-      <BlogCards posts={posts} />
-    </div>
+      {latest ? <BlogFeaturedCard post={latest} /> : null}
+      {older.length > 0 ? <BlogCards posts={older} /> : null}
+    </BlogShell>
   );
 }
