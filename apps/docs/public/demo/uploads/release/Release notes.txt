@@ -1,0 +1,25 @@
+ACME FILES 4.2 - RELEASE NOTES
+February 22, 2026
+
+NEW
+  * Preview dialog: open a file to see it without downloading. Images, PDFs,
+    audio, and text files show in place; use the arrow keys to move between
+    files.
+  * Share links: share a file or a folder with a link that expires, asks for
+    a password, or stops after a number of downloads.
+  * Grid view with larger thumbnails.
+
+IMPROVED
+  * Uploads resume after a dropped connection.
+  * Search now matches files in subfolders.
+  * Moving many files at once is up to 4x faster.
+
+FIXED
+  * Renaming a folder no longer breaks links to files inside it.
+  * The storage meter now counts files in empty-looking folders.
+  * Long file names no longer push the menu button out of the row.
+
+KNOWN ISSUES
+  * Very large text files show only their first 256 KB in the preview.
+
+Questions? Write to support@acme.example.

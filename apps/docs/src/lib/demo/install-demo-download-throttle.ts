@@ -1,4 +1,5 @@
 import { getDemoFileByObjectUrl } from "@/lib/demo/client-object-store";
+import { fakeDownloadResponse } from "@/lib/demo/fake-download";
 import { throttleByteStream } from "@/lib/demo/throttle";
 
 let installed = false;
@@ -38,15 +39,21 @@ function throttledFileResponse(file: File, signal?: AbortSignal) {
   });
 }
 
-/** Slow blob: downloads of remembered demo files so progress UI is visible. */
+/**
+ * Answers demo downloads in the browser, paced so progress UI is visible:
+ * remembered demo files from their bytes, and made-up downloads with zero
+ * bytes of their size. Neither request reaches the server.
+ */
 export function installDemoDownloadThrottle() {
   if (installed || typeof window === "undefined") return;
   installed = true;
 
   const originalFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
-    const file = getDemoFileByObjectUrl(requestUrl(input));
-    if (!file) return originalFetch(input, init);
-    return throttledFileResponse(file, requestSignal(input, init));
+    const url = requestUrl(input);
+    const signal = requestSignal(input, init);
+    const file = getDemoFileByObjectUrl(url);
+    if (file) return throttledFileResponse(file, signal);
+    return fakeDownloadResponse(url, signal) ?? originalFetch(input, init);
   };
 }

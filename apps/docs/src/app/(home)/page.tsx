@@ -205,7 +205,7 @@ export default function HomePage() {
       <Section
         id="files-heading"
         title="A file browser for your bucket"
-        description="Folders, search, list and grid views, rename, and bulk delete."
+        description="Folders, search, previews, share links, and bulk delete."
       >
         <DemoS3Provider>
           {/* The docs demo caps its width; here it takes the section's. */}

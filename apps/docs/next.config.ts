@@ -104,6 +104,19 @@ const nextConfig: NextConfig = {
       { source: "/llms.mdx/docs/:path*", headers: [cors] },
       { source: "/llms.mdx/blog", headers: [cors, describedBy] },
       { source: "/llms.mdx/blog/:path*", headers: [cors, describedBy] },
+      // Demo sample files save instead of opening when the demo S3 API
+      // asks for an attachment, as a presigned S3 URL does.
+      {
+        source: "/demo/:path*",
+        has: [
+          {
+            type: "query",
+            key: "response-content-disposition",
+            value: "attachment",
+          },
+        ],
+        headers: [{ key: "Content-Disposition", value: "attachment" }],
+      },
     ];
   },
   async rewrites() {

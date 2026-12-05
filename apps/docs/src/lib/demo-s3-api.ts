@@ -12,6 +12,8 @@ import {
   getDemoFileByObjectUrl,
   getDemoFileUrl,
 } from "@/lib/demo/client-object-store";
+import { fakeDownloadUrl } from "@/lib/demo/fake-download";
+import { getDemoSampleFile } from "@/lib/demo/sample-files";
 import { simulateDemoUpload } from "@/lib/demo/simulate-upload";
 
 const BUCKET = "demo";
@@ -32,7 +34,8 @@ const demoRoute: RouteCatalogEntry = {
     enabled: true,
     maxExpiresIn: MAX_EXPIRES_IN,
     disposition: "attachment",
-    inlineTypes: [...DEFAULT_INLINE_TYPES],
+    // Markdown is plain text, so the demos preview it like `text/plain`.
+    inlineTypes: [...DEFAULT_INLINE_TYPES, "text/markdown"],
     mode: "presign",
   },
   delete: { enabled: true },
@@ -74,14 +77,16 @@ type DemoObject = Omit<PendingUpload, "key">;
 
 const MB = 1024 * 1024;
 
-/** Sizes of the sample files the demos list, so a download matches its card. */
+/**
+ * Sizes of the large files the download demos list. The docs do not store
+ * them: the browser makes up a download of this size, to match the card.
+ */
 const SAMPLE_SIZES: Record<string, number> = {
   "uploads/3f1a/quarterly-report.pdf": 8 * MB,
   "uploads/9b2e/brand-assets.zip": 24 * MB,
   "uploads/c47d/launch-video.mp4": 16 * MB,
   "uploads/c47d/avatar.png": 180_000,
   "uploads/5e8b/annual-report-2026.pdf": 18 * MB,
-  "uploads/2c9a/price-list.pdf": 512_000,
 };
 
 /** Upload tickets issued by `upload` and not yet confirmed. */
@@ -191,8 +196,10 @@ export const demoS3Api: S3Api & Required<S3ApiUploadTransport> = {
     const { key } = payload;
     const object = objects.get(key);
     const localUrl = getDemoFileUrl(key);
+    const sample = localUrl ? null : getDemoSampleFile(key);
     const contentType =
       (localUrl ? getDemoFileByObjectUrl(localUrl)?.type : undefined) ||
+      sample?.contentType ||
       object?.type;
     // Like the server: inline only for a type on the route's inlineTypes.
     const { disposition } = resolveInlineDisposition({
@@ -216,15 +223,21 @@ export const demoS3Api: S3Api & Required<S3ApiUploadTransport> = {
 
     // A file uploaded on this page is served from its object URL.
     if (localUrl) return { ...response, url: localUrl };
+    // A sample file is served from `public/demo/`. As on S3, the query asks
+    // for an attachment: `next.config.ts` answers it with the header.
+    if (sample) {
+      const url = new URL(sample.url);
+      if (disposition === "attachment") {
+        url.searchParams.set("response-content-disposition", "attachment");
+      }
+      return { ...response, url: url.href };
+    }
 
-    // Anything else streams zero bytes of the stored (or a default) size.
-    const params = new URLSearchParams({
-      key,
-      bytes: String(object?.size ?? SAMPLE_SIZES[key] ?? MAX_FILE_SIZE),
-    });
-    const name = payload.name ?? object?.name;
-    if (name) params.set("name", name);
-    return { ...response, url: `/api/demo-download?${params}` };
+    // Anything else is made up in the browser: zero bytes of the stored (or
+    // a default) size.
+    const bytes = object?.size ?? SAMPLE_SIZES[key] ?? MAX_FILE_SIZE;
+    const url = fakeDownloadUrl(bytes, payload.name ?? object?.name);
+    return { ...response, url };
   },
 
   async delete(payload, options) {
