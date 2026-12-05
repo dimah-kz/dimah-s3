@@ -14,6 +14,7 @@ import { initGitStep } from "./steps/init-git.js";
 import { scaffoldStep } from "./steps/scaffold.js";
 
 const DOCS_URL = "https://s3.dimah.dev";
+const REPO_URL = "https://github.com/dimah-kz/dimah-s3";
 
 /**
  * Ordered create steps. New options (extra plugins, opt-in features) are added
@@ -124,6 +125,10 @@ function printNextSteps(ctx: CreateContext): void {
     "Next steps",
   );
   outro(
-    `${pc.bold(ctx.config.projectName || "Your app")} is ready — docs: ${DOCS_URL}`,
+    [
+      `${pc.bold(ctx.config.projectName || "Your app")} is ready — docs: ${DOCS_URL}`,
+      // Clack prints the outro after "└  ", so three spaces line this up under it.
+      pc.dim(`   Star dimah-s3 on GitHub: ${REPO_URL}`),
+    ].join("\n"),
   );
 }

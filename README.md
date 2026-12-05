@@ -3,6 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/@dimah-s3/server?style=flat-square&logo=npm&logoColor=white&label=npm&color=CB3837)](https://www.npmjs.com/package/@dimah-s3/server)
 [![documentation](https://img.shields.io/badge/docs-s3.dimah.dev-0F766E?style=flat-square&logo=readthedocs&logoColor=white&label=documentation)](https://s3.dimah.dev/docs)
 [![license](https://img.shields.io/github/license/dimah-kz/dimah-s3?style=flat-square&color=4B5563)](./LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/dimah-kz/dimah-s3?style=flat-square&logo=github&logoColor=white&label=stars&color=4B5563)](https://github.com/dimah-kz/dimah-s3/stargazers)
 
 **The standard file backend for the bucket you own.**
 
@@ -113,5 +114,8 @@ Markdown at its URL plus `.md`, and the docs of the installed version in
 See [CONTRIBUTING.md](./CONTRIBUTING.md) and
 [Report an issue](https://s3.dimah.dev/docs/report-an-issue). Report
 vulnerabilities through [SECURITY.md](./SECURITY.md).
+
+If dimah-s3 saves you from writing another file backend, star the repository.
+It helps other developers find it.
 
 [MIT](./LICENSE) © [Dimah](https://dimah.dev)
