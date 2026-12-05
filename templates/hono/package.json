@@ -14,10 +14,10 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1184.0",
     "@base-ui/react": "^1.9.0",
-    "@dimah-s3/core": "^2.8.1",
-    "@dimah-s3/react": "^2.8.1",
-    "@dimah-s3/server": "^2.8.1",
-    "@dimah-s3/ui": "^2.8.1",
+    "@dimah-s3/core": "^2.8.3",
+    "@dimah-s3/react": "^2.8.3",
+    "@dimah-s3/server": "^2.8.3",
+    "@dimah-s3/ui": "^2.8.3",
     "@fuma-translate/react": "^1.0.2",
     "@hono/node-server": "^2.1.11",
     "class-variance-authority": "^0.7.1",
@@ -37,7 +37,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
-    "shadcn": "^4.23.1",
+    "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"

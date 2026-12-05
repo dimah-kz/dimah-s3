@@ -98,7 +98,7 @@
     "lucide-react": "^1.87.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "shadcn": "^4.24.0",
+    "shadcn": "^4.24.1",
     "tailwindcss": "catalog:",
     "tsc-alias": "catalog:",
     "tsdown": "catalog:",
