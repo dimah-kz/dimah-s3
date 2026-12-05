@@ -129,7 +129,7 @@ function Hero() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/docs/quickstart"
+              href="/docs"
               className="group inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-fd-primary px-4 text-sm font-medium text-fd-primary-foreground transition-colors hover:bg-fd-primary/90"
             >
               Get started
@@ -191,45 +191,30 @@ function Section({
   );
 }
 
-/** Two lines of "Why I built dimah-s3" from the Introduction, as a pull quote. */
+/** The heart of "Why I built dimah-s3" from the Introduction, as a pull quote. */
 function Story() {
   return (
-    <section
-      aria-labelledby="story-heading"
-      className="border-t border-fd-border"
-    >
-      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-28">
-        <h2
-          id="story-heading"
-          className="mb-10 text-center text-sm font-medium text-fd-muted-foreground"
+    <Section id="story-heading" title="Start from the standard, not from zero">
+      <AuthorQuote size="lg">
+        <p>
+          dimah-s3 brings the Better Auth architecture to files. You keep your
+          bucket, and dimah-s3 defines the standard file backend on top of it.
+        </p>
+      </AuthorQuote>
+      <div className="mt-8 flex justify-center">
+        <Link
+          href="/docs#why-i-built-dimah-s3"
+          className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
         >
-          Why I built dimah-s3
-        </h2>
-        <AuthorQuote size="lg">
-          <p>
-            Every app I built stored files, and every time I wrote the same
-            backend again.
-          </p>
-          <p>
-            dimah-s3 brings the Better Auth architecture to files. You keep your
-            bucket, and dimah-s3 defines the standard file backend on top of it.
-          </p>
-        </AuthorQuote>
-        <div className="mt-8 flex justify-center">
-          <Link
-            href="/docs#why-i-built-dimah-s3"
-            className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-          >
-            Read the story
-            <ArrowRight
-              aria-hidden
-              strokeWidth={1.75}
-              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-            />
-          </Link>
-        </div>
+          Read the story
+          <ArrowRight
+            aria-hidden
+            strokeWidth={1.75}
+            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+          />
+        </Link>
       </div>
-    </section>
+    </Section>
   );
 }
 

@@ -32,6 +32,13 @@ of from zero.
 
 </AuthorQuote>
 
+## If you know Better Auth
+
+If you know Better Auth, you already know dimah-s3. The shape is the same: one
+server instance, a handler you mount in your framework, a typed client, and
+plugins for the rest. Better Auth defines the standard for authentication on
+your database. dimah-s3 defines it for files on your bucket.
+
 ## How it works
 
 <Flow
@@ -55,36 +62,6 @@ of from zero.
 Downloads use a signed URL, or stream through your server as a
 [file proxy](/docs/server/file-proxy). Deletes run on the server, after your
 guards.
-
-## What's inside
-
-Start with the server. Add the other layers when your app needs them.
-
-| Layer    | Package                            | What it gives you                                                                                                 |
-| -------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Server   | [`@dimah-s3/server`](/docs/server) | `dimahS3()` and `route()`: guards, lifecycle hooks, presigning, and adapters for Next.js, Hono, Express, and more |
-| Client   | [`@dimah-s3/react`](/docs/react)   | Headless hooks: upload with multipart and resume, download, delete, file lists, previews                          |
-| UI       | [`@dimah-s3/ui`](/docs/ui)         | shadcn components: upload fields, avatar upload, a file browser, previews, share dialogs                          |
-| Records  | [`@dimah-s3/db`](/docs/db)         | Plugin: ownership, folders, listings, and quotas in your database                                                 |
-| Sharing  | [`@dimah-s3/share`](/docs/share)   | Plugin: expiring, password-protected links to files and folders                                                   |
-| Protocol | [`@dimah-s3/core`](/docs/core)     | The typed protocol, fetch client, and error catalog the others share                                              |
-| Starters | [`@dimah-s3/cli`](/docs/cli)       | Next.js, Vite, and Hono apps with the server and UI set up                                                        |
-
-Keep every `@dimah-s3/*` package on the same version. Need a layer of your
-own? Write a [plugin](/docs/server/plugins).
-
-## If you know Better Auth
-
-dimah-s3 has the same shape, so most of it will feel familiar.
-
-| Better Auth                                        | dimah-s3                                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `betterAuth()` holds the database and plugins      | [`dimahS3()`](/docs/server/setup) holds the `S3Client`, routes, and plugins           |
-| `auth.handler`, mounted with `toNextJsHandler`     | `s3.handler`, mounted with [`toNextJsHandler`](/docs/server/setup#mount-the-handler)  |
-| `auth.api` for calls on the server                 | `s3.api` for calls on the server, and `s3.put` for server-side uploads                |
-| `createAuthClient()` with client plugins           | [`createS3Client()`](/docs/react/setup) with client plugins                           |
-| Database adapters and a CLI that writes the schema | [`db()`](/docs/db) on Drizzle, Prisma, or Kysely, and `runCli` → `generate`           |
-| Plugins add endpoints, hooks, and schema           | [Plugins](/docs/server/plugins) add endpoints, hooks, error codes, and a typed client |
 
 ## Principles
 
