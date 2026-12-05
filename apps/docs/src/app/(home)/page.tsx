@@ -23,6 +23,8 @@ import {
   appName,
   githubRepoUrl,
   npmPackageUrls,
+  siteHook,
+  siteSlogan,
   siteTagline,
   xProfileUrl,
 } from "@/lib/shared";
@@ -77,16 +79,16 @@ const principles: {
   },
 ];
 
-/** The tagline on two lines, from " for " on in the muted color. */
+/** The slogan on two lines, from " for " on in the muted color. */
 function HeroHeading() {
-  const at = siteTagline.indexOf(" for ");
-  if (at === -1) return siteTagline;
+  const at = siteSlogan.indexOf(" for ");
+  if (at === -1) return siteSlogan;
 
   return (
     <>
-      <span className="sm:block">{siteTagline.slice(0, at)}</span>{" "}
+      <span className="sm:block">{siteSlogan.slice(0, at)}</span>{" "}
       <span className="text-fd-muted-foreground sm:block">
-        {siteTagline.slice(at + 1)}
+        {siteSlogan.slice(at + 1)}
       </span>
     </>
   );
@@ -104,6 +106,17 @@ function Hero() {
       />
       <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:gap-16">
         <div className="max-w-xl">
+          <Link
+            href="/docs#if-you-know-better-auth"
+            className="group mb-6 inline-flex items-center gap-1.5 rounded-full border border-fd-border bg-fd-card/60 px-3 py-1 text-xs font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+          >
+            {siteHook}
+            <ArrowRight
+              aria-hidden
+              strokeWidth={1.75}
+              className="size-3 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            />
+          </Link>
           <h1
             id="hero-heading"
             className="text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[2.875rem] xl:text-[3.25rem]"
@@ -111,8 +124,8 @@ function Hero() {
             <HeroHeading />
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-8 text-pretty text-fd-muted-foreground">
-            Upload, download, delete, browse, and share files on your own
-            bucket. Built on AWS SDK v3, with React hooks and shadcn UI.
+            {siteTagline}. Upload, download, delete, browse, and share files,
+            built on AWS SDK v3, with React hooks and shadcn UI.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link

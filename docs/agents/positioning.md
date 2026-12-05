@@ -2,6 +2,20 @@
 
 How dimah-s3 introduces itself. Read it before you write a tagline, a page intro, a package or repo description, the README, the landing page, the comparison, or copy that agents read (`llms.txt`, the skill, `context7.json`).
 
+## Identity
+
+Three lines, each with one job. Do not merge them or swap their places.
+
+| Line    | Copy                                             | Job                                       | Where                                                                    |
+| ------- | ------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------ |
+| Slogan  | The standard file backend for the bucket you own | Who we are: the promise, in our own words | Landing H1, share card title, README bold line, JSON-LD `slogan`         |
+| Tagline | The full-stack S3 framework for TypeScript       | What it is: the category, for search      | Browser and search titles, the first sentence of intros, package READMEs |
+| Hook    | The Better Auth architecture, for files          | Where it comes from: instant recognition  | The badge above the landing H1, linked to "If you know Better Auth"      |
+
+The slogan is ours, so it never names another project. "Better Auth for files" says the same thing faster, but it borrows another brand's identity, reads as an affiliation, and stops fitting once dimah-s3 is known on its own. The hook carries the Better Auth link instead, in a smaller voice. All three live in `apps/docs/src/lib/shared.ts` (`siteSlogan`, `siteTagline`, `siteHook`).
+
+"Standard" is the word the identity rests on: the app keeps its bucket, and dimah-s3 defines the standard on top of it. Use it for that meaning only, never as a boast.
+
 ## What it is
 
 **The full-stack S3 framework for TypeScript.**
@@ -12,7 +26,7 @@ Uploads are the first feature, not the category. Lead with the whole lifecycle: 
 
 ## The story
 
-Tell it in this order, in any length:
+Tell it in this order. The Introduction tells it in two paragraphs; never make it longer.
 
 1. **The repetition.** Every app that stores files rebuilds the same backend: a presign endpoint behind auth, a check that the upload landed, private downloads, deletes only the owner can run, a table of who owns what, an uploader wired to all of it, and share links.
 2. **The gap.** A hosted service keeps the files and bills for them. An upload widget stops once the bytes arrive. The AWS SDK gives every S3 call and leaves the rest to each team.
@@ -39,16 +53,18 @@ These are the claims every introduction rests on. Each is true in `packages/*/sr
 
 Change it here first, then in every place below.
 
-| Use                 | Copy                                                                                                                                                                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tagline             | The full-stack S3 framework for TypeScript                                                                                                                                                                                     |
-| One sentence        | Upload, download, delete, browse, and share files on your own S3-compatible bucket, built on AWS SDK v3, with React hooks and shadcn UI.                                                                                       |
-| Meta (≤ 160 chars)  | Upload, download, delete, browse, and share files in your own S3, R2, or MinIO bucket. Built on AWS SDK v3 for React and Next.js, with hooks and shadcn UI.                                                                    |
-| GitHub repo         | The full-stack S3 framework for TypeScript. Upload, download, delete, browse, and share files on your own bucket, built on AWS SDK v3, with React hooks and shadcn UI.                                                         |
-| Package README line | Part of [dimah-s3](https://s3.dimah.dev), the full-stack S3 framework for TypeScript.                                                                                                                                          |
-| npm description     | What the package does, then "The server (client, UI) of dimah-s3, the full-stack S3 framework for TypeScript." Plugins say "… plugin for dimah-s3". Keyword `dimah-s3` on every package, `dimah-s3-plugin` on plugins          |
-| Pull quote          | "Every app I built stored files, and every time I wrote the same backend again." / "dimah-s3 brings the Better Auth architecture to files. You keep your bucket, and dimah-s3 defines the standard file backend on top of it." |
-| Byline              | Dimah, Creator of dimah-s3, linked to https://dimah.dev (`siteAuthor` in `apps/docs/src/lib/author.ts`)                                                                                                                        |
+| Use                 | Copy                                                                                                                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Slogan              | The standard file backend for the bucket you own                                                                                                                                                                                                             |
+| Tagline             | The full-stack S3 framework for TypeScript                                                                                                                                                                                                                   |
+| Hook                | The Better Auth architecture, for files                                                                                                                                                                                                                      |
+| One sentence        | Upload, download, delete, browse, and share files on your own S3-compatible bucket, built on AWS SDK v3, with React hooks and shadcn UI.                                                                                                                     |
+| Meta (≤ 160 chars)  | Upload, download, delete, browse, and share files in your own S3, R2, or MinIO bucket. Built on AWS SDK v3 for React and Next.js, with hooks and shadcn UI.                                                                                                  |
+| GitHub repo         | The standard file backend for the bucket you own. The full-stack S3 framework for TypeScript, built on AWS SDK v3, with React hooks and shadcn UI.                                                                                                           |
+| Package README line | Part of [dimah-s3](https://s3.dimah.dev), the full-stack S3 framework for TypeScript.                                                                                                                                                                        |
+| npm description     | What the package does, then "The server (client, UI) of dimah-s3, the full-stack S3 framework for TypeScript." Plugins say "… plugin for dimah-s3". Keyword `dimah-s3` on every package, `dimah-s3-plugin` on plugins                                        |
+| Pull quote          | "Every app I built stored files, and every time I wrote the same backend again." (muted) / "dimah-s3 brings the Better Auth architecture to files. You keep your bucket, and dimah-s3 defines the standard file backend on top of it." (the line that lands) |
+| Byline              | Dimah, Creator of dimah-s3, linked to https://dimah.dev (`siteAuthor` in `apps/docs/src/lib/author.ts`)                                                                                                                                                      |
 
 ## Words
 
@@ -66,21 +82,23 @@ Counts that change (stars, downloads, versions) stay out of copy. The navbar sho
 
 ## Where the copy lives
 
-| Place                                  | Source                                                   | Notes                                                                  |
-| -------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Landing H1, tab title, home Open Graph | `siteTagline` in `apps/docs/src/lib/shared.ts`           | The H1 and the card split it at `" for "`                              |
-| Meta description, JSON-LD              | `siteDescription` in the same file                       |                                                                        |
-| Landing sections                       | `apps/docs/src/app/(home)/page.tsx`                      | Hero, the pull quote, demo, code, principles, start                    |
-| Introduction                           | `apps/docs/content/docs/(framework)/index.mdx`           | Holds "Why I built dimah-s3"                                           |
-| Comparison                             | `apps/docs/content/docs/(framework)/comparison.mdx`      | See [Comparison](#comparison)                                          |
-| Tab overviews                          | `server/index.mdx`, `react/index.mdx`, `ui/index.mdx`    | First sentence places the package among the layers                     |
-| README                                 | `README.md`                                              | Minimal: what, quick start, packages, links                            |
-| Package READMEs and npm metadata       | `packages/*/README.md`, `description` and `keywords`     | Reaches npm on the next release; no changelog file                     |
-| Agent index                            | `llmDecisionSheet()` in `apps/docs/src/lib/llm-intro.ts` | `/llms.txt` and `/llms-full.txt`                                       |
-| Context7                               | `context7.json`                                          |                                                                        |
-| Consumer skill                         | `skills/dimah-s3/SKILL.md`                               | Reaches users on merge, not on release                                 |
-| GitHub description and topics          | `gh repo edit dimah-kz/dimah-s3`                         | The maintainer runs it                                                 |
-| Portfolio entry                        | dimah.dev, from the `dimah-portfolio` repository         | Outside this repo; tell the maintainer when the canonical copy changes |
+| Place                             | Source                                                   | Notes                                                                  |
+| --------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Landing H1, home Open Graph title | `siteSlogan` in `apps/docs/src/lib/shared.ts`            | The H1 and the card split it at `" for "`                              |
+| Browser tab and search titles     | `siteTitle` (`siteTagline`) in the same file             |                                                                        |
+| Landing badge                     | `siteHook` in the same file                              |                                                                        |
+| Meta description, JSON-LD         | `siteDescription` in the same file                       |                                                                        |
+| Landing sections                  | `apps/docs/src/app/(home)/page.tsx`                      | Hero, the pull quote, demo, code, principles, start                    |
+| Introduction                      | `apps/docs/content/docs/(framework)/index.mdx`           | Holds "Why I built dimah-s3"                                           |
+| Comparison                        | `apps/docs/content/docs/(framework)/comparison.mdx`      | See [Comparison](#comparison)                                          |
+| Tab overviews                     | `server/index.mdx`, `react/index.mdx`, `ui/index.mdx`    | First sentence places the package among the layers                     |
+| README                            | `README.md`                                              | Minimal: what, quick start, packages, links                            |
+| Package READMEs and npm metadata  | `packages/*/README.md`, `description` and `keywords`     | Reaches npm on the next release; no changelog file                     |
+| Agent index                       | `llmDecisionSheet()` in `apps/docs/src/lib/llm-intro.ts` | `/llms.txt` and `/llms-full.txt`                                       |
+| Context7                          | `context7.json`                                          |                                                                        |
+| Consumer skill                    | `skills/dimah-s3/SKILL.md`                               | Reaches users on merge, not on release                                 |
+| GitHub description and topics     | `gh repo edit dimah-kz/dimah-s3`                         | The maintainer runs it                                                 |
+| Portfolio entry                   | dimah.dev, from the `dimah-portfolio` repository         | Outside this repo; tell the maintainer when the canonical copy changes |
 
 ## Voice
 

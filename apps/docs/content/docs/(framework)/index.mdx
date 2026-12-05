@@ -4,15 +4,10 @@ description: dimah-s3 is the full-stack S3 framework for TypeScript. Upload, dow
 icon: House
 ---
 
-dimah-s3 is the full-stack S3 framework for TypeScript. You keep your bucket,
-and dimah-s3 defines the standard file backend on top of it: presigned upload,
+dimah-s3 is the full-stack S3 framework for TypeScript: presigned upload,
 download, and delete on the server, a typed client and React hooks, shadcn
-components, and plugins for database records and share links. It builds on
-AWS SDK v3, with the `S3Client` you already configure.
-
-The architecture follows [Better Auth](https://www.better-auth.com): one
-server instance, a typed client, and plugins, on storage and a database you
-own.
+components, and plugins for database records and share links, all on a bucket
+you own. It builds on AWS SDK v3, with the `S3Client` you already configure.
 
 <Callout title="Upgrading from 1.x?">
   Follow [Upgrade to 2.0](/docs/migration-2-0). 1.x is no longer maintained.
@@ -23,31 +18,17 @@ own.
 <AuthorQuote>
 
 Every app I built stored files, and every time I wrote the same backend
-again. An S3 client and a presign endpoint behind auth. A check that the
-upload really landed. Private downloads, and deletes only the owner can run.
-A table that remembers who owns what. An uploader, such as Uppy, wired to all
-of it. And sooner or later, share links.
-
-The options each stopped short. A hosted file service keeps your files on its
-servers and bills you for them. An upload widget stops once the bytes arrive.
-The AWS SDK gives you every S3 call and leaves the rest to you, so every team
-writes the same glue again.
-
-Authentication had the same problem, until Better Auth. You keep your own
-database, and Better Auth defines everything on top of it: the schema, the
-endpoints, the server API, a typed client, and a plugin system anyone can
-extend. Auth stopped being code each app writes and became a standard each
-app configures. I think its architecture is a masterpiece, and it changed how
-I think about libraries.
+again: uploads behind auth, a check that each one landed, private downloads,
+owner-only deletes, a table of who owns what, and share links. Then
+[Better Auth](https://www.better-auth.com) showed me a better shape. You keep
+your database, and it defines the standard on top of it: the schema, the
+endpoints, a typed client, and plugins. I think that architecture is a
+masterpiece.
 
 dimah-s3 brings the Better Auth architecture to files. You keep your bucket,
-and dimah-s3 defines the standard file backend on top of it: one protocol,
-named routes and their endpoints, the database tables, a typed client, React
-hooks and components, and plugins for everything else. Your app keeps only
-its own rules.
-
-I wanted to solve this once, properly, and in the open, so the next app,
-mine or yours, starts from the standard instead of from zero.
+and dimah-s3 defines the standard file backend on top of it. I built it once,
+properly, and in the open, so the next app starts from the standard instead
+of from zero.
 
 </AuthorQuote>
 

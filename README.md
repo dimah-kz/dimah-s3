@@ -4,12 +4,12 @@
 [![documentation](https://img.shields.io/badge/docs-s3.dimah.dev-0F766E?style=flat-square&logo=readthedocs&logoColor=white&label=documentation)](https://s3.dimah.dev/docs)
 [![license](https://img.shields.io/github/license/dimah-kz/dimah-s3?style=flat-square&color=4B5563)](./LICENSE)
 
-**The full-stack S3 framework for TypeScript.**
+**The standard file backend for the bucket you own.**
 
-Upload, download, delete, browse, and share files on your own S3-compatible
-bucket. You keep the bucket, and dimah-s3 defines the standard file backend on
-top of it: routes and guards on your server, a typed client and React hooks,
-shadcn components, and plugins. It builds on AWS SDK v3.
+dimah-s3 is the full-stack S3 framework for TypeScript. Upload, download,
+delete, browse, and share files on your own S3-compatible bucket, with routes
+and guards on your server, a typed client and React hooks, shadcn components,
+and plugins. It builds on AWS SDK v3.
 
 <p align="center">
   <a href="https://s3.dimah.dev/docs/ui/components/object-list">

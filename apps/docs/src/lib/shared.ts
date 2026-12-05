@@ -20,11 +20,16 @@ export const blogContentRoute = "/llms.mdx/blog";
 /** RSS 2.0 feed of the blog. */
 export const rssRoute = "/rss.xml";
 
-/**
- * Landing H1, browser tab, and Open Graph title — keep these in sync with
- * `docs/agents/positioning.md`, which lists every other copy of them.
+/*
+ * The identity lines. `docs/agents/positioning.md` says where each one goes
+ * and lists every other copy of them.
  */
+/** The slogan: the landing H1 and the share card title, split at `" for "`. */
+export const siteSlogan = "The standard file backend for the bucket you own";
+/** What dimah-s3 is: the browser tab, the hero's first line, and search titles. */
 export const siteTagline = "The full-stack S3 framework for TypeScript";
+/** Where the architecture comes from: the badge above the landing H1. */
+export const siteHook = "The Better Auth architecture, for files";
 export const siteTitle = `${appName} — ${siteTagline}`;
 export const siteDescription =
   "Upload, download, delete, browse, and share files in your own S3, R2, or MinIO bucket. Built on AWS SDK v3 for React and Next.js, with hooks and shadcn UI.";
@@ -166,6 +171,7 @@ export function siteJsonLd(origin: string) {
         "@id": orgId,
         name: appName,
         url: origin,
+        slogan: siteSlogan,
         sameAs,
       },
       {
