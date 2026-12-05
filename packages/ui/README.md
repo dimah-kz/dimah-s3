@@ -3,8 +3,8 @@
 Optional prebuilt UI for `dimah-s3`, on top of `@dimah-s3/react` and
 [shadcn/ui](https://ui.shadcn.com).
 
-Part of [dimah-s3](https://github.com/dimah-kz/dimah-s3): S3 file uploads for
-React and Next.js, on a bucket you own.
+Part of [dimah-s3](https://s3.dimah.dev), the full-stack S3 framework for
+TypeScript.
 
 Full documentation: [s3.dimah.dev/docs/ui](https://s3.dimah.dev/docs/ui) ·
 [llms.txt](https://s3.dimah.dev/llms.txt)

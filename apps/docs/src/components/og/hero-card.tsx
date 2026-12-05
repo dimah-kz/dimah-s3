@@ -2,9 +2,9 @@ import { OgCard } from "@/components/og/og-card";
 import { UploadPanel } from "@/components/og/upload-panel";
 import { packageVersion, siteTagline } from "@/lib/shared";
 
-/** The landing hero's subtitle (`app/(home)/page.tsx`). */
+/** The first sentence of the landing hero's subtitle (`app/(home)/page.tsx`). */
 const heroSubtitle =
-  "Upload, download, and delete files in your own S3-compatible bucket.";
+  "Upload, download, delete, browse, and share files on your own bucket.";
 
 /**
  * The landing page's hero as a card: the tagline on two lines, from " for "

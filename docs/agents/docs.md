@@ -27,6 +27,7 @@ Four sidebar tabs, one root folder each. Each page lives in exactly one tab.
 - Edge cases go in a short list or a `<Callout>`. Rare questions go in an FAQ.
 - Name exports in code font on first use, and link them to their page: [`useUpload`](/docs/react/hooks/upload).
 - No "simply", "just", "easy", "powerful", or marketing adjectives.
+- Describe dimah-s3 itself with the tagline and words in [positioning.md](./positioning.md).
 
 ## What to leave out
 

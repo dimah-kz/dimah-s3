@@ -20,3 +20,4 @@ If an agent can see it in source (paths, schemas, hook names, current endpoints)
 | [release.md](./release.md)           | Tegami version bump / publish                   |
 | [brand.md](./brand.md)               | Brand studio still / video                      |
 | [docs.md](./docs.md)                 | Product docs page or navigation                 |
+| [positioning.md](./positioning.md)   | How dimah-s3 introduces itself, anywhere        |

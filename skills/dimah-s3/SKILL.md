@@ -1,11 +1,11 @@
 ---
 name: dimah-s3
-description: Build, debug, and upgrade file upload, download, and delete with dimah-s3, and report its bugs or missing features. Use when code imports @dimah-s3/server, @dimah-s3/react, @dimah-s3/ui, @dimah-s3/core, @dimah-s3/db, or @dimah-s3/share, when the user wants presigned S3 uploads with dimah-s3, or when dimah-s3 behaves differently from its docs.
+description: Build, debug, and upgrade file upload, download, delete, file lists, and share links with dimah-s3, and report its bugs or missing features. Use when code imports @dimah-s3/server, @dimah-s3/react, @dimah-s3/ui, @dimah-s3/core, @dimah-s3/db, or @dimah-s3/share, when the user wants presigned S3 uploads with dimah-s3, or when dimah-s3 behaves differently from its docs.
 ---
 
 # dimah-s3
 
-dimah-s3 is a presign-first S3 toolkit for TypeScript: the server signs, and the browser talks to a bucket the app owns. It covers presigned upload, download, and delete, with a headless React client, optional shadcn UI, optional database tracking (`db()`), and share links.
+dimah-s3 is the full-stack S3 framework for TypeScript, built on AWS SDK v3. The app passes its own `S3Client`; the server signs, and the browser talks to a bucket the app owns. It covers presigned upload, download, and delete, with headless React hooks, optional shadcn UI, and plugins for database records (`db()`) and share links (`share()`).
 
 - Docs: https://s3.dimah.dev/docs
 - Index for agents: https://s3.dimah.dev/llms.txt

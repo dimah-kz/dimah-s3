@@ -87,7 +87,7 @@ Google Search Console is set up with the HTML file in `public/`.
 - **Description**, the line under the repository name and in search results:
 
   ```bash
-  gh repo edit dimah-kz/dimah-s3 --description "S3 file uploads for React and Next.js on your own bucket (S3, R2, MinIO). Presigned upload, download, and delete, with hooks and shadcn UI."
+  gh repo edit dimah-kz/dimah-s3 --description "The full-stack S3 framework for TypeScript. Upload, download, delete, browse, and share files on your own bucket, built on AWS SDK v3, with React hooks and shadcn UI."
   ```
 
 - **Social preview:** Settings → General → Social preview. Upload a 1280×640

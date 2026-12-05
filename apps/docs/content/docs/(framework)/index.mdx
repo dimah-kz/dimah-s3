@@ -1,55 +1,106 @@
 ---
 title: Introduction
-description: S3 file uploads for React and Next.js, on a bucket you own — server routes, headless hooks, shadcn UI, optional database tracking, and share links.
+description: dimah-s3 is the full-stack S3 framework for TypeScript. Upload, download, delete, browse, and share files on your own bucket, built on AWS SDK v3.
 icon: House
 ---
 
-dimah-s3 is a modular, full-stack S3 toolkit for React and Node.js. It
-provides typed server routes, headless React hooks, optional shadcn UI, and
-plugins for object tracking and share links when your application needs
-them. The API design is inspired by [Better Auth](https://www.better-auth.com).
+dimah-s3 is the full-stack S3 framework for TypeScript. It builds on AWS SDK
+v3: you pass your own `S3Client`, and dimah-s3 adds the file layer your app
+needs around it. That is presigned upload, download, and delete on the
+server, headless hooks in React, shadcn components, and plugins for database
+records and share links.
+
+The API design follows [Better Auth](https://www.better-auth.com): one server
+instance, a typed client, and plugins for the rest.
 
 <Callout title="Upgrading from 1.x?">
   Follow [Upgrade to 2.0](/docs/migration-2-0). 1.x is no longer maintained.
 </Callout>
 
-## Architecture flow
+## Why I built dimah-s3
+
+Every app I built stored files: avatars, logos, attachments, folders of
+documents. Every time, I wrote the same backend again. An S3 client and a
+presign endpoint behind auth. A check that the upload really landed. Private
+downloads, and deletes only the owner can run. A table that remembers who
+owns what. An uploader, such as Uppy, wired to all of it. And, sooner or
+later, share links.
+
+The options each stopped short. A hosted file service keeps your files on its
+servers and bills you for them. An upload widget stops once the bytes arrive.
+The AWS SDK alone leaves days of glue code that every team writes again.
+
+Better Auth showed me that a problem every app has can be one library you
+configure instead of code you rewrite. dimah-s3 applies that idea to files on
+S3. It builds on AWS SDK v3, keeps the bucket and the credentials in your
+hands, and gives every app the same tested file layer, from the presigned
+upload to the database row to the share link. I wanted to solve it once,
+properly, and in the open.
+
+— [Dimah](https://dimah.dev), author of dimah-s3
+
+## How it works
 
 <Flow
   label="Presign-first architecture"
   steps={[
-    { name: "Browser", kind: "client", note: "requests signed URL" },
-    { name: "Server", kind: "server", note: "executes guards and signs URL" },
-    { name: "S3 Bucket", kind: "s3", note: "receives the upload" },
+    { name: "Browser", kind: "client", note: "asks a route to upload" },
+    { name: "Server", kind: "server", note: "runs guards and signs" },
+    { name: "S3 Bucket", kind: "s3", note: "receives the bytes" },
   ]}
 />
 
-The server signs a short-lived URL, the browser talks to your bucket, and S3
-credentials never leave the server. Downloads use a signed URL, or pass
-through your server as a [file proxy](/docs/server/file-proxy).
+1. The browser asks a named route to upload. It sends the route name, never
+   an object key or a credential.
+2. Your server runs the route's guards, such as auth and quotas, picks the key,
+   and returns a short-lived signed URL with a signed
+   [upload ticket](/docs/server/upload-tickets).
+3. The browser sends the file straight to the bucket.
+4. On confirm, the server reads the stored object with `HeadObject`, then runs
+   your [`onConfirmed`](/docs/server/hooks/upload) hook.
 
-**For coding agents** — [llms.txt](/llms.txt) ·
-[llms-full.txt](/llms-full.txt). Each page is also Markdown at its URL plus
-`.md`.
+Downloads use a signed URL, or stream through your server as a
+[file proxy](/docs/server/file-proxy). Deletes run on the server, after your
+guards.
 
----
+## What's inside
 
-## What you get
+Start with the server. Add the other layers when your app needs them.
 
-- **Fast setup** — a working upload in minutes, or a starter from the [CLI](/docs/cli)
-- **Full stack** — server, client, and optional shadcn UI
-- **Full lifecycle** — upload, download, and delete, including multipart
-- **Server hooks** — auth, quotas, confirm, and cleanup on the server
-- **Optional database** — ownership, folders, and listings when you need them
-- **Share links** — expiring, password-protected links to files and folders
-  for people without an account, with the [share plugin](/docs/share)
+| Layer    | Package                            | What it gives you                                                                                                 |
+| -------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Server   | [`@dimah-s3/server`](/docs/server) | `dimahS3()` and `route()`: guards, lifecycle hooks, presigning, and adapters for Next.js, Hono, Express, and more |
+| Client   | [`@dimah-s3/react`](/docs/react)   | Headless hooks: upload with multipart and resume, download, delete, file lists, previews                          |
+| UI       | [`@dimah-s3/ui`](/docs/ui)         | shadcn components: upload fields, avatar upload, a file browser, previews, share dialogs                          |
+| Records  | [`@dimah-s3/db`](/docs/db)         | Plugin: ownership, folders, listings, and quotas in your database                                                 |
+| Sharing  | [`@dimah-s3/share`](/docs/share)   | Plugin: expiring, password-protected links to files and folders                                                   |
+| Protocol | [`@dimah-s3/core`](/docs/core)     | The typed protocol, fetch client, and error catalog the others share                                              |
+| Starters | [`@dimah-s3/cli`](/docs/cli)       | Next.js, Vite, and Hono apps with the server and UI set up                                                        |
 
-It is not an S3 SDK wrapper. List, copy, tagging, and other operations stay
-in your own code with the
-[AWS SDK](https://www.npmjs.com/package/@aws-sdk/client-s3). Server-side
-uploads (`s3.put`) and the file proxy are the exceptions.
+Keep every `@dimah-s3/*` package on the same version. Need a layer of your
+own? Write a [plugin](/docs/server/plugins).
 
-Keep every `@dimah-s3/*` package on the same version.
+## Principles
+
+- **Your bucket, your keys.** Files stay in your Amazon S3, Cloudflare R2,
+  MinIO, or other S3-compatible bucket. Credentials never leave the server.
+- **The server decides, the bucket moves the bytes.** Your server picks every
+  key and signs every request. Files do not stream through your app.
+- **Trust S3, not the browser.** Size and type come from `HeadObject`. The
+  signed ticket stops the browser from changing the key, route, or size.
+- **Built on the AWS SDK, not instead of it.** dimah-s3 owns the file
+  lifecycle. List, copy, tagging, and other operations stay direct
+  [`@aws-sdk/client-s3`](https://www.npmjs.com/package/@aws-sdk/client-s3)
+  calls.
+- **Your app owns policy.** Auth, quotas, and business rules run in your
+  guards and hooks.
+
+## For coding agents
+
+Every page is Markdown at its URL plus `.md`, indexed in [llms.txt](/llms.txt)
+and [llms-full.txt](/llms-full.txt). `@dimah-s3/core` ships the docs of the
+installed version in `node_modules/@dimah-s3/core/docs/`. To point your app's
+agent at them, see [Set up your coding agent](/docs/quickstart#set-up-your-coding-agent).
 
 ## Frequently asked questions
 
@@ -57,20 +108,27 @@ Keep every `@dimah-s3/*` package on the same version.
 
 <Accordion title="When should I choose dimah-s3?">
 
-When you own the S3-compatible bucket and need more than an upload picker:
+When you own the S3-compatible bucket and need more than an upload button:
 server-owned keys, verified confirmation, private downloads, guarded
-deletion, multipart resume, or optional database tracking.
+deletion, multipart resume, a file browser, database records, or share
+links.
 
-If you are choosing between managed storage, an upload-focused toolkit, or a
-client uploader, use the [comparison guide](/docs/comparison).
+</Accordion>
+
+<Accordion title="When is dimah-s3 the wrong choice?">
+
+When you want managed storage with no bucket to run, choose a hosted service
+such as UploadThing. When you need image or video transforms, add a media
+service; dimah-s3 stores and serves the original. The
+[comparison](/docs/comparison) covers each case.
 
 </Accordion>
 
 <Accordion title="Does dimah-s3 replace the AWS SDK?">
 
-No. dimah-s3 covers presign upload, download, and delete, plus server-side
-uploads (`s3.put`) and the download proxy. Use the AWS SDK for everything
-else — list, copy, retention, tagging, and similar work.
+No. It builds on it. dimah-s3 covers presigned upload, download, and delete,
+plus server-side uploads (`s3.put`) and the download proxy. Use the AWS SDK
+for everything else: list, copy, retention, tagging, and similar work.
 
 </Accordion>
 
@@ -115,8 +173,6 @@ the same local file and the client resumes.
 
 </Accordions>
 
----
-
 ## Explore documentation
 
 <Cards>
@@ -126,29 +182,29 @@ the same local file and the client resumes.
     description="Get a working upload running in a few minutes."
   />
   <Card
-    title="Server Guide"
+    title="Server"
     href="/docs/server"
-    description="Configure routes, lifecycle hooks, guards, and runtimes."
+    description="Routes, guards, lifecycle hooks, and runtime adapters."
   />
   <Card
-    title="React Client"
+    title="React"
     href="/docs/react"
-    description="Headless hooks for upload, download, and delete."
+    description="Headless hooks for upload, download, delete, and file lists."
   />
   <Card
-    title="UI Components"
+    title="UI"
     href="/docs/ui"
-    description="Composable shadcn controls for upload, download, delete, and file lists."
+    description="shadcn components for uploads, stored files, and share links."
   />
   <Card
     title="Providers"
     href="/docs/providers"
-    description="Setup guides for AWS S3, Cloudflare R2, MinIO, and ArvanCloud."
+    description="Setup guides for Amazon S3, Cloudflare R2, MinIO, and ArvanCloud."
   />
   <Card
-    title="Database Plugin"
+    title="Database"
     href="/docs/db"
-    description="Track files, ownership, folders, and listings."
+    description="Track ownership, folders, listings, and quotas."
   />
   <Card
     title="Share Links"
@@ -156,18 +212,8 @@ the same local file and the client resumes.
     description="Expiring, password-protected links to files and folders."
   />
   <Card
-    title="CLI"
-    href="/docs/cli"
-    description="Scaffold a Next.js, Vite, or Hono starter app."
-  />
-  <Card
     title="Comparison"
     href="/docs/comparison"
-    description="Compare dimah-s3 with Better Upload, UploadThing, and Uppy."
-  />
-  <Card
-    title="Upgrade to 2.0"
-    href="/docs/migration-2-0"
-    description="Move a 1.7 app to 2.0, package by package."
+    description="dimah-s3 next to UploadThing, Better Upload, Uppy, and the bare AWS SDK."
   />
 </Cards>

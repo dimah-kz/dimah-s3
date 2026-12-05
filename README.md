@@ -1,22 +1,15 @@
 # dimah-s3
 
 [![npm version](https://img.shields.io/npm/v/@dimah-s3/server?style=flat-square&logo=npm&logoColor=white&label=npm&color=CB3837)](https://www.npmjs.com/package/@dimah-s3/server)
-[![GitHub stars](https://img.shields.io/github/stars/dimah-kz/dimah-s3?style=flat-square&logo=github&logoColor=white&label=stars&color=F5C518)](https://github.com/dimah-kz/dimah-s3)
 [![documentation](https://img.shields.io/badge/docs-s3.dimah.dev-0F766E?style=flat-square&logo=readthedocs&logoColor=white&label=documentation)](https://s3.dimah.dev/docs)
 [![license](https://img.shields.io/github/license/dimah-kz/dimah-s3?style=flat-square&color=4B5563)](./LICENSE)
 
-**S3 file uploads for React and Next.js, on a bucket you own.**
+**The full-stack S3 framework for TypeScript.**
 
-Your server signs a short-lived URL, the browser uploads straight to your
-bucket, and S3 credentials never leave the backend. It works with Amazon S3,
-Cloudflare R2, MinIO, ArvanCloud, and any other S3-compatible store. You get
-upload, download, and delete, with headless React hooks and optional
-[shadcn](https://ui.shadcn.com) components.
-
-Think of it as an open-source [UploadThing](https://uploadthing.com) alternative
-that runs on your own storage: no hosted file service in between, and you pay
-only your storage provider. The API design is inspired by
-[Better Auth](https://www.better-auth.com).
+Upload, download, delete, browse, and share files on your own S3-compatible
+bucket. dimah-s3 builds on AWS SDK v3: your server owns the keys and the rules,
+the browser sends bytes straight to the bucket, and React hooks and shadcn
+components cover the interface.
 
 <p align="center">
   <a href="https://s3.dimah.dev/docs/ui/components/object-list">
@@ -24,47 +17,35 @@ only your storage provider. The API design is inspired by
   </a>
 </p>
 
-## Why dimah-s3
+## Why
 
-- **Your bucket, your keys.** The browser sends a route name. Your server picks
-  the object key and runs your auth and quota checks.
-- **Verified uploads.** The server confirms each upload with `HeadObject`, so
-  size and type come from S3, not from the browser.
-- **The whole lifecycle.** Upload, private download, and guarded delete, with
-  multipart uploads that resume after a reload.
-- **Headless or ready-made UI.** React hooks for your own UI, or upload fields,
-  avatar uploads, and a file browser from the shadcn registry.
-- **Optional extras.** Track ownership, folders, and quotas in your database,
-  and share files with expiring, password-protected links.
-- **Any server.** Adapters for Next.js, Hono, Express, Fastify, Elysia,
-  SvelteKit, and plain Node.js.
+Every app that stores files rebuilds the same backend: a presign endpoint
+behind auth, a check that the upload landed, private downloads, deletes only
+the owner can run, a table of who owns what, an uploader wired to all of it,
+and share links. dimah-s3 is that layer, written once. Like
+[Better Auth](https://www.better-auth.com), it is one server instance, a typed
+client, and plugins for the rest.
+[Why I built it →](https://s3.dimah.dev/docs#why-i-built-dimah-s3)
 
-## Get started
-
-Start a new app with uploads already set up:
+## Quick start
 
 ```bash
 npx @dimah-s3/cli create my-app
 ```
 
-Or add it to an existing app with the [Quickstart](https://s3.dimah.dev/docs/quickstart).
-Here is the core of it in Next.js. The Quickstart adds the S3 client, the
-provider, and the styles.
+Or add it to an existing app with the [Quickstart](https://s3.dimah.dev/docs/quickstart):
 
 ```ts
 // lib/s3.ts
 import { dimahS3, route, s3Error } from "@dimah-s3/server";
-import { awsS3 } from "./aws-s3"; // your S3Client
-import { getSession } from "./auth";
 
 export const s3 = dimahS3({
-  client: awsS3,
+  client: awsS3, // your S3Client
   bucket: process.env.S3_BUCKET!,
   routes: {
     avatar: route({
       guard: async ({ request }) => {
-        const session = await getSession(request);
-        if (!session) throw s3Error("UNAUTHORIZED");
+        if (!(await getSession(request))) throw s3Error("UNAUTHORIZED");
       },
       upload: { fileTypes: ["image/*"], maxFileSize: 2 * 1024 * 1024 },
       download: true,
@@ -72,12 +53,9 @@ export const s3 = dimahS3({
     }),
   },
 });
-```
 
-```ts
 // app/api/s3/[...s3]/route.ts
 import { toNextJsHandler } from "@dimah-s3/server/next";
-import { s3 } from "@/lib/s3";
 
 export const { GET, POST, PUT, PATCH, DELETE } = toNextJsHandler(s3);
 ```
@@ -87,83 +65,53 @@ export const { GET, POST, PUT, PATCH, DELETE } = toNextJsHandler(s3);
 "use client";
 
 import { useUpload } from "@dimah-s3/react";
-import {
-  Upload,
-  UploadDropzone,
-  UploadDropzoneTrigger,
-  UploadStatus,
-} from "@dimah-s3/ui";
+import { Upload, UploadDropzone } from "@dimah-s3/ui";
 
 export function AvatarUpload() {
   const upload = useUpload({ route: "avatar" });
 
   return (
     <Upload upload={upload}>
-      <UploadDropzone>
-        <UploadDropzoneTrigger />
-        <UploadStatus />
-      </UploadDropzone>
+      <UploadDropzone />
     </Upload>
   );
 }
 ```
 
-Provider setup: [Amazon S3](https://s3.dimah.dev/docs/providers/aws-s3) ·
-[Cloudflare R2](https://s3.dimah.dev/docs/providers/cloudflare-r2) ·
-[MinIO](https://s3.dimah.dev/docs/providers/minio) ·
-[ArvanCloud](https://s3.dimah.dev/docs/providers/arvancloud)
+Works with Amazon S3, Cloudflare R2, MinIO, ArvanCloud, and any
+S3-compatible store, on Next.js, Hono, Express, Fastify, Elysia, SvelteKit,
+or plain Node.js.
 
 ## Packages
 
-| Package                                                              | What it does                                                     |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [`@dimah-s3/server`](https://www.npmjs.com/package/@dimah-s3/server) | Routes, guards, and presigning, with framework adapters          |
-| [`@dimah-s3/react`](https://www.npmjs.com/package/@dimah-s3/react)   | Headless hooks for upload, download, delete, and listings        |
-| [`@dimah-s3/ui`](https://www.npmjs.com/package/@dimah-s3/ui)         | shadcn components: upload fields, avatar upload, file browser    |
-| [`@dimah-s3/core`](https://www.npmjs.com/package/@dimah-s3/core)     | The shared protocol, typed client, and error codes               |
-| [`@dimah-s3/db`](https://www.npmjs.com/package/@dimah-s3/db)         | Optional plugin: ownership, folders, and quotas in your database |
-| [`@dimah-s3/share`](https://www.npmjs.com/package/@dimah-s3/share)   | Optional plugin: expiring, password-protected share links        |
-| [`@dimah-s3/cli`](https://www.npmjs.com/package/@dimah-s3/cli)       | Starter apps with uploads already set up                         |
+Start with the server. Add the rest when your app needs it.
 
-Keep every `@dimah-s3/*` package on the same version.
+| Package                                                | Layer                                                                   |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| [`@dimah-s3/server`](https://s3.dimah.dev/docs/server) | Routes, guards, hooks, and presigning, with framework adapters          |
+| [`@dimah-s3/react`](https://s3.dimah.dev/docs/react)   | Headless hooks: upload, multipart resume, download, delete, file lists  |
+| [`@dimah-s3/ui`](https://s3.dimah.dev/docs/ui)         | shadcn components: upload fields, avatar upload, file browser, previews |
+| [`@dimah-s3/db`](https://s3.dimah.dev/docs/db)         | Plugin: ownership, folders, listings, and quotas in your database       |
+| [`@dimah-s3/share`](https://s3.dimah.dev/docs/share)   | Plugin: expiring, password-protected links to files and folders         |
+| [`@dimah-s3/core`](https://s3.dimah.dev/docs/core)     | The typed protocol, fetch client, and error catalog                     |
+| [`@dimah-s3/cli`](https://s3.dimah.dev/docs/cli)       | Next.js, Vite, and Hono starters with everything set up                 |
 
-## How it compares
+## Docs
 
-[UploadThing](https://uploadthing.com) stores your files on its own service.
-[Better Upload](https://better-upload.com) focuses on the upload step.
-[Uppy](https://uppy.io) is a client-side uploader for your own backend.
-dimah-s3 covers upload, confirm, download, and delete on a bucket you control.
-See the [comparison](https://s3.dimah.dev/docs/comparison) for the details.
+[Documentation](https://s3.dimah.dev/docs) ·
+[Comparison](https://s3.dimah.dev/docs/comparison) ·
+[Providers](https://s3.dimah.dev/docs/providers) ·
+[Upgrade from 1.x](https://s3.dimah.dev/docs/migration-2-0)
 
-dimah-s3 does not wrap the whole S3 API. List, copy, tagging, and the rest stay
-in your own code with
-[`@aws-sdk/client-s3`](https://www.npmjs.com/package/@aws-sdk/client-s3).
-
-## For coding agents
-
-The docs are available as [llms.txt](https://s3.dimah.dev/llms.txt) and
-[llms-full.txt](https://s3.dimah.dev/llms-full.txt), and each docs page is
-Markdown at its URL plus `.md`. To teach the agent in your app how to use
-dimah-s3:
-
-```bash
-npx skills add dimah-kz/dimah-s3
-```
-
-## Upgrading from 1.x
-
-Follow the [upgrade guide](https://s3.dimah.dev/docs/migration-2-0). 1.x is no
-longer maintained. Its code is on the [`v1`](https://github.com/dimah-kz/dimah-s3/tree/v1)
-branch.
+**Coding agents:** [llms.txt](https://s3.dimah.dev/llms.txt), every page as
+Markdown at its URL plus `.md`, and the docs of the installed version in
+`node_modules/@dimah-s3/core/docs/`. Teach your app's agent with
+`npx skills add dimah-kz/dimah-s3`.
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). Before you open an issue, see
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and
 [Report an issue](https://s3.dimah.dev/docs/report-an-issue). Report
-vulnerabilities via [SECURITY.md](./SECURITY.md).
+vulnerabilities through [SECURITY.md](./SECURITY.md).
 
-If dimah-s3 saves you time, a star on GitHub helps other developers find it.
-
-## License
-
-[MIT](./LICENSE)
+[MIT](./LICENSE) © [Dimah](https://dimah.dev)

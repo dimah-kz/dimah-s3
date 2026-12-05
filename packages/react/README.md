@@ -2,8 +2,8 @@
 
 Headless React hooks for S3 upload, download, and delete flows.
 
-Part of [dimah-s3](https://github.com/dimah-kz/dimah-s3): S3 file uploads for
-React and Next.js, on a bucket you own.
+Part of [dimah-s3](https://s3.dimah.dev), the full-stack S3 framework for
+TypeScript.
 
 Full documentation: [s3.dimah.dev/docs/react](https://s3.dimah.dev/docs/react) ·
 [llms.txt](https://s3.dimah.dev/llms.txt)

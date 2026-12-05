@@ -5,9 +5,10 @@ icon: Atom
 ---
 
 [`@dimah-s3/react`](https://www.npmjs.com/package/@dimah-s3/react) is the
-headless React client for dimah-s3. Its hooks take files in, check them
-against the route's policy, and track progress, retries, cancel, and multipart
-transfers. You render the UI.
+client layer of dimah-s3: headless hooks that upload, download, delete, list,
+and preview the files behind your server's routes. They take files in, check
+them against the route's policy, and track progress, retries, cancel, and
+multipart transfers. You render the UI, or use [`@dimah-s3/ui`](/docs/ui).
 
 Bytes move directly between the browser and the bucket. Credentials stay on
 the server: the client sends a route name, and the server picks the object
