@@ -24,9 +24,9 @@ export function ObjectCardActionsDemo() {
     <div className="mx-auto w-full max-w-md">
       <ObjectCard
         objectKey={KEY}
-        fileSize={512_000}
+        fileSize={1_582}
         contentType="application/pdf"
-        description="Updated Oct 30 · 500 KB"
+        description="Updated Oct 30 · 1.5 KB"
         download={download}
         actions={
           <AttachmentAction

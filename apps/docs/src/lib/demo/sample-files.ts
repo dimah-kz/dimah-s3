@@ -1,9 +1,12 @@
 /**
- * Real files behind the object keys the `ObjectList` demo lists. Each one is
- * served from `public/demo/` at its key's path, so previews, thumbnails,
- * and downloads show actual bytes. Keys follow `uploads/{id}/{name}`.
+ * Real files behind object keys the demos list. Each one is served from
+ * `public/demo/` at its key's path, so previews, thumbnails, and downloads
+ * show actual bytes. Keys follow `uploads/{id}/{name}`.
  */
 const SAMPLE_TYPES: Record<string, string> = {
+  // Download and ObjectCard actions demos.
+  "uploads/2c9a/price-list.pdf": "application/pdf",
+  // ObjectList demo.
   "uploads/brand/Brand-guidelines-final-approved-for-print-and-web-Q4-2026-do-not-rename.pdf":
     "application/pdf",
   "uploads/cover/Cover.jpg": "image/jpeg",
