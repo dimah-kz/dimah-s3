@@ -26,13 +26,13 @@ out of date, and cannot be taken back once sent.
 
 ## Requirements
 
-| ID  | Requirement                                             | Priority |
-| --- | ------------------------------------------------------- | -------- |
-| R1  | A link points at one file or one folder                 | Must     |
-| R2  | Expiry from 1 day to 30 days, or never                  | Must     |
-| R3  | Optional password, at least 8 characters                | Must     |
-| R4  | Optional download limit                                 | Should   |
-| R5  | Note on each link, seen only by the owner               | Could    |
+| ID  | Requirement                               | Priority |
+| --- | ----------------------------------------- | -------- |
+| R1  | A link points at one file or one folder   | Must     |
+| R2  | Expiry from 1 day to 30 days, or never    | Must     |
+| R3  | Optional password, at least 8 characters  | Must     |
+| R4  | Optional download limit                   | Should   |
+| R5  | Note on each link, seen only by the owner | Could    |
 
 ## Open questions
 

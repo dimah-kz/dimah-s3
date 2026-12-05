@@ -14,13 +14,13 @@
 
 ## Timeline
 
-| Time (UTC) | Step                         | Who         |
-| ---------- | ---------------------------- | ----------- |
-| 08:30      | Freeze merges to `main`      | Engineering |
-| 08:45      | Deploy and smoke test        | Engineering |
-| 09:00      | Flip the launch flag         | Product     |
-| 09:15      | Send the waitlist email      | Marketing   |
-| 10:00      | First metrics check          | Everyone    |
+| Time (UTC) | Step                    | Who         |
+| ---------- | ----------------------- | ----------- |
+| 08:30      | Freeze merges to `main` | Engineering |
+| 08:45      | Deploy and smoke test   | Engineering |
+| 09:00      | Flip the launch flag    | Product     |
+| 09:15      | Send the waitlist email | Marketing   |
+| 10:00      | First metrics check     | Everyone    |
 
 ## Talking points
 
