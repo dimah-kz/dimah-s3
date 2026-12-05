@@ -1,6 +1,8 @@
 # Architecture
 
-Thin presign protocol, headless React hooks, optional shadcn UI. Consumers own the `S3Client`, auth, and quota numbers. Optional persistence is a server plugin from `@dimah-s3/db`; share links are a plugin on top of it, from `@dimah-s3/share`.
+Thin presign protocol, headless React hooks, optional shadcn UI. Consumers own the `S3Client`, auth, and quota numbers.
+
+The shape follows Better Auth, and new features keep it: one server instance (`dimahS3()`, with `handler`, `api`, and `put`), one typed client (`createS3Client`), and plugins that add endpoints, hooks, schema, error codes, and client actions. Before adding a package or an option, check whether it is a route option, a hook, or a plugin. Why the shape matters to how dimah-s3 introduces itself: [positioning.md](./positioning.md). Optional persistence is a server plugin from `@dimah-s3/db`; share links are a plugin on top of it, from `@dimah-s3/share`.
 
 ## Package chain
 

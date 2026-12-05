@@ -19,11 +19,12 @@ repository.
 ```text
 Hi [name], I read "[article title]". [One specific sentence about it.]
 
-I maintain dimah-s3, an open-source (MIT) library for uploads to your own S3-compatible bucket. It might fit the list as an option between UploadThing (managed storage) and a hand-rolled presigned URL:
+I maintain dimah-s3, an open-source (MIT), full-stack S3 framework for files on your own S3-compatible bucket. It might fit the list as an option between UploadThing (managed storage) and a hand-rolled presigned URL:
 
 - presigned uploads straight from the browser, confirmed with HeadObject on the server
 - private downloads and guarded deletes with the same route rules
 - headless React hooks, plus optional shadcn components
+- optional plugins for database records and share links
 - works with Amazon S3, Cloudflare R2, and MinIO
 
 Docs: https://s3.dimah.dev/docs
@@ -42,7 +43,7 @@ that you maintain it.
 ```text
 [Your full answer to the question.]
 
-If you'd rather not maintain this yourself: I maintain dimah-s3, an open-source library that does the presign, the upload, and the HeadObject check for you. https://s3.dimah.dev/docs/quickstart
+If you'd rather not maintain this yourself: I maintain dimah-s3, an open-source framework that does the presign, the upload, and the HeadObject check for you, on your own bucket. https://s3.dimah.dev/docs/quickstart
 ```
 
 Do not post the same answer in several threads. Moderators remove it, and it

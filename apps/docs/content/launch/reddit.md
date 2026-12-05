@@ -16,7 +16,7 @@ I built an open-source UploadThing alternative: uploads from Next.js straight to
 **Body**
 
 ````md
-I kept writing the same upload code in Next.js apps, so I turned it into a library: **dimah-s3**. _(Rewrite this sentence in your own words.)_
+I kept writing the same file backend in Next.js apps, so I turned it into a framework: **dimah-s3**. _(Rewrite this sentence in your own words.)_
 
 It sends files from the browser straight to your own S3-compatible bucket (Amazon S3, Cloudflare R2, MinIO). Files never pass through your route handlers, so the Vercel 4.5 MB request body limit does not apply.
 
@@ -41,7 +41,7 @@ It also does multipart uploads that resume after a reload, private downloads, gu
 - GitHub: https://github.com/dimah-kz/dimah-s3
 - R2 guide: https://s3.dimah.dev/blog/cloudflare-r2-nextjs-uploads
 
-The API design is inspired by Better Auth. It is MIT licensed. I would love feedback on the API, especially from anyone who has built this by hand before.
+It follows the Better Auth architecture: one server instance, a typed client, and plugins. It is MIT licensed. I would love feedback on the API, especially from anyone who has built this by hand before.
 ````
 
 ## r/reactjs
@@ -55,7 +55,7 @@ Headless React hooks and shadcn components for uploads to your own S3 bucket
 **Body**
 
 ```md
-I built **dimah-s3**, an open-source library for file uploads in React apps that store files in their own S3-compatible bucket. _(Rewrite this sentence in your own words.)_
+I built **dimah-s3**, an open-source, full-stack S3 framework for React apps that store files in their own S3-compatible bucket. _(Rewrite this sentence in your own words.)_
 
 The React side is what I would like feedback on:
 
@@ -79,13 +79,13 @@ Saturday only.
 **Title**
 
 ```text
-[Showoff Saturday] dimah-s3: open-source file uploads to your own S3 bucket, like UploadThing without the hosted storage
+[Showoff Saturday] dimah-s3: the standard file backend for your own S3 bucket, like UploadThing without the hosted storage
 ```
 
 **Body**
 
 ```md
-dimah-s3 is a TypeScript library for direct uploads from the browser to a bucket you own: Amazon S3, Cloudflare R2, MinIO, and others.
+dimah-s3 is the full-stack S3 framework for TypeScript: uploads straight from the browser to a bucket you own (Amazon S3, Cloudflare R2, MinIO, and others), plus private downloads, guarded deletes, a file browser, and share links.
 
 Your server signs a short-lived URL, the browser uploads straight to the bucket, and the server confirms the file with HeadObject. It comes with React hooks, optional shadcn components, and adapters for Next.js, Hono, Express, and more.
 

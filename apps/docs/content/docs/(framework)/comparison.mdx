@@ -6,7 +6,7 @@ icon: Scale
 
 File tools for React apps cover different layers. Uppy is a client uploader.
 Better Upload covers the upload step on your bucket. UploadThing is a hosted
-file service. dimah-s3 is the whole file layer on your bucket: upload,
+file service. dimah-s3 is the standard file backend on your bucket: upload,
 verified confirm, download, delete, records, and share links.
 
 So the question is which layers you want to own, and which you want a library
@@ -14,13 +14,13 @@ to write for you.
 
 ## At a glance
 
-| Pick              | When you want                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------ |
-| **dimah-s3**      | The whole file layer on a bucket you own, from the upload to records and share links |
-| **UploadThing**   | Managed storage and delivery, with no bucket, IAM policy, or CORS to set up          |
-| **Better Upload** | Only the upload step on a bucket you own, in a small API                             |
-| **Uppy**          | A full client uploader, with remote sources and Tus, in front of a backend you write |
-| **AWS SDK alone** | One small flow, and you are happy to own the code around it                          |
+| Pick              | When you want                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| **dimah-s3**      | The standard file backend on a bucket you own, from the upload to records and share links |
+| **UploadThing**   | Managed storage and delivery, with no bucket, IAM policy, or CORS to set up               |
+| **Better Upload** | Only the upload step on a bucket you own, in a small API                                  |
+| **Uppy**          | A full client uploader, with remote sources and Tus, in front of a backend you write      |
+| **AWS SDK alone** | One small flow, and you are happy to own the code around it                               |
 
 ## Feature comparison
 

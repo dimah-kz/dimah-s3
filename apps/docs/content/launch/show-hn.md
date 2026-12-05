@@ -7,7 +7,7 @@ guidelines: https://news.ycombinator.com/showhn.html
 ## Title
 
 ```text
-Show HN: dimah-s3 – S3 file uploads for React, on a bucket you own
+Show HN: dimah-s3 – A file backend for your own S3 bucket, shaped like Better Auth
 ```
 
 ## URL
@@ -22,7 +22,7 @@ soon as it is up.
 ## First comment
 
 ```text
-Hi HN, I built dimah-s3, a TypeScript library for file uploads in React apps that keep files in their own S3-compatible bucket: Amazon S3, Cloudflare R2, MinIO, and others.
+Hi HN, I built dimah-s3, the full-stack S3 framework for TypeScript. Every app I built stored files, and every time I wrote the same backend again: presigned uploads behind auth, a check that each upload landed, private downloads, owner-only deletes, a table of who owns what, and share links. dimah-s3 brings the Better Auth architecture to files: you keep your bucket (Amazon S3, Cloudflare R2, MinIO, and others), and it defines the standard file backend on top of it.
 
 It is presign-first. The browser asks your server to upload on a named route, like "avatar". The server runs your auth check, picks the object key, and signs a short-lived URL. The browser uploads straight to the bucket, so files never pass through your server and credentials never reach the client.
 
@@ -35,7 +35,7 @@ Things I cared about:
 - Headless React hooks, plus optional shadcn components: a dropzone, an avatar upload, and a file browser.
 - Optional plugins for database records (ownership, folders, quotas) and for share links.
 
-The API design is inspired by Better Auth, so it should feel familiar if you use it.
+If you know Better Auth, the shape will feel familiar: one server instance, a handler you mount in your framework, a typed client, and plugins for the rest.
 
 It does not wrap the rest of the S3 API on purpose. List, copy, and tagging stay in your own AWS SDK code.
 

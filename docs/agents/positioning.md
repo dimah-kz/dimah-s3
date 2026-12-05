@@ -68,37 +68,39 @@ Change it here first, then in every place below.
 
 ## Words
 
-| Say                                                        | Not                                                                                     |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| S3 framework, the file layer of an app                     | File uploader, upload library, upload widget (as the category)                          |
-| Built on AWS SDK v3, you pass your `S3Client`              | S3 SDK wrapper, replaces the AWS SDK                                                    |
-| Your bucket, a bucket you own, S3-compatible               | Self-hosted storage, our storage                                                        |
-| Follows the Better Auth architecture                       | A Better Auth plugin, made by or affiliated with Better Auth                            |
-| Defines the standard file backend                          | Wraps S3, a thin layer over S3                                                          |
-| Open-source UploadThing alternative (comparison, keywords) | The same phrase as a headline                                                           |
-| Presign-first, verified confirm, server-owned keys         | Secure, blazing fast, powerful, the best, the most (no claim without a proof on a page) |
+| Say                                                               | Not                                                                                     |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| The standard file backend, S3 framework, the file layer of an app | File uploader, upload library, upload widget (as the category)                          |
+| Built on AWS SDK v3, you pass your `S3Client`                     | S3 SDK wrapper, replaces the AWS SDK                                                    |
+| Your bucket, a bucket you own, S3-compatible                      | Self-hosted storage, our storage                                                        |
+| Follows the Better Auth architecture                              | A Better Auth plugin, made by or affiliated with Better Auth                            |
+| Defines the standard file backend                                 | Wraps S3, a thin layer over S3                                                          |
+| Open-source UploadThing alternative (comparison, keywords)        | The same phrase as a headline                                                           |
+| Presign-first, verified confirm, server-owned keys                | Secure, blazing fast, powerful, the best, the most (no claim without a proof on a page) |
 
 Counts that change (stars, downloads, versions) stay out of copy. The navbar shows the version.
 
 ## Where the copy lives
 
-| Place                             | Source                                                   | Notes                                                                                           |
-| --------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Landing H1, home Open Graph title | `siteSlogan` in `apps/docs/src/lib/shared.ts`            | The H1 and the card split it at `" for "`                                                       |
-| Browser tab and search titles     | `siteTitle` (`siteTagline`) in the same file             |                                                                                                 |
-| Landing badge                     | `siteHook` in the same file                              |                                                                                                 |
-| Meta description, JSON-LD         | `siteDescription` in the same file                       |                                                                                                 |
-| Landing sections                  | `apps/docs/src/app/(home)/page.tsx`                      | Hero (the primary button opens the Introduction), the pull quote, demo, code, principles, start |
-| Introduction                      | `apps/docs/content/docs/(framework)/index.mdx`           | Holds "Why I built dimah-s3"                                                                    |
-| Comparison                        | `apps/docs/content/docs/(framework)/comparison.mdx`      | See [Comparison](#comparison)                                                                   |
-| Tab overviews                     | `server/index.mdx`, `react/index.mdx`, `ui/index.mdx`    | First sentence places the package among the layers                                              |
-| README                            | `README.md`                                              | Minimal: what, quick start, packages, links                                                     |
-| Package READMEs and npm metadata  | `packages/*/README.md`, `description` and `keywords`     | Reaches npm on the next release; no changelog file                                              |
-| Agent index                       | `llmDecisionSheet()` in `apps/docs/src/lib/llm-intro.ts` | `/llms.txt` and `/llms-full.txt`                                                                |
-| Context7                          | `context7.json`                                          |                                                                                                 |
-| Consumer skill                    | `skills/dimah-s3/SKILL.md`                               | Reaches users on merge, not on release                                                          |
-| GitHub description and topics     | `gh repo edit dimah-kz/dimah-s3`                         | The maintainer runs it                                                                          |
-| Portfolio entry                   | dimah.dev, from the `dimah-portfolio` repository         | Outside this repo; tell the maintainer when the canonical copy changes                          |
+| Place                             | Source                                                   | Notes                                                                                                   |
+| --------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Landing H1, home Open Graph title | `siteSlogan` in `apps/docs/src/lib/shared.ts`            | The H1 and the card split it at `" for "`                                                               |
+| Browser tab and search titles     | `siteTitle` (`siteTagline`) in the same file             |                                                                                                         |
+| Landing badge                     | `siteHook` in the same file                              |                                                                                                         |
+| Meta description, JSON-LD         | `siteDescription` in the same file                       |                                                                                                         |
+| Landing sections                  | `apps/docs/src/app/(home)/page.tsx`                      | Hero (the primary button opens the Introduction), the pull quote, demo, code, principles, start         |
+| Introduction                      | `apps/docs/content/docs/(framework)/index.mdx`           | Holds "Why I built dimah-s3"                                                                            |
+| Comparison                        | `apps/docs/content/docs/(framework)/comparison.mdx`      | See [Comparison](#comparison)                                                                           |
+| Tab overviews                     | `server/index.mdx`, `react/index.mdx`, `ui/index.mdx`    | First sentence places the package among the layers                                                      |
+| README                            | `README.md`                                              | Minimal: what, quick start, packages, links                                                             |
+| Package READMEs and npm metadata  | `packages/*/README.md`, `description` and `keywords`     | Reaches npm on the next release; no changelog file                                                      |
+| Agent index                       | `llmDecisionSheet()` in `apps/docs/src/lib/llm-intro.ts` | `/llms.txt` and `/llms-full.txt`                                                                        |
+| Context7                          | `context7.json`                                          |                                                                                                         |
+| Consumer skill                    | `skills/dimah-s3/SKILL.md`                               | Reaches users on merge, not on release                                                                  |
+| GitHub description and topics     | `gh repo edit dimah-kz/dimah-s3`                         | The maintainer runs it                                                                                  |
+| Launch kit and X posts            | `apps/docs/content/launch/`, `apps/docs/content/x/`      | A title may lead with the reader's search ("UploadThing alternative"); the body uses the identity lines |
+| Blog description and RSS          | `blogDescription` in `apps/docs/src/lib/blog-content.ts` |                                                                                                         |
+| Portfolio entry                   | dimah.dev, from the `dimah-portfolio` repository         | Outside this repo; tell the maintainer when the canonical copy changes                                  |
 
 ## Voice
 

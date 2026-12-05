@@ -20,7 +20,7 @@ import {
   shareImage,
 } from "@/lib/shared";
 import { getSiteUrl } from "@/lib/site-url";
-import { DocsSponsors } from "@/components/docs-sponsors";
+import { DocsSponsors, showSponsors } from "@/components/docs-sponsors";
 import { documentTitle } from "@/lib/source/navigation";
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
@@ -50,8 +50,10 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
       <DocsPage
         toc={page.data.toc}
         full={page.data.full}
-        tableOfContent={{ footer: <DocsSponsors /> }}
-        tableOfContentPopover={{ footer: <DocsSponsors /> }}
+        tableOfContent={showSponsors ? { footer: <DocsSponsors /> } : undefined}
+        tableOfContentPopover={
+          showSponsors ? { footer: <DocsSponsors /> } : undefined
+        }
       >
         <DocsTitle>{page.data.title}</DocsTitle>
         <DocsDescription className="mb-0">

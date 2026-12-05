@@ -6,7 +6,7 @@ import { appName, blogImageRoute, blogRoute, rssRoute } from "@/lib/shared";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const blogDescription =
-  "Notes on direct uploads to an S3 bucket you own.";
+  "Releases, guides, and the decisions behind dimah-s3, the standard file backend for the bucket you own.";
 
 /** `alternates.types` entry that points feed readers at the RSS feed. */
 export const blogFeed = {

@@ -11,6 +11,12 @@ const sponsor = {
   href: "https://nothing.pub",
 } as const;
 
+/**
+ * Shows the sponsor card under the docs table of contents. Off until the
+ * sponsor's site is live; set it to `true` to show the card again.
+ */
+export const showSponsors = false;
+
 /** Sponsor card under the docs table of contents. Same scrolling logo row as `@fumari/sponsors`. */
 export function DocsSponsors() {
   return (

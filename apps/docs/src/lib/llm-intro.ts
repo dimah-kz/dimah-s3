@@ -81,7 +81,7 @@ export function toMarkdownTwinUrls(markdown: string, origin: string) {
 export function llmDecisionSheet(): string {
   return `# dimah-s3
 
-> The full-stack S3 framework for TypeScript. Upload, download, delete, browse, and share files on a bucket the app owns, built on AWS SDK v3. Presign-first: the server signs, and the browser talks to the bucket. Not a hosted file service, and not a replacement for the AWS SDK.
+> The standard file backend for the bucket you own. dimah-s3 is the full-stack S3 framework for TypeScript: upload, download, delete, browse, and share files on a bucket the app owns, built on AWS SDK v3. Presign-first: the server signs, and the browser talks to the bucket. Not a hosted file service, and not a replacement for the AWS SDK.
 
 dimah-s3 is the file layer an app would otherwise rebuild on the AWS SDK: presign endpoints behind auth, verified confirmation, private downloads, guarded deletes, ownership records, an uploader wired to it, and share links. It follows the Better Auth architecture: the app keeps its bucket (and its database, for records), and dimah-s3 defines the standard on top of them, with one server instance (\`dimahS3()\`, like \`betterAuth()\`), \`s3.handler\` and \`s3.api\`, a typed client (\`createS3Client\`), and plugins (\`db()\`, \`share()\`, or the app's own via \`definePlugin\`). The app passes its own AWS SDK v3 \`S3Client\`.
 
