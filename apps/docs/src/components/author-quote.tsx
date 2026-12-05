@@ -4,13 +4,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { siteAuthor } from "@/lib/author";
 
 /**
- * A quote from the creator of dimah-s3, with their avatar under it.
+ * A quote from the creator of dimah-s3: an opening quotation mark on a row of
+ * its own in the brand color, the words, and the author's avatar under them.
  *
  * - `default`: the Introduction's "Why I built dimah-s3", in the reading
  *   column. The Markdown twin turns it into a blockquote with the byline
  *   (`src/lib/llm-markdown.ts`).
- * - `lg`: the landing page's pull quote, centered and set large. Every
- *   paragraph but the last is muted, so the last one lands.
+ * - `lg`: the landing page's pull quote, centered and set large.
  */
 export function AuthorQuote({
   children,
@@ -27,15 +27,15 @@ export function AuthorQuote({
     <figure
       className={cn(
         "not-prose",
-        lg ? "mx-auto flex max-w-2xl flex-col items-center" : "my-8",
+        lg ? "mx-auto flex max-w-3xl flex-col items-center" : "my-8",
         className,
       )}
     >
       <blockquote
         className={cn(
-          "relative text-pretty",
+          "text-pretty",
           lg
-            ? "space-y-5 text-center text-xl leading-[1.4] font-medium tracking-tight text-balance sm:text-2xl [&>p:not(:last-child)]:text-fd-muted-foreground"
+            ? "space-y-5 text-center text-2xl leading-[1.35] font-medium tracking-tight text-balance sm:text-[1.75rem]"
             : "space-y-4 border-s-2 border-fd-primary ps-6 text-[1.0625rem] leading-8 text-fd-foreground [&>p:last-child]:font-medium",
           "[&_a]:underline [&_a]:decoration-fd-muted-foreground/50 [&_a]:underline-offset-4 [&_a:hover]:decoration-current",
         )}
@@ -43,7 +43,7 @@ export function AuthorQuote({
         <QuoteMark
           className={cn(
             "text-fd-primary",
-            lg ? "mx-auto mb-5 size-7" : "mb-4 size-7",
+            lg ? "mx-auto mb-6 size-9" : "mb-4 size-7",
           )}
         />
         {children}

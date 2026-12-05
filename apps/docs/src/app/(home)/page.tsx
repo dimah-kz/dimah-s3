@@ -191,30 +191,47 @@ function Section({
   );
 }
 
-/** The heart of "Why I built dimah-s3" from the Introduction, as a pull quote. */
+/**
+ * The heart of "Why I built dimah-s3" from the Introduction, as a pull quote:
+ * where the idea comes from in muted ink, then what it means in full.
+ */
 function Story() {
   return (
-    <Section id="story-heading" title="Start from the standard, not from zero">
-      <AuthorQuote size="lg">
-        <p>
-          dimah-s3 brings the Better Auth architecture to files. You keep your
-          bucket, and dimah-s3 defines the standard file backend on top of it.
-        </p>
-      </AuthorQuote>
-      <div className="mt-8 flex justify-center">
-        <Link
-          href="/docs#why-i-built-dimah-s3"
-          className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+    <section
+      aria-labelledby="story-heading"
+      className="border-t border-fd-border"
+    >
+      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-28">
+        <h2
+          id="story-heading"
+          className="mb-8 text-center text-sm font-medium text-fd-muted-foreground"
         >
-          Read the story
-          <ArrowRight
-            aria-hidden
-            strokeWidth={1.75}
-            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-          />
-        </Link>
+          Why I built dimah-s3
+        </h2>
+        <AuthorQuote size="lg">
+          <p>
+            <span className="text-fd-muted-foreground">
+              dimah-s3 brings the Better Auth architecture to files.
+            </span>{" "}
+            You keep your bucket, and dimah-s3 defines the standard file backend
+            on top of it.
+          </p>
+        </AuthorQuote>
+        <div className="mt-8 flex justify-center">
+          <Link
+            href="/docs#why-i-built-dimah-s3"
+            className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+          >
+            Read the story
+            <ArrowRight
+              aria-hidden
+              strokeWidth={1.75}
+              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            />
+          </Link>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }
 
