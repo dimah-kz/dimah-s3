@@ -1,3 +1,16 @@
+## @dimah-s3/cli@2.8.4
+
+### New descriptions and bundled docs
+
+Each `@dimah-s3/*` package introduces dimah-s3 as the full-stack S3 framework for TypeScript in its npm description, keywords, and README. No API or runtime behavior changes.
+
+- **Bundled docs.** The docs that `@dimah-s3/core` ships in `docs/` have the new Introduction, with "Why I built dimah-s3" and "If you know Better Auth", and a Comparison checked against the current UploadThing, Better Upload, and Uppy docs.
+- **Keywords.** Every package carries `dimah-s3`, and the `db()` and `share()` plugins carry `dimah-s3-plugin`, the keyword community plugins use.
+
+### Starters open with a dropzone
+
+The home page of every app from `create` (Next.js, Vite, and Hono) shows an `UploadDropzone` in place of an upload button. Drop an image or click to pick one; the dropzone shows the route's limits and the upload's progress, and `UploadToasts` reports the result.
+
 ## @dimah-s3/cli@2.8.1
 
 ### Smaller `dist/` JavaScript

@@ -1,22 +1,38 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/ui\":\n    type: patch\n---\n\n### ObjectList thumbnails load\n\n`ObjectList` with `thumbnails` signs and shows each image file's picture as its row or tile comes into view. Before, the rows kept the file glyph: the element the list watched for visibility lays out no box, so the browser never reported it in view.\n"
-    filename: 2026-12-05-object-list-thumbnails-load.md
+  - content: "---\npackages:\n  group:dimah-s3:\n    type: patch\n---\n\n### New descriptions and bundled docs\n\nEach `@dimah-s3/*` package introduces dimah-s3 as the full-stack S3 framework for TypeScript in its npm description, keywords, and README. No API or runtime behavior changes.\n\n- **Bundled docs.** The docs that `@dimah-s3/core` ships in `docs/` have the new Introduction, with \"Why I built dimah-s3\" and \"If you know Better Auth\", and a Comparison checked against the current UploadThing, Better Upload, and Uppy docs.\n- **Keywords.** Every package carries `dimah-s3`, and the `db()` and `share()` plugins carry `dimah-s3-plugin`, the keyword community plugins use.\n"
+    filename: 2026-12-05-new-descriptions-and-docs.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Starters open with a dropzone\n\nThe home page of every app from `create` (Next.js, Vite, and Hono) shows an `UploadDropzone` in place of an upload button. Drop an image or click to pick one; the dropzone shows the route's limits and the upload's progress, and `UploadToasts` reports the result.\n"
+    filename: 2026-12-05-starters-open-with-a-dropzone.md
     v: 0.0.0
 core:packages:
-  - id: npm:@dimah-s3/cli
-    updated: true
-  - id: npm:@dimah-s3/core
-    updated: true
-  - id: npm:@dimah-s3/db
-    updated: true
-  - id: npm:@dimah-s3/react
-    updated: true
-  - id: npm:@dimah-s3/server
-    updated: true
-  - id: npm:@dimah-s3/share
+  - changelogIds:
+      - 2026-12-05-new-descriptions-and-docs.md
+      - 2026-12-05-starters-open-with-a-dropzone.md
+    id: npm:@dimah-s3/cli
     updated: true
   - changelogIds:
-      - 2026-12-05-object-list-thumbnails-load.md
+      - 2026-12-05-new-descriptions-and-docs.md
+    id: npm:@dimah-s3/core
+    updated: true
+  - changelogIds:
+      - 2026-12-05-new-descriptions-and-docs.md
+    id: npm:@dimah-s3/db
+    updated: true
+  - changelogIds:
+      - 2026-12-05-new-descriptions-and-docs.md
+    id: npm:@dimah-s3/react
+    updated: true
+  - changelogIds:
+      - 2026-12-05-new-descriptions-and-docs.md
+    id: npm:@dimah-s3/server
+    updated: true
+  - changelogIds:
+      - 2026-12-05-new-descriptions-and-docs.md
+    id: npm:@dimah-s3/share
+    updated: true
+  - changelogIds:
+      - 2026-12-05-new-descriptions-and-docs.md
     id: npm:@dimah-s3/ui
     updated: true
 npm:packages:
