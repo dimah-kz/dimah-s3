@@ -12,6 +12,7 @@ import {
   getDemoFileByObjectUrl,
   getDemoFileUrl,
 } from "@/lib/demo/client-object-store";
+import { getDemoSampleFile } from "@/lib/demo/sample-files";
 import { simulateDemoUpload } from "@/lib/demo/simulate-upload";
 
 const BUCKET = "demo";
@@ -32,7 +33,8 @@ const demoRoute: RouteCatalogEntry = {
     enabled: true,
     maxExpiresIn: MAX_EXPIRES_IN,
     disposition: "attachment",
-    inlineTypes: [...DEFAULT_INLINE_TYPES],
+    // Markdown is plain text, so the demos preview it like `text/plain`.
+    inlineTypes: [...DEFAULT_INLINE_TYPES, "text/markdown"],
     mode: "presign",
   },
   delete: { enabled: true },
@@ -191,8 +193,10 @@ export const demoS3Api: S3Api & Required<S3ApiUploadTransport> = {
     const { key } = payload;
     const object = objects.get(key);
     const localUrl = getDemoFileUrl(key);
+    const sample = localUrl ? null : getDemoSampleFile(key);
     const contentType =
       (localUrl ? getDemoFileByObjectUrl(localUrl)?.type : undefined) ||
+      sample?.contentType ||
       object?.type;
     // Like the server: inline only for a type on the route's inlineTypes.
     const { disposition } = resolveInlineDisposition({
@@ -216,6 +220,8 @@ export const demoS3Api: S3Api & Required<S3ApiUploadTransport> = {
 
     // A file uploaded on this page is served from its object URL.
     if (localUrl) return { ...response, url: localUrl };
+    // A sample file is served from `public/demo/`.
+    if (sample) return { ...response, url: sample.url };
 
     // Anything else streams zero bytes of the stored (or a default) size.
     const params = new URLSearchParams({

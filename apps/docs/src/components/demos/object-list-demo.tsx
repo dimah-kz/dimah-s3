@@ -1,20 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { s3Error } from "@dimah-s3/core";
 import {
   useDelete,
-  useDownload,
+  useFetchDownload,
   useObjectList,
   useObjectListSelection,
   useUpload,
+  type ObjectListEntry,
   type ObjectListFolder,
   type ObjectListSource,
 } from "@dimah-s3/react";
 import { memoryObjectSource } from "@dimah-s3/react/engine";
+import { useShareLinks } from "@dimah-s3/share/react";
 import {
   ObjectList,
   ObjectListContent,
+  ObjectListEntryMenu,
   ObjectListHeader,
   ObjectListSearch,
   ObjectListSortMenu,
@@ -23,10 +26,10 @@ import {
   ObjectListViewToggle,
   UploadTrigger,
 } from "@dimah-s3/ui";
-import {
-  getDemoFileUrl,
-  rememberDemoFile,
-} from "@/lib/demo/client-object-store";
+import { ShareLinkDialog, shareTargetOf } from "@dimah-s3/ui/share";
+import { Share2Icon } from "lucide-react";
+import { rememberDemoFile } from "@/lib/demo/client-object-store";
+import { createDemoShareLinks } from "@/lib/demo/share-links";
 
 type LibraryFile = {
   id: string;
@@ -44,23 +47,23 @@ const FILES: LibraryFile[] = [
     id: "brand",
     name: "Brand-guidelines-final-approved-for-print-and-web-Q4-2026-do-not-rename.pdf",
     folder: null,
-    size: 2_481_152,
+    size: 4_192,
     type: "application/pdf",
     updatedAt: "2026-06-08",
   },
   {
     id: "cover",
-    name: "Cover.png",
+    name: "Cover.jpg",
     folder: null,
-    size: 1_843_200,
-    type: "image/png",
+    size: 93_967,
+    type: "image/jpeg",
     updatedAt: "2026-02-15",
   },
   {
     id: "notes",
     name: "Launch notes.md",
     folder: null,
-    size: 4_096,
+    size: 1_235,
     type: "text/markdown",
     updatedAt: "2026-07-22",
   },
@@ -68,7 +71,7 @@ const FILES: LibraryFile[] = [
     id: "roadmap",
     name: "Roadmap.pdf",
     folder: null,
-    size: 860_160,
+    size: 1_651,
     type: "application/pdf",
     updatedAt: "2026-03-01",
   },
@@ -76,23 +79,23 @@ const FILES: LibraryFile[] = [
     id: "pricing",
     name: "Pricing.xlsx",
     folder: null,
-    size: 48_128,
+    size: 2_349,
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     updatedAt: "2026-08-08",
   },
   {
-    id: "kickoff",
-    name: "Kickoff.mp4",
+    id: "jingle",
+    name: "Jingle.wav",
     folder: null,
-    size: 4_194_304,
-    type: "video/mp4",
+    size: 176_444,
+    type: "audio/wav",
     updatedAt: "2026-04-15",
   },
   {
     id: "contract",
     name: "Contract.docx",
     folder: null,
-    size: 92_160,
+    size: 1_509,
     type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     updatedAt: "2026-09-22",
   },
@@ -100,7 +103,7 @@ const FILES: LibraryFile[] = [
     id: "spec",
     name: "Product spec.md",
     folder: null,
-    size: 18_432,
+    size: 1_453,
     type: "text/markdown",
     updatedAt: "2026-05-01",
   },
@@ -108,15 +111,15 @@ const FILES: LibraryFile[] = [
     id: "budget",
     name: "Q4 budget.xlsx",
     folder: null,
-    size: 61_440,
+    size: 2_459,
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     updatedAt: "2026-01-08",
   },
   {
-    id: "team",
-    name: "Team.jpg",
+    id: "mountains",
+    name: "Mountains.jpg",
     folder: null,
-    size: 1_572_864,
+    size: 90_736,
     type: "image/jpeg",
     updatedAt: "2026-06-15",
   },
@@ -124,7 +127,7 @@ const FILES: LibraryFile[] = [
     id: "release",
     name: "Release notes.txt",
     folder: null,
-    size: 6_144,
+    size: 870,
     type: "text/plain",
     updatedAt: "2026-02-22",
   },
@@ -132,23 +135,15 @@ const FILES: LibraryFile[] = [
     id: "proposal",
     name: "Proposal.pdf",
     folder: null,
-    size: 737_280,
+    size: 2_569,
     type: "application/pdf",
     updatedAt: "2026-07-01",
-  },
-  {
-    id: "film",
-    name: "Brand film.mp4",
-    folder: null,
-    size: 6_291_456,
-    type: "video/mp4",
-    updatedAt: "2026-03-08",
   },
   {
     id: "a11y",
     name: "Accessibility.md",
     folder: null,
-    size: 9_216,
+    size: 1_160,
     type: "text/markdown",
     updatedAt: "2026-08-15",
   },
@@ -156,7 +151,7 @@ const FILES: LibraryFile[] = [
     id: "q1",
     name: "Q1.pdf",
     folder: "Invoices",
-    size: 524_288,
+    size: 1_691,
     type: "application/pdf",
     updatedAt: "2026-04-22",
   },
@@ -164,7 +159,7 @@ const FILES: LibraryFile[] = [
     id: "q2",
     name: "Q2.pdf",
     folder: "Invoices",
-    size: 610_304,
+    size: 1_693,
     type: "application/pdf",
     updatedAt: "2026-09-01",
   },
@@ -172,7 +167,7 @@ const FILES: LibraryFile[] = [
     id: "q3",
     name: "Q3.pdf",
     folder: "Invoices",
-    size: 487_424,
+    size: 1_656,
     type: "application/pdf",
     updatedAt: "2026-05-08",
   },
@@ -180,7 +175,7 @@ const FILES: LibraryFile[] = [
     id: "q4",
     name: "Q4.pdf",
     folder: "Invoices",
-    size: 552_960,
+    size: 1_694,
     type: "application/pdf",
     updatedAt: "2026-01-15",
   },
@@ -188,7 +183,7 @@ const FILES: LibraryFile[] = [
     id: "receipt",
     name: "Receipt.png",
     folder: "Invoices/2026",
-    size: 184_320,
+    size: 20_889,
     type: "image/png",
     updatedAt: "2026-06-22",
   },
@@ -196,23 +191,23 @@ const FILES: LibraryFile[] = [
     id: "january",
     name: "January.pdf",
     folder: "Invoices/2026/January",
-    size: 90_112,
+    size: 1_654,
     type: "application/pdf",
     updatedAt: "2026-02-01",
   },
   {
     id: "hero",
-    name: "Hero.png",
+    name: "Hero.jpg",
     folder: "Images",
-    size: 3_200_000,
-    type: "image/png",
+    size: 105_728,
+    type: "image/jpeg",
     updatedAt: "2026-07-08",
   },
   {
     id: "logo",
     name: "Logo.svg",
     folder: "Images",
-    size: 12_288,
+    size: 502,
     type: "image/svg+xml",
     updatedAt: "2026-03-15",
   },
@@ -220,7 +215,7 @@ const FILES: LibraryFile[] = [
     id: "icon",
     name: "Icon.png",
     folder: "Images",
-    size: 24_576,
+    size: 26_875,
     type: "image/png",
     updatedAt: "2026-08-22",
   },
@@ -228,7 +223,7 @@ const FILES: LibraryFile[] = [
     id: "social",
     name: "Social.png",
     folder: "Images",
-    size: 409_600,
+    size: 24_547,
     type: "image/png",
     updatedAt: "2026-04-01",
   },
@@ -236,7 +231,7 @@ const FILES: LibraryFile[] = [
     id: "texture",
     name: "Texture.jpg",
     folder: "Images",
-    size: 890_880,
+    size: 74_934,
     type: "image/jpeg",
     updatedAt: "2026-09-08",
   },
@@ -244,15 +239,15 @@ const FILES: LibraryFile[] = [
     id: "wordmark",
     name: "Wordmark.svg",
     folder: "Images",
-    size: 8_192,
+    size: 772,
     type: "image/svg+xml",
     updatedAt: "2026-05-15",
   },
   {
-    id: "portrait",
-    name: "Portrait.jpg",
+    id: "aurora",
+    name: "Aurora.jpg",
     folder: "Images",
-    size: 1_245_184,
+    size: 122_362,
     type: "image/jpeg",
     updatedAt: "2026-01-22",
   },
@@ -260,7 +255,7 @@ const FILES: LibraryFile[] = [
     id: "pattern",
     name: "Pattern.png",
     folder: "Images",
-    size: 327_680,
+    size: 32_976,
     type: "image/png",
     updatedAt: "2026-06-01",
   },
@@ -407,9 +402,6 @@ function createSource(catalog: Catalog): ObjectListSource<LibraryFile> {
       size: file.size,
       contentType: file.type,
       updatedAt: file.updatedAt,
-      previewUrl: file.type.startsWith("image/")
-        ? getDemoFileUrl(fileObjectKey(file))
-        : null,
     }),
     getFolder: (file) => file.folder,
     pageSize: PAGE_SIZE,
@@ -499,41 +491,69 @@ export function ObjectListDemo() {
       });
     },
   });
-  const download = useDownload({ route: "uploads" });
-  const share = useDownload({ route: "uploads", disposition: "inline" });
+  // Fetches the bytes with progress, then saves them under the file's name.
+  const download = useFetchDownload({ route: "uploads" });
   const remove = useDelete({
     route: "uploads",
     onSuccess: (_data, key) => catalog.remove(key),
   });
 
+  // Share links for files and folders. In an app: `s3Client.useApi().share`.
+  const [share] = useState(() => createDemoShareLinks());
+  const [sharing, setSharing] = useState<ObjectListEntry<LibraryFile> | null>(
+    null,
+  );
+  const links = useShareLinks(share, sharing ? shareTargetOf(sharing) : null);
+  // Stable, so the rows do not redraw on every render.
+  const renderActions = useCallback(
+    (entry: ObjectListEntry<LibraryFile>) => (
+      <ObjectListEntryMenu
+        actions={[
+          {
+            label: "Share",
+            icon: <Share2Icon />,
+            onClick: () => setSharing(entry),
+          },
+        ]}
+      />
+    ),
+    [],
+  );
+
   return (
-    <ObjectList
-      list={list}
-      selection={selection}
-      upload={upload}
-      download={download}
-      share={share}
-      delete={remove}
-      onOpenItem={(file) => {
-        void share
-          .presign(fileObjectKey(file), { fileName: file.name })
-          .then((outcome) => {
-            if (outcome.status !== "success") return;
-            window.open(outcome.data.url, "_blank", "noopener,noreferrer");
-          });
-      }}
-      className="mx-auto max-w-2xl"
-      height="28rem"
-    >
-      <ObjectListHeader>
-        <ObjectListSearch />
-        <ObjectListSortMenu />
-        <ObjectListViewToggle />
-        <UploadTrigger size="sm" />
-      </ObjectListHeader>
-      <ObjectListUsage />
-      <ObjectListUploadStatus />
-      <ObjectListContent />
-    </ObjectList>
+    <>
+      <ObjectList
+        list={list}
+        selection={selection}
+        upload={upload}
+        download={download}
+        // Files go out as share links, so the menu has Share, not Copy link.
+        share={false}
+        delete={remove}
+        thumbnails={{ route: "uploads" }}
+        preview={{ route: "uploads" }}
+        renderActions={renderActions}
+        className="mx-auto max-w-2xl"
+        height="28rem"
+      >
+        <ObjectListHeader>
+          <ObjectListSearch />
+          <ObjectListSortMenu />
+          <ObjectListViewToggle />
+          <UploadTrigger size="sm" />
+        </ObjectListHeader>
+        <ObjectListUsage />
+        <ObjectListUploadStatus />
+        <ObjectListContent />
+      </ObjectList>
+      <ShareLinkDialog
+        links={links}
+        name={sharing?.name}
+        open={sharing !== null}
+        onOpenChange={(open) => {
+          if (!open) setSharing(null);
+        }}
+      />
+    </>
   );
 }
