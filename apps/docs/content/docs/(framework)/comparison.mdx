@@ -1,106 +1,148 @@
 ---
 title: Comparison
-description: Compare dimah-s3 with Better Upload, UploadThing, Uppy, and a hand-built S3 flow to pick the right file tool for your app.
+description: How dimah-s3 compares with UploadThing, Better Upload, Uppy, and the bare AWS SDK, and when each one is the better pick.
 icon: Scale
 ---
 
-File tools cover different layers: upload UI, managed storage, or the server
-policy around an object for its whole life. dimah-s3 is the last kind: upload,
-verified confirm, download, and delete on an S3-compatible bucket you own.
+File tools for React apps cover different layers. Uppy is a client uploader.
+Better Upload covers the upload step on your bucket. UploadThing is a hosted
+file service. dimah-s3 is the standard file backend on your bucket: upload,
+verified confirm, download, delete, records, and share links.
 
-| Choose            | When you want                                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
-| **dimah-s3**      | Upload, verified confirm, download, delete, and optional database records, on a bucket you control |
-| **Better Upload** | A smaller, upload-focused toolkit on a bucket you control                                          |
-| **UploadThing**   | Managed storage and delivery, with no bucket to run                                                |
-| **Uppy**          | A broad client-side uploader ecosystem on top of your own backend                                  |
+So the question is which layers you want to own, and which you want a library
+to write for you.
+
+## At a glance
+
+| Pick              | When you want                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| **dimah-s3**      | The standard file backend on a bucket you own, from the upload to records and share links |
+| **UploadThing**   | Managed storage and delivery, with no bucket, IAM policy, or CORS to set up               |
+| **Better Upload** | Only the upload step on a bucket you own, in a small API                                  |
+| **Uppy**          | A full client uploader, with remote sources and Tus, in front of a backend you write      |
+| **AWS SDK alone** | One small flow, and you are happy to own the code around it                               |
 
 ## Feature comparison
 
-| Capability                | dimah-s3                         | [Better Upload](https://better-upload.com) | [UploadThing](https://uploadthing.com) | [Uppy](https://uppy.io)     |
-| ------------------------- | -------------------------------- | ------------------------------------------ | -------------------------------------- | --------------------------- |
-| **Product model**         | Lifecycle toolkit                | Upload toolkit                             | Managed file service                   | Client uploader             |
-| **Storage**               | Your S3-compatible bucket        | Your S3-compatible bucket                  | Managed storage and CDN                | Your bucket or service      |
-| **Server policy**         | Named lifecycle routes           | Upload routes + S3 helpers                 | Managed file routes                    | Bring your own or Companion |
-| **After upload**          | Signed ticket + `HeadObject`     | Client event; app verification             | Managed completion callback            | Your backend                |
-| **Download**              | Signed URL or proxy + React API  | Server helpers                             | Public or signed managed URLs          | Your application            |
-| **Delete**                | Guarded route + bulk + React API | Server helpers                             | Hosted API                             | Your application            |
-| **Multipart and resume**  | Multipart + persistent store     | Multipart + retries                        | Managed pause/resume                   | S3 multipart or Tus         |
-| **Ownership and records** | Optional `@dimah-s3/db`          | Your application                           | Service records + app auth             | Your application            |
-| **React UI**              | Headless + optional shadcn       | Hooks + shadcn upload UI                   | Components + hooks                     | Headless core + Dashboard   |
-| **Cost and operations**   | Cloud + application operations   | Cloud + application operations             | Managed plan + usage                   | Backend + destination costs |
+What each tool ships, from its official docs. "—" means the docs do not
+cover it, so you build it yourself.
 
-The table shows what each tool ships, not what you can build on top of it.
-
-## dimah-s3 or Better Upload?
-
-Both upload straight to an S3-compatible bucket you own. Better Upload fits
-when the upload is the whole job: concise routes, React hooks, shadcn
-components, automatic multipart, and S3 helpers.
-
-Choose dimah-s3 when the app also needs:
-
-- **Verified confirmation.** Confirm accepts only a signed upload ticket, so
-  it finishes only uploads the server started. It reads `HeadObject`, rechecks
-  size and type, can check the first bytes against the type, and deletes the
-  object when a check or `confirmGuard` rejects it.
-- **One policy for the whole lifecycle.** One named route and key namespace
-  govern upload, private download, proxy delivery, and server-side delete.
-- **Resume after a reload.** An `UploadStore` keeps multipart state. When the
-  user picks the same file again, the client reuses the parts already in S3.
-- **Optional records.** `@dimah-s3/db` adds scoped ownership, lifecycle state,
-  folder listings, and quotas.
+|                                | dimah-s3                                | [UploadThing](https://uploadthing.com)    | [Better Upload](https://better-upload.com) | [Uppy](https://uppy.io)            |
+| ------------------------------ | --------------------------------------- | ----------------------------------------- | ------------------------------------------ | ---------------------------------- |
+| **Kind**                       | Full-stack S3 framework                 | Hosted file service                       | Upload toolkit                             | Client uploader                    |
+| **Where files live**           | Your S3-compatible bucket               | UploadThing storage                       | Your S3-compatible bucket                  | Your bucket or server              |
+| **Upload authorization**       | Route guards on your server             | File route `middleware`                   | `onBeforeUpload` on your server            | Your signing endpoint or Companion |
+| **Upload completion**          | Signed ticket, then `HeadObject` checks | Signed callback to your server            | Client event                               | Your backend                       |
+| **Multipart**                  | Yes                                     | —                                         | Yes                                        | Yes, S3 multipart or Tus           |
+| **Resume after a reload**      | `UploadStore`, same file reselected     | Range request on the presigned URL        | —                                          | Golden Retriever                   |
+| **Private downloads**          | Signed URL or file proxy, React hooks   | Signed URLs for private files (paid plan) | `presignGetObject` helper                  | —                                  |
+| **Delete**                     | Guarded route, bulk, React hook         | `utapi.deleteFiles`                       | `deleteObject` helpers                     | —                                  |
+| **Ownership, folders, quotas** | `db()` plugin                           | —                                         | —                                          | —                                  |
+| **Share links**                | `share()` plugin                        | —                                         | —                                          | —                                  |
+| **File browser and previews**  | `ObjectList`, `ObjectPreview`           | —                                         | —                                          | —                                  |
+| **React UI**                   | Headless hooks and shadcn components    | Components and hooks                      | Hooks and shadcn components                | Headless hooks and Dashboard       |
+| **Extending it**               | Server and client plugin SDK            | —                                         | —                                          | Client plugins                     |
+| **What you pay**               | Your storage provider                   | Plan and usage                            | Your storage provider                      | Your backend and storage           |
 
 ## dimah-s3 or UploadThing?
 
-UploadThing fits when you want a managed file backend, with no bucket, IAM
-policy, CORS rules, or delivery layer to set up.
+Both take the upload off your app server and give you React components.
+The difference is where the files live and who runs the layer around them.
 
-Choose dimah-s3 when you need control of storage:
+Pick **UploadThing** when you want no infrastructure: no bucket, no IAM
+policy, no CORS rules, no delivery layer, and support bundled into the price.
 
-- **Your storage.** Objects stay in your AWS S3, Cloudflare R2, MinIO, or
-  other S3-compatible bucket.
-- **Your policy.** Authentication, key generation, quotas, and lifecycle hooks
+Pick **dimah-s3** when you want control:
+
+- **Your storage.** Objects stay in your Amazon S3, Cloudflare R2, MinIO, or
+  other S3-compatible bucket, in the region you choose.
+- **Your policy.** Authentication, key layout, quotas, and lifecycle hooks
   run in your server.
+- **More of the layer.** Folders, quotas, a file browser, and share links
+  come with it, instead of being written in your app.
 - **No file-service fee.** You pay your provider for storage and transfer, and
   run the server yourself.
 
+## dimah-s3 or Better Upload?
+
+Both upload straight to an S3-compatible bucket you own, with React hooks
+and shadcn components.
+
+Pick **Better Upload** when the upload is the whole job: concise routes,
+automatic multipart, upload components, and standalone S3 helpers for the
+rest.
+
+Pick **dimah-s3** when the app also needs what comes after the upload:
+
+- **Verified confirmation.** Confirm accepts only a signed upload ticket, so
+  it finishes only uploads the server started. It reads `HeadObject`,
+  rechecks size and type, can check the first bytes against the type, and
+  deletes the object when a check or `confirmGuard` rejects it.
+- **One policy for the whole lifecycle.** One named route and key namespace
+  govern upload, private download, proxy delivery, and delete, with React
+  hooks for each.
+- **Resume after a reload.** An `UploadStore` keeps multipart state. When the
+  user picks the same file again, the client reuses the parts already in S3.
+- **Records and sharing.** `db()` adds ownership, folders, listings, and
+  quotas. `share()` adds links for people without an account.
+
 ## dimah-s3 or Uppy?
 
-Uppy is not a drop-in replacement for `@dimah-s3/react`. Its S3 plugin
-expects its own signing contract, while dimah-s3 uses route names and
-server-owned keys. To combine them, write a custom Uppy uploader that
-translates the operations without letting the browser choose object keys.
+Uppy is a client. It needs a backend that signs each request, either your own
+endpoint or its Companion server.
 
-If you only need drag-and-drop UI, use the headless
-[`useUpload`](/docs/react/hooks/upload) hook or the
-[UI components](/docs/ui) instead.
+Pick **Uppy** when the uploader itself is the product: its Dashboard, imports
+from Google Drive, Dropbox, or a URL through Companion, a webcam, an image
+editor, or Tus.
 
-## Build it yourself
+Pick **dimah-s3** when you also need the backend and everything after the
+upload. Uppy is not a drop-in client for it: its S3 plugin expects its own
+signing contract, while dimah-s3 uses route names and server-owned keys. To
+combine them, write a custom Uppy uploader that calls dimah-s3 routes
+without letting the browser choose object keys.
 
-### Raw presigned S3 URLs
+## Build it yourself with the AWS SDK
 
-The AWS SDK alone is a reasonable choice for one small upload flow. As
-requirements grow, you also own confirmation, key isolation, multipart
-coordination, retries, download authorization, deletion, client state, and
-error contracts. dimah-s3 packages those and leaves the `S3Client` in your
-hands.
+The AWS SDK alone is a fine choice for one small upload flow. As the app
+grows, you write the layer around it, one piece at a time:
+
+| You write                                   | dimah-s3 ships                                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| A presign endpoint behind auth              | [Routes](/docs/server/routes) with [guards](/docs/server/hooks/global-guard)                     |
+| A check that the upload landed              | [`onConfirmed`](/docs/server/hooks/upload), read from `HeadObject`                               |
+| Multipart coordination and retries          | [`upload.multipart`](/docs/server/hooks/multipart) and [`UploadStore`](/docs/react/upload-store) |
+| Download authorization                      | [Signed downloads](/docs/server/hooks/download) and the [file proxy](/docs/server/file-proxy)    |
+| Owner-only and bulk deletes                 | [Guarded delete](/docs/server/hooks/delete)                                                      |
+| Who owns what, folders, and quotas          | [`db()`](/docs/db)                                                                               |
+| Upload state, progress, and errors in React | [Hooks](/docs/react) and [components](/docs/ui)                                                  |
+| Links for people without an account         | [`share()`](/docs/share)                                                                         |
+
+dimah-s3 leaves the `S3Client` in your hands. Operations outside the file
+lifecycle, such as list, copy, and tagging, stay direct SDK calls.
 
 ### React Dropzone
 
-React Dropzone handles file selection and drag-and-drop; it is not an upload
-backend. `@dimah-s3/react` uses it for file intake, then adds route
-constraints, transfer state, progress, retries, confirmation, and multipart.
-Use React Dropzone directly when you only need intake.
+React Dropzone handles file selection and drag-and-drop. It is not an
+upload backend. `@dimah-s3/react` uses it for file intake, then adds route
+limits, transfer state, progress, retries, confirmation, and multipart. Use
+React Dropzone directly when you only need intake.
 
 ## Sources
 
-Competitor capabilities change. Last reviewed on **September 6, 2026**
-against the official
-[Better Upload routes](https://better-upload.com/docs/routes-single),
-[Better Upload helpers](https://better-upload.com/docs/helpers-server),
-[UploadThing documentation](https://docs.uploadthing.com), and
-[Uppy S3 documentation](https://uppy.io/docs/aws-s3).
+Competitor capabilities change. Last reviewed on **December 5, 2026**
+against the official docs:
+[UploadThing file routes](https://docs.uploadthing.com/file-routes),
+[uploading files](https://docs.uploadthing.com/uploading-files),
+[regions and ACL](https://docs.uploadthing.com/concepts/regions-acl),
+[UTApi](https://docs.uploadthing.com/api-reference/ut-api), and
+[pricing](https://uploadthing.com/pricing);
+[Better Upload routes](https://better-upload.com/docs/routes-multiple),
+[hooks](https://better-upload.com/docs/hooks-multiple), and
+[server helpers](https://better-upload.com/docs/helpers-server);
+[Uppy AWS S3](https://uppy.io/docs/aws-s3/),
+[Golden Retriever](https://uppy.io/docs/golden-retriever/),
+[Companion](https://uppy.io/docs/companion/), and
+[React](https://uppy.io/docs/react/).
 
 ## Next steps
 
@@ -118,13 +160,22 @@ against the official
   <Card
     title="Providers"
     href="/docs/providers"
-    description="Configure AWS S3, Cloudflare R2, MinIO, or another compatible service."
+    description="Configure Amazon S3, Cloudflare R2, MinIO, or another compatible service."
   />
 </Cards>
 
 ## Frequently asked questions
 
 <Accordions>
+
+<Accordion title="Is dimah-s3 an open-source UploadThing alternative?">
+
+Yes, for apps that want to keep files in their own bucket. dimah-s3 is MIT
+licensed and runs in your server. There is no hosted service, so you set up
+the bucket, its CORS rules, and the credentials yourself, with the
+[provider guides](/docs/providers).
+
+</Accordion>
 
 <Accordion title="Is dimah-s3 a drop-in replacement for Better Upload?">
 
@@ -135,9 +186,9 @@ migration changes both server and client code.
 
 <Accordion title="Does Better Upload support multipart uploads?">
 
-Yes. Better Upload can use multipart automatically when a route turns it on.
-The dimah-s3 difference is resume after a reload, through `UploadStore`, not
-multipart itself.
+Yes. Better Upload uses multipart when a route turns it on. The dimah-s3
+difference is resume after a reload, through `UploadStore`, not multipart
+itself.
 
 </Accordion>
 
@@ -152,9 +203,9 @@ file sizes, traffic, and regions.
 
 <Accordion title="Does dimah-s3 replace the AWS SDK?">
 
-No. dimah-s3 owns presigned upload, download, and delete. Keep using the AWS
-SDK for app-specific operations such as list, copy, retention, or arbitrary
-object tagging.
+No. It builds on it. dimah-s3 owns presigned upload, download, and delete.
+Keep using the AWS SDK for app-specific operations such as list, copy,
+retention, or object tagging.
 
 </Accordion>
 

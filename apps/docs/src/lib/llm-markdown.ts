@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { siteAuthor } from "./author";
 import { errorCodeTableMarkdown } from "./error-code-catalog";
 
 /**
@@ -8,6 +9,7 @@ import { errorCodeTableMarkdown } from "./error-code-catalog";
  *
  * - `<DemoPreview name="x.tsx">` becomes the demo's source, as a code block.
  * - `<ErrorCodeTable raisedBy="…" />` becomes the error catalog table.
+ * - `<AuthorQuote>…</AuthorQuote>` becomes a blockquote signed by its author.
  *
  * `<Flow>` diagrams are dropped by the Markdown pass. Pages describe each
  * flow in prose or a table too.
@@ -21,7 +23,18 @@ export function inlineMdxComponents(markdown: string): string {
     .replaceAll(
       /<ErrorCodeTable(?:\s+raisedBy="(server|client)")?\s*\/>/g,
       (_, raisedBy?: "server" | "client") => errorCodeTableMarkdown(raisedBy),
+    )
+    .replaceAll(
+      /<AuthorQuote\b[^>]*>([\s\S]*?)<\/AuthorQuote>/g,
+      (_, body: string) => authorQuote(body),
     );
+}
+
+function authorQuote(body: string): string {
+  const byline = `— [${siteAuthor.name}](${siteAuthor.url}), ${siteAuthor.title.toLowerCase()}`;
+  return [...body.trim().split("\n"), "", byline]
+    .map((line) => (line.trim() ? `> ${line.trim()}` : ">"))
+    .join("\n");
 }
 
 const demosDir = join(process.cwd(), "src/components/demos");

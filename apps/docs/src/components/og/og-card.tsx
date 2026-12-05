@@ -38,10 +38,14 @@ export interface OgCardProps {
 }
 
 /**
- * The hero title's size: "for the React ecosystem" is 10.8em wide in Geist
- * semibold, which fills the text column beside the upload panel.
+ * The hero title's size. At 58px, 10.8em of Geist semibold fills the text
+ * column beside the upload panel, and a character averages about 0.47em, so
+ * a longer line steps the size down until it fits on one line.
  */
-const heroTitleSize = 58;
+function heroTitleSize(...lines: string[]) {
+  const longest = Math.max(...lines.map((line) => line.length));
+  return Math.min(58, Math.floor((58 * 10.8) / (longest * 0.47)));
+}
 
 /**
  * The share card, in the site's light theme: white, a drafting grid that
@@ -58,7 +62,9 @@ export function OgCard({
   meta,
   art,
 }: OgCardProps) {
-  const size = titleTail ? heroTitleSize : titleSize(title, Boolean(art));
+  const size = titleTail
+    ? heroTitleSize(title, titleTail)
+    : titleSize(title, Boolean(art));
 
   return (
     <div

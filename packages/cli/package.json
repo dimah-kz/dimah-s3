@@ -1,7 +1,7 @@
 {
   "name": "@dimah-s3/cli",
   "version": "2.8.3",
-  "description": "Create a Next.js, Vite, or Hono app with S3 file uploads already set up",
+  "description": "Create a Next.js, Vite, or Hono app with dimah-s3, the full-stack S3 framework for TypeScript, already set up.",
   "keywords": [
     "s3",
     "s3-compatible",
@@ -15,7 +15,9 @@
     "nextjs",
     "vite",
     "hono",
-    "file-upload"
+    "file-upload",
+    "dimah-s3",
+    "file-management"
   ],
   "homepage": "https://s3.dimah.dev/docs/quickstart",
   "bugs": {

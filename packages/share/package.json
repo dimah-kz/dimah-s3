@@ -1,7 +1,7 @@
 {
   "name": "@dimah-s3/share",
   "version": "2.8.3",
-  "description": "Share links for dimah-s3 — expiring, password-protected, revocable links to files and folders",
+  "description": "Share links plugin for dimah-s3: expiring, password-protected, revocable links to S3 files and folders.",
   "keywords": [
     "s3",
     "s3-compatible",
@@ -16,7 +16,10 @@
     "drizzle",
     "prisma",
     "fumadb",
-    "typescript"
+    "typescript",
+    "dimah-s3",
+    "dimah-s3-plugin",
+    "share-links"
   ],
   "homepage": "https://s3.dimah.dev/docs/share",
   "bugs": {

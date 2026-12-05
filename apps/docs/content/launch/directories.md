@@ -54,7 +54,7 @@ alphabetical order and a specific line format.
 Entry text:
 
 ```md
-- [dimah-s3](https://github.com/dimah-kz/dimah-s3) - File uploads to your own S3-compatible bucket, with headless React hooks and shadcn components.
+- [dimah-s3](https://github.com/dimah-kz/dimah-s3) - The standard file backend for your own S3-compatible bucket, with headless React hooks, shadcn components, and plugins.
 ```
 
 ## Alternative directories
@@ -69,7 +69,7 @@ People search for "UploadThing alternative". These sites answer that search.
 Description for both:
 
 ```text
-Open-source file uploads for React and Next.js on your own S3-compatible bucket (Amazon S3, Cloudflare R2, MinIO). The server signs each upload, the browser sends the file straight to the bucket, and the server confirms it with HeadObject. Includes headless React hooks, shadcn components, private downloads, and guarded deletes.
+The standard file backend for the bucket you own. dimah-s3 is an open-source, full-stack S3 framework for React and Next.js on Amazon S3, Cloudflare R2, MinIO, or any S3-compatible bucket. The server signs each upload, the browser sends the file straight to the bucket, and the server confirms it with HeadObject. Includes headless React hooks, shadcn components, private downloads, guarded deletes, and plugins for database records and share links.
 ```
 
 ## Search engines
@@ -87,7 +87,7 @@ Google Search Console is set up with the HTML file in `public/`.
 - **Description**, the line under the repository name and in search results:
 
   ```bash
-  gh repo edit dimah-kz/dimah-s3 --description "S3 file uploads for React and Next.js on your own bucket (S3, R2, MinIO). Presigned upload, download, and delete, with hooks and shadcn UI."
+  gh repo edit dimah-kz/dimah-s3 --description "The standard file backend for the bucket you own. The full-stack S3 framework for TypeScript, built on AWS SDK v3, with React hooks and shadcn UI."
   ```
 
 - **Social preview:** Settings → General → Social preview. Upload a 1280×640

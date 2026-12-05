@@ -10,11 +10,11 @@ no answer in two or three weeks, one short follow-up is enough.
 ## The email
 
 ```text
-Subject: dimah-s3: file uploads for Next.js on your own S3 bucket
+Subject: dimah-s3: the standard file backend for your own S3 bucket
 
 Hi Erfan,
 
-I'd like to share dimah-s3, an open-source library I built for file uploads in Next.js. It sends files from the browser straight to your own S3, R2, or MinIO bucket, and comes with React hooks and shadcn components. It might fit the newsletter or the File Storage tools.
+I'd like to share dimah-s3, an open-source framework I built for files in React and Next.js apps. It follows the Better Auth architecture: you keep your S3, R2, or MinIO bucket, and dimah-s3 defines the file backend on top of it, with React hooks and shadcn components. It might fit the newsletter or the File Storage tools.
 
 GitHub: https://github.com/dimah-kz/dimah-s3
 Demo and docs: https://s3.dimah.dev

@@ -1,11 +1,11 @@
 ---
 name: dimah-s3
-description: Build, debug, and upgrade file upload, download, and delete with dimah-s3, and report its bugs or missing features. Use when code imports @dimah-s3/server, @dimah-s3/react, @dimah-s3/ui, @dimah-s3/core, @dimah-s3/db, or @dimah-s3/share, when the user wants presigned S3 uploads with dimah-s3, or when dimah-s3 behaves differently from its docs.
+description: Build, debug, and upgrade file upload, download, delete, file lists, and share links with dimah-s3, and report its bugs or missing features. Use when code imports @dimah-s3/server, @dimah-s3/react, @dimah-s3/ui, @dimah-s3/core, @dimah-s3/db, or @dimah-s3/share, when the user wants presigned S3 uploads with dimah-s3, or when dimah-s3 behaves differently from its docs.
 ---
 
 # dimah-s3
 
-dimah-s3 is a presign-first S3 toolkit for TypeScript: the server signs, and the browser talks to a bucket the app owns. It covers presigned upload, download, and delete, with a headless React client, optional shadcn UI, optional database tracking (`db()`), and share links.
+dimah-s3 is the full-stack S3 framework for TypeScript, built on AWS SDK v3. The app passes its own `S3Client`; the server signs, and the browser talks to a bucket the app owns. It covers presigned upload, download, and delete, with headless React hooks, optional shadcn UI, and plugins for database records (`db()`) and share links (`share()`). Its shape follows Better Auth: one `dimahS3()` instance on the server (`s3.handler`, `s3.api`), `createS3Client()` with client plugins in the browser, and server plugins built with `definePlugin`.
 
 - Docs: https://s3.dimah.dev/docs
 - Index for agents: https://s3.dimah.dev/llms.txt
@@ -30,6 +30,7 @@ The site describes the newest release, and the bundled docs describe the install
 - Keep every `@dimah-s3/*` package on the same version.
 - API errors carry a stable `code`. Look it up at https://s3.dimah.dev/docs/server/errors.md before you guess at a cause.
 - Run the project's type checker after a change.
+- Start an upload UI with `<Upload upload={upload}><UploadDropzone /></Upload>` and `<UploadToasts upload={upload} />` from `@dimah-s3/ui`. Use `UploadTrigger`, a button, only where the layout needs a compact control.
 
 ## Report bugs and missing features
 

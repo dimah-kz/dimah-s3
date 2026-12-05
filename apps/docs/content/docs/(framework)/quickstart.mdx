@@ -5,7 +5,7 @@ icon: Rocket
 ---
 
 Scaffold a new app, or add dimah-s3 to an existing one. Either way you end up
-with an upload button that sends files straight from the browser to your
+with an upload dropzone that sends files straight from the browser to your
 bucket.
 
 ## Create a new project
@@ -190,30 +190,32 @@ export default function RootLayout({
 To copy the component source into your project instead, use the
 [shadcn registry](/docs/ui/installation).
 
-### Add an upload button [step]
+### Add an upload dropzone [step]
 
 ```tsx title="app/page.tsx"
 "use client";
 
 import { useUpload } from "@dimah-s3/react";
-import { Upload, UploadToasts, UploadTrigger } from "@dimah-s3/ui";
+import { Upload, UploadDropzone, UploadToasts } from "@dimah-s3/ui";
 
 export default function Page() {
   const upload = useUpload({ route: "avatar" });
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-md p-8">
       <Upload upload={upload}>
-        <UploadTrigger />
+        <UploadDropzone />
       </Upload>
       <UploadToasts upload={upload} />
-    </>
+    </div>
   );
 }
 ```
 
-Pick a file: the server presigns it, the browser uploads it to your bucket,
-and the server confirms it.
+Drop an image, or click to pick one: the server presigns it, the browser
+uploads it to your bucket, and the server confirms it. The dropzone shows the
+route's limits and the progress. For a button instead, see
+[Upload](/docs/ui/components/upload).
 
 ## Set up your coding agent
 

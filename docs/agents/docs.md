@@ -27,6 +27,7 @@ Four sidebar tabs, one root folder each. Each page lives in exactly one tab.
 - Edge cases go in a short list or a `<Callout>`. Rare questions go in an FAQ.
 - Name exports in code font on first use, and link them to their page: [`useUpload`](/docs/react/hooks/upload).
 - No "simply", "just", "easy", "powerful", or marketing adjectives.
+- Describe dimah-s3 itself with the tagline and words in [positioning.md](./positioning.md).
 
 ## What to leave out
 
@@ -141,12 +142,14 @@ A goal in the title ("Upgrade to 2.0"). Steps with `### Title [step]` (remark-st
 
 ## MDX components
 
-Available everywhere (see `apps/docs/src/components/mdx.tsx`): `Callout`, `Cards`/`Card`, `Tabs`/`Tab`, `Accordions`/`Accordion`, `Steps`/`Step`, `Files`, `DemoPreview`, `ComponentPreview`, `Flow`, `ErrorCodeTable`, and `<include>`.
+Available everywhere (see `apps/docs/src/components/mdx.tsx`): `Callout`, `Cards`/`Card`, `Tabs`/`Tab`, `Accordions`/`Accordion`, `Steps`/`Step`, `Files`, `DemoPreview`, `ComponentPreview`, `Flow`, `ErrorCodeTable`, `AuthorQuote`, and `<include>`.
 
 - `DemoPreview name="x.tsx"` renders `src/components/demos/x.tsx` live, and its source in the Markdown twin. Keep demos small and realistic.
 - `ErrorCodeTable` is generated from `S3_ERROR_CODES` and becomes a Markdown table in the twin.
+- `AuthorQuote` sets the creator's words as a quote with their avatar under it, and becomes a signed blockquote in the twin. It holds "Why I built dimah-s3" only; see [positioning.md](./positioning.md#voice).
 - `Flow` is drawn only in HTML; the Markdown twin drops it. Describe the same steps in prose or a table next to it.
 - Code fences: `tsx`/`ts`, a `title="path"` when it is a file, `"use client"` at the top of client components. Import from `@dimah-s3/ui` in UI examples. `npm` fences render package-manager tabs.
+- A first upload UI (a getting-started page, a guide's opening example) is `UploadDropzone` inside `Upload`, with `UploadToasts`. A button (`UploadTrigger`) is the variant a page links to, or uses when the point is a compact control.
 - Install commands name the package with no dist-tag or version (`npm i @dimah-s3/react`).
 - `// [!code ++]` marks added lines in setup steps only.
 

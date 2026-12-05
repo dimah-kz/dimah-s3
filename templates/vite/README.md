@@ -1,6 +1,6 @@
 # dimah-s3 — Vite template
 
-Minimal [Vite](https://vitejs.dev) + React starter with [dimah-s3](https://s3.dimah.dev): Hono presign API, `s3Client.Provider`, and an upload trigger with toasts.
+Minimal [Vite](https://vitejs.dev) + React starter with [dimah-s3](https://s3.dimah.dev): Hono presign API, `s3Client.Provider`, and an upload dropzone with toasts.
 
 ## Create
 
@@ -22,7 +22,7 @@ The `avatar` route is open: anyone who can reach the app can upload until you ad
 | `server/index.ts`      | Hono API (`toHonoHandler` on `/api/s3/*`)             |
 | `src/lib/s3-client.ts` | `createS3Client()` (same origin via the `/api` proxy) |
 | `src/main.tsx`         | `s3Client.Provider` + `Toaster`                       |
-| `src/App.tsx`          | Sample `Upload` + `UploadTrigger` + `UploadToasts`    |
+| `src/App.tsx`          | Sample `Upload` + `UploadDropzone` + `UploadToasts`   |
 
 Same wiring as [Quickstart](https://s3.dimah.dev/docs/quickstart) (Vite tab), [Server Setup](https://s3.dimah.dev/docs/server/setup), [React Setup](https://s3.dimah.dev/docs/react/setup), and [UI Setup](https://s3.dimah.dev/docs/ui). Cross-origin apps pass `baseURL` instead of relying on the proxy.
 

@@ -1,29 +1,30 @@
 import {
   ArrowRight,
-  Blocks,
-  Cloud,
-  Database,
-  Download,
-  Layers,
-  Link2,
+  BadgeCheck,
+  Bot,
+  KeyRound,
   Puzzle,
-  ShieldCheck,
-  Trash2,
+  Package,
+  Server,
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiGithub } from "@icons-pack/react-simple-icons";
+import { AuthorQuote } from "@/components/author-quote";
 import { DemoS3Provider } from "@/components/demo-s3-provider";
 import { ObjectListDemo } from "@/components/demos/object-list-demo";
 import { CodeShowcase } from "@/components/home/code-showcase";
 import { InstallTabs } from "@/components/home/install-tabs";
 import { LiveDemo } from "@/components/home/live-demo";
 import { Logo } from "@/components/logo";
+import { siteAuthor } from "@/lib/author";
 import {
   appName,
   githubRepoUrl,
   npmPackageUrls,
+  siteHook,
+  siteSlogan,
   siteTagline,
   xProfileUrl,
 } from "@/lib/shared";
@@ -34,78 +35,60 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const features: {
+const principles: {
   icon: LucideIcon;
   title: string;
   body: string;
   href: string;
 }[] = [
   {
-    icon: ShieldCheck,
-    title: "Server-owned keys",
-    body: "The browser sends a route name. Your server picks the key and runs your guards.",
+    icon: KeyRound,
+    title: "Your bucket, your keys",
+    body: "Files stay in your bucket. S3 credentials never leave your server.",
     href: "/docs/server/security",
   },
   {
-    icon: Layers,
-    title: "Multipart and resume",
-    body: "Large files upload in parallel parts, and resume after a reload.",
-    href: "/docs/react/upload-store",
+    icon: Server,
+    title: "The server decides",
+    body: "The browser sends a route name. Your server picks the key, runs your guards, and signs.",
+    href: "/docs/server/routes",
   },
   {
-    icon: Download,
-    title: "Private downloads",
-    body: "Short-lived signed links, or a fetch with progress and cancel.",
-    href: "/docs/react/hooks/download",
+    icon: BadgeCheck,
+    title: "Trust S3, not the browser",
+    body: "Size and type come from HeadObject. A signed ticket locks the key, route, and size.",
+    href: "/docs/server/upload-tickets",
   },
   {
-    icon: Trash2,
-    title: "Guarded deletes",
-    body: "Deletes run on your server, only after your guards pass.",
-    href: "/docs/server/hooks/delete",
-  },
-  {
-    icon: Blocks,
-    title: "Hooks and shadcn UI",
-    body: "Headless hooks for your own UI, or components from the shadcn registry.",
-    href: "/docs/ui",
-  },
-  {
-    icon: Database,
-    title: "Optional database",
-    body: "Track ownership, folders, and usage, only when you need it.",
-    href: "/docs/db",
-  },
-  {
-    icon: Link2,
-    title: "Share links",
-    body: "Links to a file or folder for anyone, with expiry, a password, and a download limit.",
-    href: "/docs/share",
+    icon: Package,
+    title: "Built on AWS SDK v3",
+    body: "Pass your own S3Client for Amazon S3, R2, MinIO, or any compatible store.",
+    href: "/docs/providers",
   },
   {
     icon: Puzzle,
-    title: "Plugins",
-    body: "Add endpoints, hooks, and a typed client of your own, tested on an in-memory S3.",
+    title: "Plugins for the rest",
+    body: "Database records and share links are plugins. Write your own with endpoints, hooks, and a typed client.",
     href: "/docs/server/plugins",
   },
   {
-    icon: Cloud,
-    title: "Any S3-compatible store",
-    body: "Amazon S3, Cloudflare R2, MinIO, ArvanCloud, and more, with your own S3Client.",
-    href: "/docs/providers",
+    icon: Bot,
+    title: "Ready for coding agents",
+    body: "Every page in Markdown, docs inside the package, and a skill for your agent.",
+    href: "/docs#for-coding-agents",
   },
 ];
 
-/** The tagline on two lines, from " for " on in the muted color. */
+/** The slogan on two lines, from " for " on in the muted color. */
 function HeroHeading() {
-  const at = siteTagline.indexOf(" for ");
-  if (at === -1) return siteTagline;
+  const at = siteSlogan.indexOf(" for ");
+  if (at === -1) return siteSlogan;
 
   return (
     <>
-      <span className="sm:block">{siteTagline.slice(0, at)}</span>{" "}
+      <span className="sm:block">{siteSlogan.slice(0, at)}</span>{" "}
       <span className="text-fd-muted-foreground sm:block">
-        {siteTagline.slice(at + 1)}
+        {siteSlogan.slice(at + 1)}
       </span>
     </>
   );
@@ -123,19 +106,30 @@ function Hero() {
       />
       <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:gap-16">
         <div className="max-w-xl">
+          <Link
+            href="/docs#if-you-know-better-auth"
+            className="group mb-6 inline-flex items-center gap-1.5 rounded-full border border-fd-border bg-fd-card/60 px-3 py-1 text-xs font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+          >
+            {siteHook}
+            <ArrowRight
+              aria-hidden
+              strokeWidth={1.75}
+              className="size-3 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            />
+          </Link>
           <h1
             id="hero-heading"
             className="text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[2.875rem] xl:text-[3.25rem]"
           >
             <HeroHeading />
           </h1>
-          <p className="mt-5 max-w-md text-lg leading-8 text-pretty text-fd-muted-foreground">
-            Upload, download, and delete files in your own{" "}
-            <span className="whitespace-nowrap">S3-compatible bucket</span>.
+          <p className="mt-5 max-w-lg text-lg leading-8 text-pretty text-fd-muted-foreground">
+            {siteTagline}. Upload, download, delete, browse, and share files,
+            built on AWS SDK v3, with React hooks and shadcn UI.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/docs/quickstart"
+              href="/docs"
               className="group inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-fd-primary px-4 text-sm font-medium text-fd-primary-foreground transition-colors hover:bg-fd-primary/90"
             >
               Get started
@@ -197,10 +191,56 @@ function Section({
   );
 }
 
+/**
+ * The heart of "Why I built dimah-s3" from the Introduction, as a pull quote:
+ * where the idea comes from in muted ink, then what it means in full.
+ */
+function Story() {
+  return (
+    <section
+      aria-labelledby="story-heading"
+      className="border-t border-fd-border"
+    >
+      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-28">
+        <h2
+          id="story-heading"
+          className="mb-8 text-center text-sm font-medium text-fd-muted-foreground"
+        >
+          Why I built dimah-s3
+        </h2>
+        <AuthorQuote size="lg">
+          <p>
+            <span className="text-fd-muted-foreground">
+              dimah-s3 brings the Better Auth architecture to files.
+            </span>{" "}
+            You keep your bucket, and dimah-s3 defines the standard file backend
+            on top of it.
+          </p>
+        </AuthorQuote>
+        <div className="mt-8 flex justify-center">
+          <Link
+            href="/docs#why-i-built-dimah-s3"
+            className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+          >
+            Read the story
+            <ArrowRight
+              aria-hidden
+              strokeWidth={1.75}
+              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function HomePage() {
   return (
     <div className="flex flex-1 flex-col">
       <Hero />
+
+      <Story />
 
       <Section
         id="files-heading"
@@ -218,25 +258,29 @@ export default function HomePage() {
       <Section
         id="how-heading"
         title="Your server signs. The browser uploads."
-        description="The browser gets a short-lived signed request and uploads straight to your bucket."
+        description="One route on the server, one hook in React. Hono, Express, Fastify, Elysia, SvelteKit, and Node work the same way."
       >
         <div className="mx-auto max-w-3xl">
           <CodeShowcase />
         </div>
       </Section>
 
-      <Section id="features-heading" title="The whole file lifecycle">
+      <Section
+        id="principles-heading"
+        title="Built on a few rules"
+        description="The same rules hold from the first upload to the last share link."
+      >
         <ul className="grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature) => (
-            <li key={feature.title}>
-              <Link href={feature.href} className="group block">
-                <feature.icon
+          {principles.map((principle) => (
+            <li key={principle.title}>
+              <Link href={principle.href} className="group block">
+                <principle.icon
                   aria-hidden
                   strokeWidth={1.75}
                   className="size-5 text-fd-foreground"
                 />
                 <h3 className="mt-4 inline-flex items-center gap-1.5 font-medium">
-                  {feature.title}
+                  {principle.title}
                   <ArrowRight
                     aria-hidden
                     strokeWidth={1.75}
@@ -244,7 +288,7 @@ export default function HomePage() {
                   />
                 </h3>
                 <p className="mt-1.5 text-sm leading-6 text-fd-muted-foreground">
-                  {feature.body}
+                  {principle.body}
                 </p>
               </Link>
             </li>
@@ -280,6 +324,18 @@ export default function HomePage() {
             <span className="font-medium text-fd-foreground">{appName}</span>
             <span aria-hidden>·</span>
             <span>MIT License</span>
+            <span aria-hidden>·</span>
+            <span>
+              By{" "}
+              <a
+                href={siteAuthor.url}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-fd-foreground"
+              >
+                {siteAuthor.name}
+              </a>
+            </span>
           </div>
           <nav
             aria-label="Footer"

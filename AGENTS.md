@@ -5,7 +5,7 @@ alwaysApply: true
 
 # dimah-s3
 
-This repository **is the library**, not an app. Consumer integration: [the docs](https://s3.dimah.dev/docs).
+This repository **is the library**, not an app: the full-stack S3 framework for TypeScript, built on AWS SDK v3. Consumer integration: [the docs](https://s3.dimah.dev/docs).
 
 Explore `packages/*/src` for how things work. [docs/agents/](docs/agents/) is **checklists for changing published behavior** — not a map of the repo, and not a substitute for reading the code.
 
@@ -38,6 +38,7 @@ Read the matching file **when changing published behavior**. Skip it for a local
 | [release.md](docs/agents/release.md)           | Tegami version bump / publish                   |
 | [brand.md](docs/agents/brand.md)               | Promo still or video                            |
 | [docs.md](docs/agents/docs.md)                 | Writing or restructuring a product docs page    |
+| [positioning.md](docs/agents/positioning.md)   | Taglines, intros, descriptions, README, landing |
 
 <!-- BEGIN:turborepo-agent-rules -->
 

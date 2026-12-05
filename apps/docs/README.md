@@ -1,7 +1,10 @@
 # docs
 
-This is a Next.js application generated with
-[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
+The site at [s3.dimah.dev](https://s3.dimah.dev): the landing page, the
+product docs, the blog, and the Markdown copies coding agents read
+(`/llms.txt`, `/llms-full.txt`, and each page plus `.md`). Built with
+[Fumadocs](https://fumadocs.dev) on Next.js. How dimah-s3 describes itself:
+[positioning.md](../../docs/agents/positioning.md).
 
 ## Deploy on Vercel
 

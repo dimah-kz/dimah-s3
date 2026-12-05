@@ -12,6 +12,7 @@ import {
   siteKeywords,
   siteTitle,
 } from "@/lib/shared";
+import { siteAuthor } from "@/lib/author";
 import { getSiteUrl, isPublicDocsDeploy } from "@/lib/site-url";
 import { Toaster } from "@dimah-s3/ui";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   applicationName: appName,
   category: "technology",
   keywords: [...siteKeywords],
-  authors: [{ name: "dimah", url: "https://github.com/dimah-kz" }],
+  authors: [{ name: siteAuthor.name, url: siteAuthor.url }],
   creator: "@dimahkzx",
   publisher: appName,
   openGraph: {

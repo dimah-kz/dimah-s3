@@ -1,16 +1,16 @@
 ---
 title: Overview
-description: Accessible shadcn components for uploading, downloading, deleting, and browsing files stored in S3.
+description: The UI of dimah-s3. Accessible shadcn components for uploads, stored files, a file browser, and share links, on top of the React hooks.
 icon: Component
 ---
 
 import { UploadDemo } from "@/components/demos/upload-demo";
 
-[`@dimah-s3/ui`](https://www.npmjs.com/package/@dimah-s3/ui) is a set of
-accessible React components for file uploads and stored files. They render the
-[`@dimah-s3/react`](/docs/react) hooks, follow your
-[shadcn](https://ui.shadcn.com) theme, and install as an npm package or as
-source code you own through the shadcn registry.
+[`@dimah-s3/ui`](https://www.npmjs.com/package/@dimah-s3/ui) is the optional
+UI layer of dimah-s3: accessible components for uploads, stored files, and
+share links. They render the [`@dimah-s3/react`](/docs/react) hooks, follow
+your [shadcn](https://ui.shadcn.com) theme, and install as an npm package or
+as source code you own through the shadcn registry.
 
 <DemoPreview name="upload-demo.tsx">
   <UploadDemo />
@@ -60,6 +60,21 @@ source code you own through the shadcn registry.
     title="Object Preview"
     href="/docs/ui/components/object-preview"
     description="Image, video, audio, PDF, or text preview, in place or in a dialog."
+  />
+</Cards>
+
+### Share links
+
+<Cards>
+  <Card
+    title="Share Link Dialog"
+    href="/docs/ui/components/share-link-dialog"
+    description="An owner's dialog to create, copy, change, and turn off links."
+  />
+  <Card
+    title="Shared View"
+    href="/docs/ui/components/shared-view"
+    description="The page a share link opens: password, file, or folder."
   />
 </Cards>
 

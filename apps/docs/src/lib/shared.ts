@@ -1,4 +1,5 @@
 import corePackage from "../../../../packages/core/package.json";
+import { siteAuthor } from "./author";
 
 export const appName = "dimah-s3";
 export const packageVersion = corePackage.version;
@@ -19,15 +20,24 @@ export const blogContentRoute = "/llms.mdx/blog";
 /** RSS 2.0 feed of the blog. */
 export const rssRoute = "/rss.xml";
 
-/** Landing H1, browser tab, and Open Graph title — keep these in sync. */
-export const siteTagline = "S3 file uploads for React and Next.js";
+/*
+ * The identity lines. `docs/agents/positioning.md` says where each one goes
+ * and lists every other copy of them.
+ */
+/** The slogan: the landing H1 and the share card title, split at `" for "`. */
+export const siteSlogan = "The standard file backend for the bucket you own";
+/** What dimah-s3 is: the browser tab, the hero's first line, and search titles. */
+export const siteTagline = "The full-stack S3 framework for TypeScript";
+/** Where the architecture comes from: the badge above the landing H1. */
+export const siteHook = "The Better Auth architecture, for files";
 export const siteTitle = `${appName} — ${siteTagline}`;
 export const siteDescription =
-  "File uploads for React and Next.js on your own S3, Cloudflare R2, or MinIO bucket. An open-source UploadThing alternative, with React hooks and shadcn UI.";
+  "Upload, download, delete, browse, and share files in your own S3, R2, or MinIO bucket. Built on AWS SDK v3 for React and Next.js, with hooks and shadcn UI.";
 
 /** Site-wide terms for the homepage, layout, and JSON-LD — not copied onto every docs page. */
 export const siteKeywords = [
   "s3",
+  "s3 framework",
   "s3-compatible",
   "aws s3",
   "aws sdk v3",
@@ -42,6 +52,10 @@ export const siteKeywords = [
   "file upload",
   "file download",
   "file uploader",
+  "file management",
+  "file browser",
+  "file sharing",
+  "share links",
   "direct upload to s3",
   "multipart upload",
   "resumable upload",
@@ -142,6 +156,12 @@ export function siteJsonLd(origin: string) {
   const repo = githubRepoUrl();
   const orgId = `${origin}/#organization`;
   const sameAs = [repo, xProfileUrl, ...npmPackageUrls];
+  const author = {
+    "@type": "Person",
+    name: siteAuthor.name,
+    url: siteAuthor.url,
+    sameAs: [siteAuthor.github, siteAuthor.x],
+  };
 
   return {
     "@context": "https://schema.org",
@@ -151,6 +171,7 @@ export function siteJsonLd(origin: string) {
         "@id": orgId,
         name: appName,
         url: origin,
+        slogan: siteSlogan,
         sameAs,
       },
       {
@@ -176,6 +197,7 @@ export function siteJsonLd(origin: string) {
         isAccessibleForFree: true,
         downloadUrl: npmPackageUrls[0],
         keywords: siteKeywords.join(", "),
+        author,
         publisher: { "@id": orgId },
         offers: {
           "@type": "Offer",
@@ -183,15 +205,18 @@ export function siteJsonLd(origin: string) {
           priceCurrency: "USD",
         },
         featureList: [
-          "Presigned S3-compatible direct uploads",
-          "S3-compatible storage, with guides for Amazon S3, Cloudflare R2, MinIO, and ArvanCloud",
-          "Presigned downloads & proxy preview",
-          "Server-side deletion with lifecycle guards",
+          "Presigned direct uploads to an S3-compatible bucket you own",
+          "Verified upload confirmation with HeadObject and signed upload tickets",
           "Resumable multipart uploads for large files",
-          "Headless React hooks with progress & state tracking",
-          "Pre-built optional shadcn UI components and dropzone",
-          "Next.js App Router, Hono, Express, Fastify, Elysia, and SvelteKit adapters",
-          "Optional database tracking with Drizzle, Prisma, and Kysely setup patterns",
+          "Private downloads through presigned URLs or a streaming file proxy",
+          "Guarded single and bulk deletes on the server",
+          "Headless React hooks for upload, download, delete, file lists, and previews",
+          "shadcn UI components: upload fields, avatar upload, file browser, and previews",
+          "Database plugin for ownership, folders, listings, and quotas with Drizzle, Prisma, or Kysely",
+          "Share links to files and folders with expiry, passwords, and download limits",
+          "Plugin SDK for server endpoints, hooks, and a typed client",
+          "Next.js, Hono, Express, Fastify, Elysia, SvelteKit, and Node.js adapters",
+          "Guides for Amazon S3, Cloudflare R2, MinIO, and ArvanCloud",
         ],
       },
       {
@@ -204,6 +229,7 @@ export function siteJsonLd(origin: string) {
         runtimePlatform: "Node.js",
         license: "https://opensource.org/licenses/MIT",
         isAccessibleForFree: true,
+        author,
         publisher: { "@id": orgId },
         sameAs,
       },

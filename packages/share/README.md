@@ -1,6 +1,6 @@
 # @dimah-s3/share
 
-Share links for [dimah-s3](https://github.com/dimah-kz/dimah-s3), on top of [`@dimah-s3/db`](../db). An owner creates a link to one file or one folder of their scope; anyone who holds it can open it, browse the folder, and download files without a session, until it expires, reaches its download limit, or the owner revokes it. A link can need a password.
+The share links plugin for [dimah-s3](https://s3.dimah.dev), the full-stack S3 framework for TypeScript, on top of [`@dimah-s3/db`](../db). An owner creates a link to one file or one folder of their scope; anyone who holds it can open it, browse the folder, and download files without a session, until it expires, reaches its download limit, or the owner revokes it. A link can need a password.
 
 **Docs:** [Share Links](https://s3.dimah.dev/docs/share) · [The Shared Page](https://s3.dimah.dev/docs/share/visitor-page) · [API](https://s3.dimah.dev/docs/share/api) · **Example:** [`examples/with-db`](../../examples/with-db)
 

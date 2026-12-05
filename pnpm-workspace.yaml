@@ -51,24 +51,7 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
-# Wait a day before installing a new release (the pnpm 12 default, kept explicit).
-# Lint and build run dependency code on the machine that publishes @dimah-s3/*.
-# To take one fresh release now, list it as name@version under
-# minimumReleaseAgeExclude, and remove it once it is a day old.
 minimumReleaseAge: 1440
-# From the 2026-12-04 update, made before the wait was back on. Remove after 2026-12-05 07:00 UTC.
-minimumReleaseAgeExclude:
-  - "@fumadocs/base-ui@16.19.10"
-  - "@shadcn/registry@0.3.0"
-  - baseline-browser-mapping@2.11.42
-  - electron-to-chromium@1.5.501
-  - enhanced-resolve@5.27.2
-  - eslint-import-context@0.2.2
-  - eslint-plugin-import-x@4.19.0
-  - fumadocs-core@16.19.10
-  - get-tsconfig@4.14.4
-  - prettier@3.10.2
-  - shadcn@4.24.0
 
 engineStrict: true
 linkWorkspacePackages: true

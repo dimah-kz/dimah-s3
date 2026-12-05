@@ -1,8 +1,7 @@
 "use client";
 
-import { CloudUpload } from "lucide-react";
 import { useUpload } from "@dimah-s3/react";
-import { Upload, UploadToasts, UploadTrigger } from "@dimah-s3/ui";
+import { Upload, UploadDropzone, UploadToasts } from "@dimah-s3/ui";
 
 export default function Home() {
   const upload = useUpload({ route: "avatar" });
@@ -12,16 +11,15 @@ export default function Home() {
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight">dimah-s3</h1>
         <p className="mt-2 text-muted-foreground">
-          Next.js starter — pick an avatar to upload to your bucket
+          Next.js starter — drop an image to upload it to your bucket
         </p>
       </div>
 
-      <Upload upload={upload}>
-        <UploadTrigger>
-          <CloudUpload data-icon="inline-start" aria-hidden />
-          Upload avatar
-        </UploadTrigger>
-      </Upload>
+      <div className="w-full max-w-md">
+        <Upload upload={upload}>
+          <UploadDropzone />
+        </Upload>
+      </div>
       <UploadToasts upload={upload} />
 
       <p className="max-w-sm text-center text-xs text-muted-foreground">

@@ -1,12 +1,15 @@
 ---
 title: Overview
-description: "@dimah-s3/server presigns S3 uploads and downloads, runs deletes, and enforces your route policies, guards, and lifecycle hooks."
+description: The core of dimah-s3. One dimahS3() instance presigns uploads and downloads, runs deletes, and enforces your routes, guards, and lifecycle hooks.
 icon: Server
 ---
 
 [`@dimah-s3/server`](https://www.npmjs.com/package/@dimah-s3/server) is the
-backend half of dimah-s3. It holds your S3 credentials, signs short-lived URLs
-for the browser, and runs your guards and hooks around every file operation.
+core of dimah-s3. One `dimahS3()` instance takes your AWS SDK v3 `S3Client`
+and turns it into named routes: it holds the credentials, signs short-lived
+URLs for the browser, and runs your guards and hooks around every upload,
+download, and delete. The React hooks, the UI, and the `db()` and `share()`
+plugins all build on it.
 
 ```ts title="lib/s3.ts"
 import { dimahS3, route } from "@dimah-s3/server";
