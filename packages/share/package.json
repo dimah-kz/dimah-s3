@@ -1,6 +1,6 @@
 {
   "name": "@dimah-s3/share",
-  "version": "2.8.3",
+  "version": "2.8.4",
   "description": "Share links plugin for dimah-s3: expiring, password-protected, revocable links to S3 files and folders.",
   "keywords": [
     "s3",
@@ -95,8 +95,8 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@dimah-s3/db": "2.8.3",
-    "@dimah-s3/server": "2.8.3",
+    "@dimah-s3/db": "2.8.4",
+    "@dimah-s3/server": "2.8.4",
     "react": "^19.2.0"
   },
   "peerDependenciesMeta": {

@@ -1,6 +1,6 @@
 {
   "name": "@dimah-s3/react",
-  "version": "2.8.3",
+  "version": "2.8.4",
   "description": "Headless React hooks for S3 upload with multipart resume, download, delete, file lists, and previews. The client of dimah-s3, the full-stack S3 framework for TypeScript.",
   "keywords": [
     "s3",
@@ -84,7 +84,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@dimah-s3/core": "2.8.3",
+    "@dimah-s3/core": "2.8.4",
     "@fuma-translate/react": "^1.0.2",
     "react": "^19.2.0"
   },
