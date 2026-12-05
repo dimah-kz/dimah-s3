@@ -17,7 +17,7 @@ cp examples/with-nextjs/.env.example examples/with-nextjs/.env
 pnpm --filter @dimah-s3/example-with-nextjs dev
 ```
 
-Open `/` — upload a file with `UploadTrigger`. `next dev` uses a random development secret when `DIMAH_S3_SECRET` is empty; set it for `next start`.
+Open `/` — drop an image on the `UploadDropzone`. `next dev` uses a random development secret when `DIMAH_S3_SECRET` is empty; set it for `next start`.
 
 `next build` loads `src/lib/s3.ts`, which reads `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` and `S3_BUCKET`, so they must be set (any non-empty value) when you build.
 

@@ -1,6 +1,6 @@
 # dimah-s3 — Next.js template
 
-Minimal [Next.js](https://nextjs.org) App Router starter with [dimah-s3](https://s3.dimah.dev): presign API route, `S3Provider`, and an upload trigger with toasts.
+Minimal [Next.js](https://nextjs.org) App Router starter with [dimah-s3](https://s3.dimah.dev): presign API route, `S3Provider`, and an upload dropzone with toasts.
 
 ## Create
 
@@ -22,7 +22,7 @@ The `avatar` route is open: anyone who can reach the app can upload until you ad
 | `src/lib/s3-client.ts`            | `createS3Client()` + `S3Provider`                     |
 | `src/app/api/s3/[...s3]/route.ts` | Next.js adapter (`GET`/`POST`/`PUT`/`PATCH`/`DELETE`) |
 | `src/app/layout.tsx`              | `S3Provider` + `Toaster`                              |
-| `src/app/page.tsx`                | Sample `Upload` + `UploadTrigger` + `UploadToasts`    |
+| `src/app/page.tsx`                | Sample `Upload` + `UploadDropzone` + `UploadToasts`   |
 
 Same layout as [Quickstart](https://s3.dimah.dev/docs/quickstart), [Server Setup](https://s3.dimah.dev/docs/server/setup), [React Setup](https://s3.dimah.dev/docs/react/setup), and [UI Setup](https://s3.dimah.dev/docs/ui). Flatten `src/` with `create --no-src`.
 

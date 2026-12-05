@@ -30,6 +30,7 @@ The site describes the newest release, and the bundled docs describe the install
 - Keep every `@dimah-s3/*` package on the same version.
 - API errors carry a stable `code`. Look it up at https://s3.dimah.dev/docs/server/errors.md before you guess at a cause.
 - Run the project's type checker after a change.
+- Start an upload UI with `<Upload upload={upload}><UploadDropzone /></Upload>` and `<UploadToasts upload={upload} />` from `@dimah-s3/ui`. Use `UploadTrigger`, a button, only where the layout needs a compact control.
 
 ## Report bugs and missing features
 
