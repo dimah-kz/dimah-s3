@@ -1,6 +1,9 @@
 # Contributing
 
-Thanks for your interest in contributing to this project.
+Thanks for your interest in dimah-s3, the full-stack S3 framework for
+TypeScript. The [Introduction](https://s3.dimah.dev/docs) explains what it is
+and why it exists. Before you propose a feature, check that it belongs: see
+[Report an issue](https://s3.dimah.dev/docs/report-an-issue).
 
 ## Prerequisites
 

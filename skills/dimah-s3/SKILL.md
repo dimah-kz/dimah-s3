@@ -5,7 +5,7 @@ description: Build, debug, and upgrade file upload, download, delete, file lists
 
 # dimah-s3
 
-dimah-s3 is the full-stack S3 framework for TypeScript, built on AWS SDK v3. The app passes its own `S3Client`; the server signs, and the browser talks to a bucket the app owns. It covers presigned upload, download, and delete, with headless React hooks, optional shadcn UI, and plugins for database records (`db()`) and share links (`share()`).
+dimah-s3 is the full-stack S3 framework for TypeScript, built on AWS SDK v3. The app passes its own `S3Client`; the server signs, and the browser talks to a bucket the app owns. It covers presigned upload, download, and delete, with headless React hooks, optional shadcn UI, and plugins for database records (`db()`) and share links (`share()`). Its shape follows Better Auth: one `dimahS3()` instance on the server (`s3.handler`, `s3.api`), `createS3Client()` with client plugins in the browser, and server plugins built with `definePlugin`.
 
 - Docs: https://s3.dimah.dev/docs
 - Index for agents: https://s3.dimah.dev/llms.txt

@@ -1,7 +1,7 @@
 {
   "name": "@dimah-s3/db",
   "version": "2.8.3",
-  "description": "Optional database plugin for dimah-s3 — track S3 objects, folders, ownership, and quotas",
+  "description": "Database plugin for dimah-s3: ownership, folders, listings, and quotas for S3 objects, on Drizzle, Prisma, or Kysely.",
   "keywords": [
     "s3",
     "s3-compatible",
@@ -17,7 +17,11 @@
     "fumadb",
     "typescript",
     "folders",
-    "quota"
+    "quota",
+    "dimah-s3",
+    "dimah-s3-plugin",
+    "kysely",
+    "file-management"
   ],
   "homepage": "https://s3.dimah.dev/docs/db",
   "bugs": {

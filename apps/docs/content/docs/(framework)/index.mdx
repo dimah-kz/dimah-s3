@@ -4,14 +4,15 @@ description: dimah-s3 is the full-stack S3 framework for TypeScript. Upload, dow
 icon: House
 ---
 
-dimah-s3 is the full-stack S3 framework for TypeScript. It builds on AWS SDK
-v3: you pass your own `S3Client`, and dimah-s3 adds the file layer your app
-needs around it. That is presigned upload, download, and delete on the
-server, headless hooks in React, shadcn components, and plugins for database
-records and share links.
+dimah-s3 is the full-stack S3 framework for TypeScript. You keep your bucket,
+and dimah-s3 defines the standard file backend on top of it: presigned upload,
+download, and delete on the server, a typed client and React hooks, shadcn
+components, and plugins for database records and share links. It builds on
+AWS SDK v3, with the `S3Client` you already configure.
 
-The API design follows [Better Auth](https://www.better-auth.com): one server
-instance, a typed client, and plugins for the rest.
+The architecture follows [Better Auth](https://www.better-auth.com): one
+server instance, a typed client, and plugins, on storage and a database you
+own.
 
 <Callout title="Upgrading from 1.x?">
   Follow [Upgrade to 2.0](/docs/migration-2-0). 1.x is no longer maintained.
@@ -19,25 +20,36 @@ instance, a typed client, and plugins for the rest.
 
 ## Why I built dimah-s3
 
-Every app I built stored files: avatars, logos, attachments, folders of
-documents. Every time, I wrote the same backend again. An S3 client and a
-presign endpoint behind auth. A check that the upload really landed. Private
-downloads, and deletes only the owner can run. A table that remembers who
-owns what. An uploader, such as Uppy, wired to all of it. And, sooner or
-later, share links.
+<AuthorQuote>
+
+Every app I built stored files, and every time I wrote the same backend
+again. An S3 client and a presign endpoint behind auth. A check that the
+upload really landed. Private downloads, and deletes only the owner can run.
+A table that remembers who owns what. An uploader, such as Uppy, wired to all
+of it. And sooner or later, share links.
 
 The options each stopped short. A hosted file service keeps your files on its
 servers and bills you for them. An upload widget stops once the bytes arrive.
-The AWS SDK alone leaves days of glue code that every team writes again.
+The AWS SDK gives you every S3 call and leaves the rest to you, so every team
+writes the same glue again.
 
-Better Auth showed me that a problem every app has can be one library you
-configure instead of code you rewrite. dimah-s3 applies that idea to files on
-S3. It builds on AWS SDK v3, keeps the bucket and the credentials in your
-hands, and gives every app the same tested file layer, from the presigned
-upload to the database row to the share link. I wanted to solve it once,
-properly, and in the open.
+Authentication had the same problem, until Better Auth. You keep your own
+database, and Better Auth defines everything on top of it: the schema, the
+endpoints, the server API, a typed client, and a plugin system anyone can
+extend. Auth stopped being code each app writes and became a standard each
+app configures. I think its architecture is a masterpiece, and it changed how
+I think about libraries.
 
-— [Dimah](https://dimah.dev), author of dimah-s3
+dimah-s3 brings the Better Auth architecture to files. You keep your bucket,
+and dimah-s3 defines the standard file backend on top of it: one protocol,
+named routes and their endpoints, the database tables, a typed client, React
+hooks and components, and plugins for everything else. Your app keeps only
+its own rules.
+
+I wanted to solve this once, properly, and in the open, so the next app,
+mine or yours, starts from the standard instead of from zero.
+
+</AuthorQuote>
 
 ## How it works
 
@@ -80,6 +92,19 @@ Start with the server. Add the other layers when your app needs them.
 Keep every `@dimah-s3/*` package on the same version. Need a layer of your
 own? Write a [plugin](/docs/server/plugins).
 
+## If you know Better Auth
+
+dimah-s3 has the same shape, so most of it will feel familiar.
+
+| Better Auth                                        | dimah-s3                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `betterAuth()` holds the database and plugins      | [`dimahS3()`](/docs/server/setup) holds the `S3Client`, routes, and plugins           |
+| `auth.handler`, mounted with `toNextJsHandler`     | `s3.handler`, mounted with [`toNextJsHandler`](/docs/server/setup#mount-the-handler)  |
+| `auth.api` for calls on the server                 | `s3.api` for calls on the server, and `s3.put` for server-side uploads                |
+| `createAuthClient()` with client plugins           | [`createS3Client()`](/docs/react/setup) with client plugins                           |
+| Database adapters and a CLI that writes the schema | [`db()`](/docs/db) on Drizzle, Prisma, or Kysely, and `runCli` → `generate`           |
+| Plugins add endpoints, hooks, and schema           | [Plugins](/docs/server/plugins) add endpoints, hooks, error codes, and a typed client |
+
 ## Principles
 
 - **Your bucket, your keys.** Files stay in your Amazon S3, Cloudflare R2,
@@ -94,6 +119,9 @@ own? Write a [plugin](/docs/server/plugins).
   calls.
 - **Your app owns policy.** Auth, quotas, and business rules run in your
   guards and hooks.
+- **One protocol.** [`@dimah-s3/core`](/docs/core) defines every request,
+  response, and error code. The server, the client, and every plugin share
+  it, so each app speaks the same contract.
 
 ## For coding agents
 

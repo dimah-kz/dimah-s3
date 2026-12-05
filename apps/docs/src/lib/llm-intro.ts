@@ -83,7 +83,7 @@ export function llmDecisionSheet(): string {
 
 > The full-stack S3 framework for TypeScript. Upload, download, delete, browse, and share files on a bucket the app owns, built on AWS SDK v3. Presign-first: the server signs, and the browser talks to the bucket. Not a hosted file service, and not a replacement for the AWS SDK.
 
-dimah-s3 is the file layer an app would otherwise rebuild on the AWS SDK: presign endpoints behind auth, verified confirmation, private downloads, guarded deletes, ownership records, an uploader wired to it, and share links. The app passes its own AWS SDK v3 \`S3Client\`. Like Better Auth, it is one server instance (\`dimahS3()\`), a typed client, and plugins.
+dimah-s3 is the file layer an app would otherwise rebuild on the AWS SDK: presign endpoints behind auth, verified confirmation, private downloads, guarded deletes, ownership records, an uploader wired to it, and share links. It follows the Better Auth architecture: the app keeps its bucket (and its database, for records), and dimah-s3 defines the standard on top of them, with one server instance (\`dimahS3()\`, like \`betterAuth()\`), \`s3.handler\` and \`s3.api\`, a typed client (\`createS3Client\`), and plugins (\`db()\`, \`share()\`, or the app's own via \`definePlugin\`). The app passes its own AWS SDK v3 \`S3Client\`.
 
 Layers: \`@dimah-s3/server\` (routes, guards, hooks, adapters), \`@dimah-s3/react\` (headless hooks), optional \`@dimah-s3/ui\` (shadcn components), \`@dimah-s3/db\` (ownership, folders, quotas), and \`@dimah-s3/share\` (share links on top of db). Protocol types live in \`@dimah-s3/core\`. \`@dimah-s3/cli\` scaffolds starters.
 

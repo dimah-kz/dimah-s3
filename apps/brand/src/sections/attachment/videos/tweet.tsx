@@ -103,7 +103,7 @@ function AttachmentTweetTimeline({ id }: { id: string }) {
                 />
               </div>
               <BlurReveal
-                text="Full-stack S3 toolkit for the React ecosystem."
+                text="The full-stack S3 framework for TypeScript."
                 delayInFrames={10}
                 fps={FPS}
                 durationInFrames={32}

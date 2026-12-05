@@ -1,7 +1,7 @@
 {
   "name": "@dimah-s3/server",
   "version": "2.8.3",
-  "description": "Presigned S3 uploads, downloads, and deletes for Next.js, Hono, Express, Fastify, Elysia, and SvelteKit servers",
+  "description": "Presigned S3 upload, download, and delete with routes, guards, lifecycle hooks, and plugins for Next.js, Hono, Express, Fastify, Elysia, and SvelteKit. The server of dimah-s3, the full-stack S3 framework for TypeScript.",
   "keywords": [
     "s3",
     "s3-compatible",
@@ -23,7 +23,11 @@
     "fastify",
     "elysia",
     "sveltekit",
-    "typescript"
+    "typescript",
+    "dimah-s3",
+    "aws-sdk-v3",
+    "file-storage",
+    "file-management"
   ],
   "homepage": "https://s3.dimah.dev/docs/server",
   "bugs": {

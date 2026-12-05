@@ -142,10 +142,11 @@ A goal in the title ("Upgrade to 2.0"). Steps with `### Title [step]` (remark-st
 
 ## MDX components
 
-Available everywhere (see `apps/docs/src/components/mdx.tsx`): `Callout`, `Cards`/`Card`, `Tabs`/`Tab`, `Accordions`/`Accordion`, `Steps`/`Step`, `Files`, `DemoPreview`, `ComponentPreview`, `Flow`, `ErrorCodeTable`, and `<include>`.
+Available everywhere (see `apps/docs/src/components/mdx.tsx`): `Callout`, `Cards`/`Card`, `Tabs`/`Tab`, `Accordions`/`Accordion`, `Steps`/`Step`, `Files`, `DemoPreview`, `ComponentPreview`, `Flow`, `ErrorCodeTable`, `AuthorQuote`, and `<include>`.
 
 - `DemoPreview name="x.tsx"` renders `src/components/demos/x.tsx` live, and its source in the Markdown twin. Keep demos small and realistic.
 - `ErrorCodeTable` is generated from `S3_ERROR_CODES` and becomes a Markdown table in the twin.
+- `AuthorQuote` sets the creator's words as a quote with their avatar under it, and becomes a signed blockquote in the twin. It holds "Why I built dimah-s3" only; see [positioning.md](./positioning.md#voice).
 - `Flow` is drawn only in HTML; the Markdown twin drops it. Describe the same steps in prose or a table next to it.
 - Code fences: `tsx`/`ts`, a `title="path"` when it is a file, `"use client"` at the top of client components. Import from `@dimah-s3/ui` in UI examples. `npm` fences render package-manager tabs.
 - Install commands name the package with no dist-tag or version (`npm i @dimah-s3/react`).

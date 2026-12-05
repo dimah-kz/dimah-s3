@@ -3,7 +3,7 @@ import {
   BadgeCheck,
   Bot,
   KeyRound,
-  Layers,
+  Puzzle,
   Package,
   Server,
   type LucideIcon,
@@ -11,13 +11,14 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiGithub } from "@icons-pack/react-simple-icons";
+import { AuthorQuote } from "@/components/author-quote";
 import { DemoS3Provider } from "@/components/demo-s3-provider";
 import { ObjectListDemo } from "@/components/demos/object-list-demo";
 import { CodeShowcase } from "@/components/home/code-showcase";
 import { InstallTabs } from "@/components/home/install-tabs";
 import { LiveDemo } from "@/components/home/live-demo";
 import { Logo } from "@/components/logo";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { siteAuthor } from "@/lib/author";
 import {
   appName,
   githubRepoUrl,
@@ -31,50 +32,6 @@ const githubUrl = githubRepoUrl();
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
-
-/** What every app that stores files writes, and the part of dimah-s3 that ships it. */
-const rebuilt: { need: string; answer: string; href: string }[] = [
-  {
-    need: "A presign endpoint behind auth",
-    answer: "Named routes with guards",
-    href: "/docs/server/routes",
-  },
-  {
-    need: "Proof that the upload landed",
-    answer: "onConfirmed, read from HeadObject",
-    href: "/docs/server/hooks/upload",
-  },
-  {
-    need: "Large files that survive a reload",
-    answer: "Multipart with resume",
-    href: "/docs/react/upload-store",
-  },
-  {
-    need: "Private downloads",
-    answer: "Signed URLs or a file proxy",
-    href: "/docs/react/hooks/download",
-  },
-  {
-    need: "Deletes only the owner can run",
-    answer: "Guarded delete, one or many",
-    href: "/docs/server/hooks/delete",
-  },
-  {
-    need: "A table of who owns what",
-    answer: "db(): ownership, folders, quotas",
-    href: "/docs/db",
-  },
-  {
-    need: "An uploader wired to all of it",
-    answer: "React hooks and shadcn UI",
-    href: "/docs/ui",
-  },
-  {
-    need: "Links for people without an account",
-    answer: "share(): expiry, password, limits",
-    href: "/docs/share",
-  },
-];
 
 const principles: {
   icon: LucideIcon;
@@ -107,9 +64,9 @@ const principles: {
     href: "/docs/providers",
   },
   {
-    icon: Layers,
-    title: "Layers you opt into",
-    body: "Start with one route. Add hooks, UI, records, share links, or a plugin of your own.",
+    icon: Puzzle,
+    title: "Plugins for the rest",
+    body: "Database records and share links are plugins. Write your own with endpoints, hooks, and a typed client.",
     href: "/docs/server/plugins",
   },
   {
@@ -221,81 +178,45 @@ function Section({
   );
 }
 
-/** The pieces every app rebuilds, each linked to the part that ships it. */
-function RebuiltList() {
+/** Two lines of "Why I built dimah-s3" from the Introduction, as a pull quote. */
+function Story() {
   return (
-    <div className="overflow-hidden rounded-xl border border-fd-border bg-fd-card">
-      <div className="hidden grid-cols-2 gap-6 border-b border-fd-border px-5 py-3 text-xs font-medium tracking-wide text-fd-muted-foreground uppercase sm:grid">
-        <span>Every app rebuilds</span>
-        <span>dimah-s3 ships</span>
-      </div>
-      <ul className="divide-y divide-fd-border">
-        {rebuilt.map((row) => (
-          <li key={row.href}>
-            <Link
-              href={row.href}
-              className="group grid gap-1 px-5 py-3.5 text-sm transition-colors hover:bg-fd-accent/60 focus-visible:bg-fd-accent/60 sm:grid-cols-2 sm:gap-6"
-            >
-              <span className="text-fd-muted-foreground">{row.need}</span>
-              <span className="inline-flex items-center justify-between gap-2 font-medium">
-                {row.answer}
-                <ArrowRight
-                  aria-hidden
-                  strokeWidth={1.75}
-                  className="size-3.5 shrink-0 text-fd-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:rotate-180"
-                />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** A short quote from "Why I built dimah-s3" on the Introduction page. */
-function AuthorNote() {
-  return (
-    <figure className="flex flex-col rounded-xl border border-fd-border bg-fd-card p-6">
-      <blockquote className="space-y-4 text-[0.9375rem] leading-7 text-pretty">
-        <p>
-          “Every app I built stored files. Every time, I wrote the same backend
-          again.”
-        </p>
-        <p className="text-fd-muted-foreground">
-          “Better Auth showed me that a problem every app has can be one library
-          you configure instead of code you rewrite. dimah-s3 applies that idea
-          to files on S3.”
-        </p>
-      </blockquote>
-      <figcaption className="mt-6 flex items-center gap-3">
-        <Avatar>
-          <AvatarImage src="/dimah-avatar.png" alt="" />
-        </Avatar>
-        <div className="text-sm leading-5">
-          <a
-            href="https://dimah.dev"
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium hover:underline"
+    <section
+      aria-labelledby="story-heading"
+      className="border-t border-fd-border"
+    >
+      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-28">
+        <h2
+          id="story-heading"
+          className="mb-10 text-center text-sm font-medium text-fd-muted-foreground"
+        >
+          Why I built dimah-s3
+        </h2>
+        <AuthorQuote size="lg">
+          <p>
+            Every app I built stored files, and every time I wrote the same
+            backend again.
+          </p>
+          <p>
+            dimah-s3 brings the Better Auth architecture to files. You keep your
+            bucket, and dimah-s3 defines the standard file backend on top of it.
+          </p>
+        </AuthorQuote>
+        <div className="mt-8 flex justify-center">
+          <Link
+            href="/docs#why-i-built-dimah-s3"
+            className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
           >
-            Dimah
-          </a>
-          <div className="text-fd-muted-foreground">Author of dimah-s3</div>
+            Read the story
+            <ArrowRight
+              aria-hidden
+              strokeWidth={1.75}
+              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            />
+          </Link>
         </div>
-      </figcaption>
-      <Link
-        href="/docs#why-i-built-dimah-s3"
-        className="group mt-6 inline-flex items-center gap-1 self-start text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-      >
-        Why I built it
-        <ArrowRight
-          aria-hidden
-          strokeWidth={1.75}
-          className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-        />
-      </Link>
-    </figure>
+      </div>
+    </section>
   );
 }
 
@@ -304,16 +225,7 @@ export default function HomePage() {
     <div className="flex flex-1 flex-col">
       <Hero />
 
-      <Section
-        id="why-heading"
-        title="Stop rebuilding your S3 backend"
-        description="Every app that stores files needs the same pieces. dimah-s3 ships them once, so your app keeps only its own rules."
-      >
-        <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <RebuiltList />
-          <AuthorNote />
-        </div>
-      </Section>
+      <Story />
 
       <Section
         id="files-heading"
@@ -401,12 +313,12 @@ export default function HomePage() {
             <span>
               By{" "}
               <a
-                href="https://dimah.dev"
+                href={siteAuthor.url}
                 target="_blank"
                 rel="noreferrer"
                 className="transition-colors hover:text-fd-foreground"
               >
-                Dimah
+                {siteAuthor.name}
               </a>
             </span>
           </div>

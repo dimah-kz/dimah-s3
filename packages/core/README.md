@@ -1,7 +1,10 @@
 # @dimah-s3/core
 
 The protocol, typed fetch client, error catalog, and pure helpers shared by
-`@dimah-s3/server` and `@dimah-s3/react`.
+`@dimah-s3/server`, `@dimah-s3/react`, and every plugin.
+
+Part of [dimah-s3](https://s3.dimah.dev), the full-stack S3 framework for
+TypeScript.
 
 Full documentation: [s3.dimah.dev/docs/core](https://s3.dimah.dev/docs/core) ·
 [llms.txt](https://s3.dimah.dev/llms.txt)

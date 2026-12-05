@@ -4,6 +4,7 @@ import * as TabsComponents from "fumadocs-ui/components/tabs";
 import * as FilesComponents from "fumadocs-ui/components/files";
 import * as CardComponents from "fumadocs-ui/components/card";
 
+import { AuthorQuote } from "@/components/author-quote";
 import { ComponentPreview } from "@/components/component-preview";
 import { DemoPreview } from "@/components/demo-preview";
 import { ErrorCodeTable } from "@/components/error-code-table";
@@ -19,6 +20,7 @@ import type { MDXComponents } from "mdx/types";
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    AuthorQuote,
     ComponentPreview,
     DemoPreview,
     ErrorCodeTable,

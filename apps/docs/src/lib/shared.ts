@@ -1,4 +1,5 @@
 import corePackage from "../../../../packages/core/package.json";
+import { siteAuthor } from "./author";
 
 export const appName = "dimah-s3";
 export const packageVersion = corePackage.version;
@@ -150,6 +151,12 @@ export function siteJsonLd(origin: string) {
   const repo = githubRepoUrl();
   const orgId = `${origin}/#organization`;
   const sameAs = [repo, xProfileUrl, ...npmPackageUrls];
+  const author = {
+    "@type": "Person",
+    name: siteAuthor.name,
+    url: siteAuthor.url,
+    sameAs: [siteAuthor.github, siteAuthor.x],
+  };
 
   return {
     "@context": "https://schema.org",
@@ -184,6 +191,7 @@ export function siteJsonLd(origin: string) {
         isAccessibleForFree: true,
         downloadUrl: npmPackageUrls[0],
         keywords: siteKeywords.join(", "),
+        author,
         publisher: { "@id": orgId },
         offers: {
           "@type": "Offer",
@@ -215,6 +223,7 @@ export function siteJsonLd(origin: string) {
         runtimePlatform: "Node.js",
         license: "https://opensource.org/licenses/MIT",
         isAccessibleForFree: true,
+        author,
         publisher: { "@id": orgId },
         sameAs,
       },

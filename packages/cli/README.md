@@ -1,7 +1,8 @@
 # `@dimah-s3/cli`
 
-Scaffold an official [dimah-s3](https://s3.dimah.dev/docs) starter: a Next.js,
-Vite, or Hono app with S3 file uploads already set up.
+Scaffold an official starter for [dimah-s3](https://s3.dimah.dev), the
+full-stack S3 framework for TypeScript: a Next.js, Vite, or Hono app with the
+server routes, the client, and the upload UI already set up.
 
 [Docs](https://s3.dimah.dev/docs/quickstart) · [llms.txt](https://s3.dimah.dev/llms.txt)
 

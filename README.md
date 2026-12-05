@@ -7,9 +7,9 @@
 **The full-stack S3 framework for TypeScript.**
 
 Upload, download, delete, browse, and share files on your own S3-compatible
-bucket. dimah-s3 builds on AWS SDK v3: your server owns the keys and the rules,
-the browser sends bytes straight to the bucket, and React hooks and shadcn
-components cover the interface.
+bucket. You keep the bucket, and dimah-s3 defines the standard file backend on
+top of it: routes and guards on your server, a typed client and React hooks,
+shadcn components, and plugins. It builds on AWS SDK v3.
 
 <p align="center">
   <a href="https://s3.dimah.dev/docs/ui/components/object-list">
@@ -19,13 +19,13 @@ components cover the interface.
 
 ## Why
 
-Every app that stores files rebuilds the same backend: a presign endpoint
-behind auth, a check that the upload landed, private downloads, deletes only
-the owner can run, a table of who owns what, an uploader wired to all of it,
-and share links. dimah-s3 is that layer, written once. Like
-[Better Auth](https://www.better-auth.com), it is one server instance, a typed
-client, and plugins for the rest.
-[Why I built it →](https://s3.dimah.dev/docs#why-i-built-dimah-s3)
+> Every app I built stored files, and every time I wrote the same backend
+> again. dimah-s3 brings the [Better Auth](https://www.better-auth.com)
+> architecture to files. You keep your bucket, and dimah-s3 defines the
+> standard file backend on top of it.
+>
+> — [Dimah](https://dimah.dev), creator of dimah-s3 ·
+> [Read the story](https://s3.dimah.dev/docs#why-i-built-dimah-s3)
 
 ## Quick start
 
