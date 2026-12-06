@@ -22,7 +22,7 @@ import {
 import { getSiteUrl } from "@/lib/site-url";
 import { DocsSponsors, showSponsors } from "@/components/docs-sponsors";
 import { documentTitle } from "@/lib/source/navigation";
-import { enter } from "@/lib/motion";
+import { enterPart } from "@/lib/motion";
 import { cn } from "cn";
 
 /**
@@ -30,11 +30,6 @@ import { cn } from "cn";
  * the description, the actions, then the body. A link to another page plays
  * it again, so moving through the docs feels continuous.
  */
-const enterPart = cn(
-  enter,
-  "motion-safe:duration-500 motion-safe:slide-in-from-bottom-2",
-);
-
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params;
   const page = source.getPage(params.slug);

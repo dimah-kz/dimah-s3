@@ -24,9 +24,13 @@ export const easeSmooth: [number, number, number, number] = [0.22, 1, 0.36, 1];
  * Fades in on mount, in CSS. Add a `slide-in-from-*`, an
  * `animation-duration-*` (`duration-*` would also slow hover transitions), and
  * a delay per part, all `motion-safe:`.
+ *
+ * `backwards` holds the first frame through the delay, and once the part
+ * settles it drops the animation's styles: a `filter` or `transform` left
+ * behind would make the part a containing block for fixed children.
  */
 export const enter =
-  "motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both motion-safe:ease-smooth";
+  "motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:ease-smooth";
 
 /** A part of a docs page or a blog post: quick, so reading starts at once. */
 export const enterPart = cn(

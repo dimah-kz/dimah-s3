@@ -430,20 +430,22 @@ export function BlogPostNav({
   if (!newer && !older) return;
 
   return (
-    <nav {...props} className={cn("grid gap-2 sm:grid-cols-2", className)}>
-      {newer && (
-        <PostLink post={newer}>
-          <ChevronLeftIcon className="size-3.5 rtl:rotate-180" />
-          Newer post
-        </PostLink>
-      )}
-      {older && (
-        <PostLink post={older} className="sm:col-start-2 sm:items-end">
-          Older post
-          <ChevronRightIcon className="size-3.5 rtl:rotate-180" />
-        </PostLink>
-      )}
-    </nav>
+    <Reveal>
+      <nav {...props} className={cn("grid gap-2 sm:grid-cols-2", className)}>
+        {newer && (
+          <PostLink post={newer}>
+            <ChevronLeftIcon className="size-3.5 rtl:rotate-180" />
+            Newer post
+          </PostLink>
+        )}
+        {older && (
+          <PostLink post={older} className="sm:col-start-2 sm:items-end">
+            Older post
+            <ChevronRightIcon className="size-3.5 rtl:rotate-180" />
+          </PostLink>
+        )}
+      </nav>
+    </Reveal>
   );
 }
 
