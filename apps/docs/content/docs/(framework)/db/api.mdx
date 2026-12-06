@@ -403,7 +403,8 @@ folders, upload, and usage: `<ObjectList list={list} />`.
 - `folders: false` gives a flat list that searches the whole scope, with
   file rename and no folder actions.
 - With `copy: api.copy`, Make a copy and Copy to copy a file to its own
-  route, into the folder the list picks. The route needs
+  route, into the folder the list picks (with `folders: false`, the file's
+  own folder). The route needs
   [`upload.copy`](/docs/server/hooks/copy). The copy is a new row of the
   caller's scope, counted against the quota; its attributes start empty.
 

@@ -19,6 +19,7 @@ import {
   type ObjectListFileEntry,
   type ObjectListFolder,
 } from "@dimah-s3/react";
+import { fileNameOf } from "@dimah-s3/react/engine";
 import { useTranslations } from "@fuma-translate/react";
 import {
   ChevronRightIcon,
@@ -221,8 +222,8 @@ export function useObjectListCopy<TItem>(): ObjectListCopyFn<TItem> {
           // Beside its original, a copy needs a name of its own.
           name: (entry) =>
             entryHolder(entry, list) === parent
-              ? copyName(entry.name)
-              : entry.name,
+              ? copyName(fileNameOf(entry))
+              : fileNameOf(entry),
         });
         copied.push(...result.copied);
         failed.push(...result.failed);
@@ -252,7 +253,7 @@ export function useObjectListCopy<TItem>(): ObjectListCopyFn<TItem> {
                   note: "object list copy",
                   variables: { name: isolateText(first.name), folder },
                 })
-              : t('Copied {count} items to "{folder}"', {
+              : t('Copied {count} files to "{folder}"', {
                   note: "object list copy",
                   variables: { count, folder },
                 });
@@ -269,7 +270,7 @@ export function useObjectListCopy<TItem>(): ObjectListCopyFn<TItem> {
                   note: "object list copy",
                   variables: { name: isolateText(failure.entry.name) },
                 })
-              : t("Could not copy {count} items", {
+              : t("Could not copy {count} files", {
                   note: "object list copy",
                   variables: { count: formatNumber(failed.length) },
                 }),

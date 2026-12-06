@@ -247,7 +247,7 @@ for (const { entry, error } of result?.failed ?? []) {
 through the source's `copyFile`, one at a time, then reloads once. Folders
 are left out, and the originals stay. It never rejects; it resolves with what
 was copied and what failed. `name` names each copy, and defaults to the
-file's name:
+stored file name (`fileName`, else `name`):
 
 ```ts
 const result = await list.copyEntries?.(selection.selected, folderId, {

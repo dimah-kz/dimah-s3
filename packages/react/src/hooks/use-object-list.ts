@@ -12,6 +12,7 @@ import { normalizeSearchText, s3Error, type APIError } from "@dimah-s3/core";
 import { toClientError } from "@/internal/client-error";
 import { useControllableState, useLiveRef } from "@/internal/hooks";
 import {
+  fileNameOf,
   objectListEntryKey,
   reuseObjectListEntries,
   type ObjectListEntryCache,
@@ -213,8 +214,9 @@ export type UseObjectListReturn<TItem> = {
   /**
    * Copies files into folder `parent` (`null` is the root) through the
    * source, one at a time, then reloads the list once. Folders are left
-   * alone. `name` names each copy; it defaults to the file's name. Never
-   * rejects. Set when the source has `copyFile`.
+   * alone. `name` names each copy; it defaults to the file's saved name
+   * (`fileName`, else `name`). Never rejects. Set when the source has
+   * `copyFile`.
    */
   copyEntries:
     | ((
@@ -872,7 +874,7 @@ export function useObjectList<TItem>(
           await copyFile({
             item: entry.item,
             parent: destination,
-            name: copyOptions.name?.(entry) ?? entry.name,
+            name: copyOptions.name?.(entry) ?? fileNameOf(entry),
           });
           copied.push(entry);
         } catch (err) {

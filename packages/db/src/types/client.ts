@@ -375,8 +375,8 @@ export type DbObjectSource<TClientAttributes = never> = {
   }) => Promise<void>;
   /**
    * Copies a file into `parent` under `name`, through `api.copy`, to the
-   * file's route. Set when the `copy` option is. With `folders` off, every
-   * copy goes to the root.
+   * file's route. Set when the `copy` option is. With `folders` off, the
+   * copy goes to the file's own folder.
    */
   copyFile?: (input: {
     item: DbClientObject<TClientAttributes>;

@@ -1103,7 +1103,7 @@ export type Translations = {
   "Close search(object list)": string;
   "Close(dialog button)": string;
   'Copied "{name}" to "{folder}"(object list copy)': string;
-  'Copied {count} items to "{folder}"(object list copy)': string;
+  'Copied {count} files to "{folder}"(object list copy)': string;
   "Copied(share link dialog)": string;
   'Copy "{name}"(object list copy)': string;
   "Copy here(object list copy)": string;
@@ -1117,7 +1117,7 @@ export type Translations = {
   "Could not copy link(object list menu)": string;
   "Could not copy the link(share link dialog)": string;
   "Could not copy the link. Select it and copy it yourself.(share link dialog)": string;
-  "Could not copy {count} items(object list copy)": string;
+  "Could not copy {count} files(object list copy)": string;
   "Could not create link(object list menu)": string;
   'Could not delete "{name}"(toast)': string;
   "Could not delete {count} files(toast)": string;

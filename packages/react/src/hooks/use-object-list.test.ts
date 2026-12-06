@@ -1120,6 +1120,29 @@ describe("useObjectList", () => {
       hook.unmount();
     });
 
+    it("names a copy after the saved file name, not the title", async () => {
+      const query = mockQuery().mockResolvedValue(page(["a"]));
+      const copyFile = vi.fn(async () => undefined);
+      const hook = renderHook(() =>
+        useList({
+          query,
+          copyFile,
+          getFile: () => ({ name: "Q4 report", fileName: "q4.pdf" }),
+        }),
+      );
+      await flush();
+      const [a] = hook.current.entries;
+      if (!a) throw new Error("Missing entries");
+
+      await act(async () => {
+        await hook.current.copyEntries?.([a], null);
+      });
+      expect(copyFile).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "q4.pdf" }),
+      );
+      hook.unmount();
+    });
+
     it("keeps each file's name by default and reports the copies that fail", async () => {
       const query = mockQuery().mockResolvedValue(page(["a", "b"]));
       const denied = s3Error("QUOTA_EXCEEDED", { limit: "files" });

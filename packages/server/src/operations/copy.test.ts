@@ -1,8 +1,10 @@
 import {
+  AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
   CopyObjectCommand,
   CreateMultipartUploadCommand,
   HeadObjectCommand,
+  S3ServiceException,
   UploadPartCopyCommand,
 } from "@aws-sdk/client-s3";
 import {
@@ -710,8 +712,12 @@ describe("copyObject in parts", () => {
     expect(s3.uploads.size).toBe(0);
   });
 
-  it("refuses a source over 5 TiB", async () => {
-    const { s3, config } = setup();
+  it("refuses a source over 5 TiB before any upload hook", async () => {
+    const guard = vi.fn();
+    const object = vi.fn();
+    const { s3, config } = setup({
+      uploads: { upload: { object, guard: [{ hook: guard }] } },
+    });
     const size = 5 * 1024 ** 4 + 1;
     s3.send.mockImplementationOnce(async () => ({
       ContentLength: size,
@@ -723,6 +729,50 @@ describe("copyObject in parts", () => {
       params: { size },
     });
     expect(commandsOf(s3, CreateMultipartUploadCommand)).toEqual([]);
+    expect(object).not.toHaveBeenCalled();
+    expect(guard).not.toHaveBeenCalled();
+  });
+
+  it("returns CONFLICT when the upload was aborted under the copy", async () => {
+    const { s3, config } = setupBig();
+    const send = s3.send.getMockImplementation();
+    s3.send.mockImplementation(async (command, options) => {
+      if (command instanceof CompleteMultipartUploadCommand) {
+        throw new S3ServiceException({
+          name: "NoSuchUpload",
+          $fault: "client",
+          $metadata: { httpStatusCode: 404 },
+          message: "NoSuchUpload",
+        });
+      }
+      return send?.(command, options);
+    });
+    await expect(copyObject(config, big)).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+  });
+
+  it("aborts the upload only after every part request settles", async () => {
+    const { s3, config } = setupBig();
+    const send = s3.send.getMockImplementation();
+    const events: string[] = [];
+    s3.send.mockImplementation(async (command, options) => {
+      if (command instanceof UploadPartCopyCommand) {
+        if (command.input.PartNumber === 1) {
+          events.push("part 1 failed");
+          throw new Error("part 1 failed");
+        }
+        // A slow part that S3 finishes even after its request was aborted.
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        events.push(`part ${command.input.PartNumber} settled`);
+        return send?.(command, options);
+      }
+      if (command instanceof AbortMultipartUploadCommand) events.push("abort");
+      return send?.(command, options);
+    });
+    await expect(copyObject(config, big)).rejects.toBeDefined();
+    expect(events).toEqual(["part 1 failed", "part 2 settled", "abort"]);
+    expect(s3.uploads.size).toBe(0);
   });
 });
 

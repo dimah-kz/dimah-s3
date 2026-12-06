@@ -1791,7 +1791,34 @@ describe("ObjectList", () => {
         toastTitles().map((title) =>
           typeof title === "string" ? plain(title) : title,
         ),
-      ).toEqual(['Copied 2 items to "docs"']);
+      ).toEqual(['Copied 2 files to "docs"']);
+    });
+
+    it("names a copy after the saved file name of a titled row", async () => {
+      vi.spyOn(toast, "add").mockReturnValue("toast");
+      const user = userEvent.setup();
+      const items = [
+        {
+          key: "q4.pdf",
+          name: "Q4 report",
+          fileName: "q4.pdf",
+          size: 100,
+          folder: null,
+        },
+      ];
+      const copyFile = copyFileIn(items);
+      renderList({ items, source: { copyFile } });
+      await settle();
+
+      const menu = await openMenu("Q4 report");
+      await user.click(
+        within(menu).getByRole("menuitem", { name: "Make a copy" }),
+      );
+      await settle();
+
+      expect(copyFile).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "q4 (copy).pdf" }),
+      );
     });
 
     it("reports a copy the source refuses", async () => {

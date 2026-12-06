@@ -353,7 +353,8 @@ When the source has `copyFile`, file menus have **Make a copy** and
 **Copy to…**, and the selection bar has **Copy**. Make a copy puts the copy
 beside the file, as "report (copy).pdf". Copy to opens the same folder dialog
 as Move: choose any folder, the file's own too, then **Copy here**. A copy
-into another folder keeps the file's name.
+into another folder keeps the file's name. A copy is named from the stored
+file name (`fileName`), not a [title](#titles-and-file-names).
 
 ```tsx
 const list = useObjectList({

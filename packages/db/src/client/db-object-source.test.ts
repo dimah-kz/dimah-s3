@@ -471,18 +471,31 @@ describe("dbObjectSource folders", () => {
     ]);
   });
 
-  it("copies to the root with folders: false, and not without copy", async () => {
+  it("copies into the file's own folder with folders: false, and not without copy", async () => {
     const copy = vi.fn<NonNullable<S3Api["copy"]>>();
     const flat = dbObjectSource(
       { listObjects: listObjectsReturning() },
       { folders: false, copy },
     );
     await flat.copyFile?.({ item: row(), parent: "folder-2", name: "a.md" });
-
-    expect(copy).toHaveBeenCalledWith({
-      source: { route: "docs", key: row().key },
-      name: "a.md",
+    await flat.copyFile?.({
+      item: row({ folderId: "folder-7" }),
+      parent: null,
+      name: "b.md",
     });
+
+    expect(copy.mock.calls.map(([payload]) => payload)).toEqual([
+      {
+        source: { route: "docs", key: row().key },
+        name: "a.md",
+        clientMetadata: { folderId: "" },
+      },
+      {
+        source: { route: "docs", key: row().key },
+        name: "b.md",
+        clientMetadata: { folderId: "folder-7" },
+      },
+    ]);
     expect(
       dbObjectSource({ listObjects: listObjectsReturning() }).copyFile,
     ).toBeUndefined();

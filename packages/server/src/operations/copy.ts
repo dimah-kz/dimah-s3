@@ -152,6 +152,13 @@ export function copyObject(
     };
     const { object: sourceObject } = copied;
 
+    // Over 5 TiB is `FILE_TOO_LARGE`, before any hook of the destination.
+    const layout =
+      opened.route.upload.multipart.enabled &&
+      sourceObject.size > copyLimits.singleMax
+        ? partLayout(sourceObject.size, copyLimits.partSize)
+        : null;
+
     const target = await prepareUploadTarget(
       config,
       opened,
@@ -177,12 +184,7 @@ export function copyObject(
     const expiresAt = copyExpiresAt(sourceObject.size);
 
     let uploadId: string | undefined;
-    if (
-      route.upload.multipart.enabled &&
-      sourceObject.size > copyLimits.singleMax
-    ) {
-      // Over 5 TiB is `FILE_TOO_LARGE`.
-      const layout = partLayout(sourceObject.size, copyLimits.partSize);
+    if (layout) {
       uploadId = await createCopyUpload(route.client, target, signal);
       try {
         await runLifecycle(route.upload.onStart, {
@@ -344,37 +346,47 @@ async function copyParts(
         }
         parts.push({ PartNumber: partNumber, ETag: CopyPartResult.ETag });
       } catch (error) {
+        // The first failure is the reason; the parts it stops add nothing.
         stop.abort(error);
-        throw error;
+        return;
       }
     }
   };
 
   try {
+    // Every part request settles before the caller aborts the upload, so
+    // no part lands after the abort.
     const workers = Math.min(copyLimits.concurrency, layout.partCount);
-    await Promise.all(Array.from({ length: workers }, copyNext));
+    await Promise.allSettled(Array.from({ length: workers }, copyNext));
   } finally {
     signal.removeEventListener("abort", onAbort);
   }
-  // A disconnect between two parts ends the loops without a throw.
+  // The first failed part, or a disconnect.
   stop.signal.throwIfAborted();
   return parts.sort((a, b) => (a.PartNumber ?? 0) - (b.PartNumber ?? 0));
 }
 
 /**
- * What a failed write of the copy returns: a source that changed is
- * `CONFLICT`, and a source (or an upload) that is gone is
- * `OBJECT_NOT_FOUND`. Anything else is thrown as it is.
+ * What a failed write of the copy returns: a source that changed, or an
+ * upload aborted under the copy (by purge, after its deadline), is
+ * `CONFLICT`, and a source that is gone is `OBJECT_NOT_FOUND`. Anything
+ * else is thrown as it is.
  */
 function copyError(error: unknown): unknown {
   if (isAPIError(error)) return error;
-  if (isAwsPreconditionFailed(error)) {
+  if (isAwsPreconditionFailed(error) || isNoSuchUpload(error)) {
     return s3Error("CONFLICT", undefined, { cause: error });
   }
   if (isAwsNotFound(error)) {
     return s3Error("OBJECT_NOT_FOUND", undefined, { cause: error });
   }
   return error;
+}
+
+/** S3 no longer has the multipart upload: it was aborted or completed. */
+function isNoSuchUpload(error: unknown): boolean {
+  const { name, Code } = (error ?? {}) as { name?: unknown; Code?: unknown };
+  return name === "NoSuchUpload" || Code === "NoSuchUpload";
 }
 
 /**

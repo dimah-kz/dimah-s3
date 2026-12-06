@@ -200,10 +200,11 @@ export function dbObjectSource<TClientAttributes = never>(
       await copy({
         source: { route: item.route as S3RouteName, key: item.key },
         name,
-        // The new row goes into this folder, as an upload's does.
-        ...(folders && {
-          clientMetadata: { [DB_FOLDER_ID_KEY]: parent ?? "" },
-        }),
+        // The new row goes into this folder, as an upload's does. A flat
+        // list has no folder to pick: the copy stays in the file's own.
+        clientMetadata: {
+          [DB_FOLDER_ID_KEY]: (folders ? parent : item.folderId) ?? "",
+        },
       });
     };
   }
