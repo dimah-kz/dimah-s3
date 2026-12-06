@@ -1,5 +1,6 @@
 import { s3Error, S3_API_ROUTES } from "@dimah-s3/core";
 import {
+  copyBodySchema,
   ticketBodySchema,
   deleteManyBodySchema,
   deleteQuerySchema,
@@ -11,6 +12,7 @@ import {
 } from "@dimah-s3/core/schema";
 import type { Endpoint } from "better-call";
 import { confirmUpload } from "@/operations/confirm";
+import { copyObject } from "@/operations/copy";
 import { deleteStoredObject } from "@/operations/delete";
 import { deleteManyObjects } from "@/operations/delete-many";
 import { presignDownload } from "@/operations/download";
@@ -114,6 +116,15 @@ export const coreEndpoints = {
     (ctx) => {
       const { config, options } = call(ctx.context);
       return deleteManyObjects(config, ctx.body, options);
+    },
+  ),
+
+  copy: createCoreEndpoint(
+    S3_API_ROUTES.copy,
+    { method: "POST", body: copyBodySchema },
+    (ctx) => {
+      const { config, options } = call(ctx.context);
+      return copyObject(config, ctx.body, options);
     },
   ),
 

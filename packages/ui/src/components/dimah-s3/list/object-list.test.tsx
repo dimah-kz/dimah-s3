@@ -187,6 +187,7 @@ type RenderOptions = {
     | "renameFolder"
     | "moveFile"
     | "moveFolder"
+    | "copyFile"
     | "deleteFolder"
   >;
   limits?: { maxBytes?: number; maxFiles?: number };
@@ -1661,6 +1662,209 @@ describe("ObjectList", () => {
       const menu = await openMenu("a.txt");
       expect(
         within(menu).queryByRole("menuitem", { name: "Move to…" }),
+      ).toBeNull();
+    });
+  });
+
+  describe("copy", () => {
+    /** A source copy that adds a record under a new key. */
+    function copyFileIn(items: Item[]) {
+      return vi.fn(
+        async ({
+          item,
+          parent,
+          name,
+        }: {
+          item: Item;
+          parent: string | null;
+          name: string;
+        }) => {
+          items.push({
+            ...item,
+            key: `${parent ?? ""}/${name}#${items.length}`,
+            name,
+            folder: parent,
+          });
+        },
+      );
+    }
+
+    it("makes a copy beside the file, named as a copy", async () => {
+      vi.spyOn(toast, "add").mockReturnValue("toast");
+      const user = userEvent.setup();
+      const items = initialItems();
+      const copyFile = copyFileIn(items);
+      renderList({ items, source: { copyFile } });
+      await settle();
+
+      const menu = await openMenu("a.txt");
+      await user.click(
+        within(menu).getByRole("menuitem", { name: "Make a copy" }),
+      );
+      await settle();
+
+      expect(copyFile).toHaveBeenCalledWith({
+        item: expect.objectContaining({ key: "a.txt" }),
+        parent: null,
+        name: "a (copy).txt",
+      });
+      // The original stays, and the copy appears after the reload.
+      expect(entry("a.txt")).toBeTruthy();
+      expect(entry("a (copy).txt")).toBeTruthy();
+      expect(
+        toastTitles().map((title) =>
+          typeof title === "string" ? plain(title) : title,
+        ),
+      ).toEqual(['Made a copy of "a.txt"']);
+    });
+
+    it("copies a file into another folder with Copy to, keeping its name", async () => {
+      vi.spyOn(toast, "add").mockReturnValue("toast");
+      const user = userEvent.setup();
+      const items = initialItems();
+      const copyFile = copyFileIn(items);
+      renderList({ items, source: { copyFile } });
+      await settle();
+
+      const menu = await openMenu("a.txt");
+      await user.click(
+        within(menu).getByRole("menuitem", { name: "Copy to…" }),
+      );
+      const dialog = await screen.findByRole("dialog", {
+        name: named('Copy "a.txt"'),
+      });
+      await settle();
+      expect(dialog.getAttribute("data-mode")).toBe("copy");
+      // A copy may stay where the file is.
+      expect(
+        within(dialog)
+          .getByRole("button", { name: "Copy here" })
+          .getAttribute("aria-disabled"),
+      ).not.toBe("true");
+
+      await user.click(within(dialog).getByRole("button", { name: "docs" }));
+      await settle();
+      await user.click(
+        within(dialog).getByRole("button", { name: "Copy here" }),
+      );
+      await settle();
+
+      expect(copyFile).toHaveBeenCalledWith({
+        item: expect.objectContaining({ key: "a.txt" }),
+        parent: "docs",
+        name: "a.txt",
+      });
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(entry("a.txt")).toBeTruthy();
+      expect(
+        toastTitles().map((title) =>
+          typeof title === "string" ? plain(title) : title,
+        ),
+      ).toEqual(['Copied "a.txt" to "docs"']);
+    });
+
+    it("copies the selected files from the selection bar, leaving folders out", async () => {
+      vi.spyOn(toast, "add").mockReturnValue("toast");
+      const user = userEvent.setup();
+      const items = initialItems();
+      const copyFile = copyFileIn(items);
+      renderList({ items, source: { copyFile }, selectFolders: true });
+      await settle();
+
+      await user.click(screen.getByRole("checkbox", { name: "Select docs" }));
+      await user.click(screen.getByRole("checkbox", { name: "Select a.txt" }));
+      await user.click(screen.getByRole("checkbox", { name: "Select b.txt" }));
+      await user.click(screen.getByRole("button", { name: "Copy" }));
+      const dialog = await screen.findByRole("dialog", {
+        name: "Copy 2 files",
+      });
+      await settle();
+      await user.click(within(dialog).getByRole("button", { name: "docs" }));
+      await settle();
+      await user.click(
+        within(dialog).getByRole("button", { name: "Copy here" }),
+      );
+      await settle();
+
+      expect(copyFile).toHaveBeenCalledTimes(2);
+      expect(
+        toastTitles().map((title) =>
+          typeof title === "string" ? plain(title) : title,
+        ),
+      ).toEqual(['Copied 2 files to "docs"']);
+    });
+
+    it("names a copy after the saved file name of a titled row", async () => {
+      vi.spyOn(toast, "add").mockReturnValue("toast");
+      const user = userEvent.setup();
+      const items = [
+        {
+          key: "q4.pdf",
+          name: "Q4 report",
+          fileName: "q4.pdf",
+          size: 100,
+          folder: null,
+        },
+      ];
+      const copyFile = copyFileIn(items);
+      renderList({ items, source: { copyFile } });
+      await settle();
+
+      const menu = await openMenu("Q4 report");
+      await user.click(
+        within(menu).getByRole("menuitem", { name: "Make a copy" }),
+      );
+      await settle();
+
+      expect(copyFile).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "q4 (copy).pdf" }),
+      );
+    });
+
+    it("reports a copy the source refuses", async () => {
+      vi.spyOn(toast, "add").mockReturnValue("toast");
+      const user = userEvent.setup();
+      const copyFile = vi
+        .fn()
+        .mockRejectedValue(s3Error("QUOTA_EXCEEDED", { limit: "files" }));
+      renderList({ source: { copyFile } });
+      await settle();
+
+      const menu = await openMenu("a.txt");
+      await user.click(
+        within(menu).getByRole("menuitem", { name: "Make a copy" }),
+      );
+      await settle();
+
+      expect(
+        toastTitles().map((title) =>
+          typeof title === "string" ? plain(title) : title,
+        ),
+      ).toEqual(['Could not copy "a.txt"']);
+    });
+
+    it("has no copy actions without copyFile on the source", async () => {
+      renderList({ selectFolders: true });
+      await settle();
+
+      const menu = await openMenu("a.txt");
+      expect(
+        within(menu).queryByRole("menuitem", { name: "Make a copy" }),
+      ).toBeNull();
+      expect(
+        within(menu).queryByRole("menuitem", { name: "Copy to…" }),
+      ).toBeNull();
+    });
+
+    it("offers no copy on folder rows", async () => {
+      const copyFile = vi.fn(async () => undefined);
+      const moveFolder = vi.fn(async () => undefined);
+      renderList({ source: { copyFile, moveFolder } });
+      await settle();
+
+      const menu = await openMenu("docs");
+      expect(
+        within(menu).queryByRole("menuitem", { name: "Copy to…" }),
       ).toBeNull();
     });
   });

@@ -164,6 +164,8 @@ export function useFormatError(): (error: unknown) => string {
               return t("Deleting is disabled", { note: "API error" });
             case "multipart":
               return t("Large uploads are disabled", { note: "API error" });
+            case "copy":
+              return t("Copying is disabled", { note: "API error" });
             case "proxy":
               return t("Streaming downloads are disabled", {
                 note: "API error",

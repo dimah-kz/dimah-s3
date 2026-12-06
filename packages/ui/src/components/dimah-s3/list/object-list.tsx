@@ -412,7 +412,22 @@ export function ObjectList<TItem>({
       const movable = entries.filter((entry) => current.canMove(entry));
       if (movable.length === 0) return;
       setMoveRequest({
+        mode: "move",
         entries: movable,
+        trigger: options.trigger ?? focusedElement(),
+      });
+    },
+    [],
+  );
+  const startCopy = useCallback<ObjectListContextValue<TItem>["startCopy"]>(
+    (entries, options = {}) => {
+      const current = latestRef.current.list;
+      if (!current.copyEntries) return;
+      const files = entries.filter((entry) => current.canCopy(entry));
+      if (files.length === 0) return;
+      setMoveRequest({
+        mode: "copy",
+        entries: files,
         trigger: options.trigger ?? focusedElement(),
       });
     },
@@ -523,6 +538,7 @@ export function ObjectList<TItem>({
       startRename,
       revealEntry,
       startMove,
+      startCopy,
     }),
     [
       announce,
@@ -534,6 +550,7 @@ export function ObjectList<TItem>({
       selection,
       setView,
       share,
+      startCopy,
       startMove,
       startNewFolder,
       startRename,
@@ -607,6 +624,7 @@ export function ObjectList<TItem>({
   const renameFolder = list.renameFolder != null;
   const moveFile = list.canMove("file");
   const moveFolder = list.canMove("folder");
+  const copyFile = list.canCopy("file");
   const thumbnailRoute = thumbnails?.route;
   const thumbnailApi = thumbnails?.api;
   const thumbnailSource = useMemo<ObjectListThumbnails | null>(
@@ -638,6 +656,7 @@ export function ObjectList<TItem>({
       renameFolder,
       moveFile,
       moveFolder,
+      copyFile,
       thumbnails: thumbnailSource,
       search: shownSearch,
       open,
@@ -649,6 +668,7 @@ export function ObjectList<TItem>({
       endRename,
       revealEntry,
       startMove,
+      startCopy,
       renderActions,
       renderDescription,
       renderMeta,
@@ -658,6 +678,7 @@ export function ObjectList<TItem>({
       canDeleteFolders,
       canDownload,
       canShare,
+      copyFile,
       endRename,
       folderDropTarget,
       folderUploads,
@@ -675,6 +696,7 @@ export function ObjectList<TItem>({
       revealEntry,
       selectableKeys,
       shownSearch,
+      startCopy,
       startMove,
       startRename,
       store,
@@ -777,7 +799,7 @@ export function ObjectList<TItem>({
           store={store}
         />
       ) : null}
-      {list.moveEntries ? (
+      {list.moveEntries || list.copyEntries ? (
         <ObjectListMoveDialog
           request={moveRequest}
           onClose={closeMove}

@@ -11,6 +11,6 @@
     "Create the S3Client with requestChecksumCalculation: \"WHEN_REQUIRED\". The SDK default breaks presigned uploads.",
     "Read the stored size and type in onConfirmed, which comes from HeadObject. Do not trust the size or type the browser declared.",
     "Reject a caller in a guard by throwing s3Error(\"UNAUTHORIZED\") or another S3_ERROR_CODES code.",
-    "Use @aws-sdk/client-s3 directly for list, copy, tagging, and other S3 operations that dimah-s3 does not cover."
+    "Use @aws-sdk/client-s3 directly for list, tagging, and other S3 operations that dimah-s3 does not cover."
   ]
 }

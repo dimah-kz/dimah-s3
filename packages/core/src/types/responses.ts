@@ -1,5 +1,6 @@
 import type { S3ErrorShape } from "@/error-codes";
 import type {
+  CopyPayload,
   DeleteManyPayload,
   DeletePayload,
   DownloadPayload,
@@ -56,6 +57,9 @@ export type ConfirmedObjectResponse = {
 
 /** Response from {@link S3Api.confirm}. */
 export type UploadConfirmResponse = ConfirmedObjectResponse;
+
+/** Response from {@link S3Api.copy}: the copy, verified like an upload. */
+export type CopyResponse = ConfirmedObjectResponse;
 
 type UploadPresignBase = {
   /** S3 object key. */
@@ -203,6 +207,12 @@ export type S3Api<O = S3RequestOptions> = {
     payload: DeleteManyPayload,
     options?: O,
   ): Promise<DeleteManyResponse>;
+  /**
+   * Copies a stored object into a route that takes copies. `createS3Client`
+   * and `s3.api` always have it. A custom backend may leave it out; the
+   * object list then offers no copy actions.
+   */
+  copy?(payload: CopyPayload, options?: O): Promise<CopyResponse>;
   multipart: {
     init(
       payload: MultipartInitPayload,

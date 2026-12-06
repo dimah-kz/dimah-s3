@@ -360,6 +360,7 @@ function useEntryParts<TItem>({
   const folder = entry.kind === "folder";
   const canRename = folder ? scope.renameFolder : scope.renameFile;
   const canMove = folder ? scope.moveFolder : scope.moveFile;
+  const canCopy = !folder && scope.copyFile;
   const opens = folder || scope.opensFiles;
   // Folders take dropped files only when the source can place them there.
   const takesUploads = folder && scope.folderUploads;
@@ -369,6 +370,7 @@ function useEntryParts<TItem>({
     location != null ||
     canRename ||
     canMove ||
+    canCopy ||
     (folder
       ? takesUploads || scope.deleteFolder
       : scope.download || scope.share || scope.delete);

@@ -18,6 +18,8 @@ import { useTranslations } from "@fuma-translate/react";
 import { cn } from "cn";
 import {
   CloudUpload,
+  CopyIcon,
+  CopyPlusIcon,
   DownloadIcon,
   FolderInputIcon,
   FolderOpenIcon,
@@ -44,6 +46,10 @@ import {
 } from "@/components/dimah-s3/list/object-list-context";
 import { useObjectListDeleteRequest } from "@/components/dimah-s3/list/object-list-delete";
 import { useObjectListFeedback } from "@/components/dimah-s3/list/object-list-feedback";
+import {
+  entryHolder,
+  useObjectListCopy,
+} from "@/components/dimah-s3/list/object-list-move";
 import { useShareExpiryLabel } from "@/hooks/use-share-expiry-label";
 import { folderUploadCall } from "@/lib/folder-upload";
 
@@ -102,7 +108,9 @@ export type ObjectListEntryMenuProps = {
  * Overflow menu for one entry.
  *
  * - Files: Download, Copy link, Rename when the source has `renameFile`,
- *   Move to when it has `moveFile`, your actions, Delete.
+ *   Make a copy and Copy to when it has `copyFile`, Move to when it has
+ *   `moveFile`, your actions, Delete. Make a copy puts the copy beside the
+ *   file, named "name (copy)".
  * - Folders: Upload to this folder (the keyboard path to a folder drop),
  *   Rename when the source has `renameFolder`, Move to when it has
  *   `moveFolder`, your actions, then Delete when the list has `delete` and
@@ -160,6 +168,7 @@ export function ObjectListEntryMenu({
     move:
       entry != null &&
       (entry.kind === "file" ? scope?.moveFile : scope?.moveFolder) === true,
+    copy: file != null && scope?.copyFile === true,
     extra: (actions?.length ?? 0) > 0 || children != null,
     delete: folder
       ? scope?.deleteFolder === true
@@ -288,6 +297,7 @@ type MenuRows = {
   link: boolean;
   rename: boolean;
   move: boolean;
+  copy: boolean;
   extra: boolean;
   delete: boolean;
 };
@@ -349,8 +359,11 @@ function ItemMenuItems({
       ? () => context.revealEntry(entry)
       : null;
   const canMove = rows.move && context != null && entry != null;
+  const canCopy = rows.copy && context != null && entry != null;
+  // Beside the file: a search result has to say where it lives.
+  const canCopyHere = canCopy && entryHolder(entry, context.list) !== undefined;
   const showMain =
-    uploadToFolder != null || showTransfer || canRename || canMove;
+    uploadToFolder != null || showTransfer || canRename || canMove || canCopy;
 
   return (
     <>
@@ -402,6 +415,7 @@ function ItemMenuItems({
               {t("Rename", { note: "object list menu" })}
             </DropdownMenuItem>
           ) : null}
+          {canCopyHere ? <MakeCopyItem /> : null}
           {canMove ? (
             <DropdownMenuItem
               onClick={() => {
@@ -412,6 +426,18 @@ function ItemMenuItems({
             >
               <FolderInputIcon />
               {t("Move to…", { note: "object list menu" })}
+            </DropdownMenuItem>
+          ) : null}
+          {canCopy ? (
+            <DropdownMenuItem
+              onClick={() => {
+                if (entry) {
+                  context?.startCopy([entry], { trigger: triggerRef.current });
+                }
+              }}
+            >
+              <CopyIcon />
+              {t("Copy to…", { note: "object list menu" })}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuGroup>
@@ -451,6 +477,27 @@ function ItemMenuItems({
         </DropdownMenuGroup>
       ) : null}
     </>
+  );
+}
+
+/**
+ * Copies this row's file beside it, named "name (copy)". The list reloads
+ * with the copy, and a toast or the live region says how it went.
+ */
+function MakeCopyItem() {
+  const t = useTranslations();
+  const entry = useObjectListEntry();
+  const copy = useObjectListCopy();
+
+  return (
+    <DropdownMenuItem
+      onClick={() => {
+        if (entry) void copy([entry]);
+      }}
+    >
+      <CopyPlusIcon />
+      {t("Make a copy", { note: "object list menu" })}
+    </DropdownMenuItem>
   );
 }
 

@@ -45,6 +45,7 @@ function catalogEntry(route: ResolvedRoute): RouteCatalogEntry {
             : {}),
           multipart: upload.multipart.enabled,
           checksum: upload.checksum,
+          copy: upload.copy,
         }
       : { enabled: false },
     download: isEnabled(download)

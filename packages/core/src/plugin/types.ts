@@ -202,6 +202,7 @@ export const RESERVED_CLIENT_KEYS = [
   "catalog",
   "delete",
   "deleteMany",
+  "copy",
   "multipart",
   "$ERROR_CODES",
   "$fetch",

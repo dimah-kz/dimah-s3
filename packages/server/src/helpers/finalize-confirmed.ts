@@ -15,6 +15,7 @@ import { readObjectMetadata } from "@/helpers/object-meta";
 import { assertStoredKey } from "@/helpers/resolve-target";
 import { assertObjectContent } from "@/helpers/sniff-object";
 import type {
+  CopySource,
   ObjectContext,
   UploadFile,
   UploadKind,
@@ -34,17 +35,19 @@ export type FinalizeConfirmedInput = {
   uploadToken: string;
   /** Multipart only. */
   uploadId?: string;
-  /** File declared at presign, multipart init or `s3.put`. */
+  /** File declared at presign, multipart init, `s3.put` or a copy. */
   file: UploadFile;
   /** Effective ACL written at presign, multipart init or `s3.put`. */
   acl: S3ObjectAcl;
   /** HeadObject of the uploaded key. */
   head: HeadObjectCommandOutput;
+  /** The object a copy read. Copy only. */
+  source?: CopySource;
 };
 
 /**
- * Finishes an upload once its object is in S3: confirm, multipart complete
- * and `s3.put`.
+ * Finishes an upload once its object is in S3: confirm, multipart complete,
+ * `s3.put` and a copy.
  *
  * 1. The object must carry this upload's marker. Otherwise the key holds
  *    another upload's object, so the call fails with `OBJECT_NOT_FOUND` and
@@ -55,7 +58,7 @@ export type FinalizeConfirmedInput = {
  * 3. With `verifyContent`, the first bytes must match the type (for an
  *    untyped object, the type its name gives on download).
  * 4. `upload.confirmGuard` runs with the verified `object`, except for
- *    `s3.put`.
+ *    `s3.put` and a copy, whose bytes the server wrote.
  * 5. `upload.onConfirmed` runs: plugins first, then the user hook.
  *
  * A rejection (a `4xx` `APIError`) in steps 2 to 4, or from a plugin
@@ -108,6 +111,7 @@ export async function finalizeConfirmed(
     file: input.file,
     acl: input.acl,
     object,
+    ...(input.source ? { source: input.source } : {}),
     ...(previousKey !== undefined ? { previousKey } : {}),
   };
   const hooks = route.upload.onConfirmed;
@@ -138,7 +142,7 @@ export async function finalizeConfirmed(
 }
 
 /** The object as HeadObject reports it, with decoded user metadata. */
-function verifiedObject(
+export function verifiedObject(
   head: HeadObjectCommandOutput,
   key: string,
   metadata: Record<string, string>,
@@ -177,7 +181,8 @@ async function verifyUpload(
       name: object.name,
     });
   }
-  if (kind !== "server") {
+  // The server wrote the bytes of `s3.put` and a copy itself.
+  if (kind !== "server" && kind !== "copy") {
     await runGuards(route.upload.confirmGuard, {
       ...context,
       kind,
@@ -214,6 +219,7 @@ async function runRejected(
         uploadId: input.uploadId,
         file: input.file,
         acl: input.acl,
+        ...(input.source ? { source: input.source } : {}),
         error,
       });
     } catch (hookError) {

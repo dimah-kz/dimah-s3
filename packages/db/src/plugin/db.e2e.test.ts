@@ -2,6 +2,8 @@ import { route, s3Error, type GuardContext } from "@dimah-s3/server";
 import { createTestInstance } from "@dimah-s3/server/testing";
 import { describe, expect, it, vi } from "vitest";
 import { dbClient } from "@/client/db-client";
+import { dbObjectSource } from "@/client/db-object-source";
+import { DB_FOLDER_ID_KEY } from "@/constants";
 import { memoryDbClient } from "@/test/fakes";
 import type { DbPluginOptions } from "@/types/plugin";
 import { db } from "./db";
@@ -231,6 +233,129 @@ describe("db() through the test kit", () => {
       client.db.listObjects({ folderId: "" }, asUser("1")),
     ).resolves.toMatchObject({
       folders: [expect.objectContaining({ name: "docs" })],
+    });
+  });
+});
+
+describe("copies through db()", () => {
+  /** A route that takes copies, with an optional file cap per scope. */
+  function copySetup(maxFiles?: number) {
+    return createTestInstance({
+      plugins: [
+        db({
+          client: memoryDbClient(),
+          resolveScope: ({ request }) => {
+            const user = request.headers.get("x-user");
+            return user ? `user:${user}` : null;
+          },
+          ...(maxFiles !== undefined && { quota: { maxFiles } }),
+        }),
+      ],
+      clientPlugins: [dbClient()],
+      routes: {
+        uploads: route({ upload: { copy: true }, download: true }),
+      },
+    });
+  }
+
+  it("records the copy as an active row in the folder it names", async () => {
+    const { client, upload, storage } = copySetup();
+    const { folder } = await client.db.createFolder(
+      { name: "copies" },
+      asUser("1"),
+    );
+    const { key } = await upload(
+      { route: "uploads", name: "a.txt", type: "text/plain", body: "hello" },
+      asUser("1"),
+    );
+
+    const copy = await client.copy(
+      {
+        source: { route: "uploads", key },
+        name: "a (copy).txt",
+        clientMetadata: { [DB_FOLDER_ID_KEY]: folder.id },
+      },
+      asUser("1"),
+    );
+    expect(copy.key).not.toBe(key);
+    expect(storage.get(copy.key)?.body).toEqual(storage.get(key)?.body);
+
+    const inFolder = await client.db.listObjects(
+      { folderId: folder.id },
+      asUser("1"),
+    );
+    expect(inFolder.objects).toEqual([
+      expect.objectContaining({
+        key: copy.key,
+        name: "a (copy).txt",
+        size: 5,
+        contentType: "text/plain",
+        folderId: folder.id,
+        status: "active",
+      }),
+    ]);
+    const atRoot = await client.db.listObjects({ folderId: "" }, asUser("1"));
+    expect(atRoot.objects).toEqual([expect.objectContaining({ key })]);
+  });
+
+  it("hides another scope's object from a copy", async () => {
+    const { client, upload, storage } = copySetup();
+    const { key } = await upload(
+      { route: "uploads", name: "a.txt", body: "hello" },
+      asUser("1"),
+    );
+    await expect(
+      client.copy({ source: { route: "uploads", key } }, asUser("2")),
+    ).rejects.toMatchObject({ code: "OBJECT_NOT_FOUND" });
+    expect(storage.objects.size).toBe(1);
+  });
+
+  it("counts a copy against the quota", async () => {
+    const { client, upload, storage } = copySetup(1);
+    const { key } = await upload(
+      { route: "uploads", name: "a.txt", body: "hello" },
+      asUser("1"),
+    );
+    await expect(
+      client.copy({ source: { route: "uploads", key } }, asUser("1")),
+    ).rejects.toMatchObject({
+      code: "QUOTA_EXCEEDED",
+      params: { limit: "files" },
+    });
+    expect(storage.objects.size).toBe(1);
+  });
+
+  it("copies through the list source's copyFile", async () => {
+    const { client, upload } = copySetup();
+    const { folder } = await client.db.createFolder(
+      { name: "copies" },
+      asUser("1"),
+    );
+    await upload(
+      { route: "uploads", name: "a.txt", body: "hello" },
+      asUser("1"),
+    );
+    const source = dbObjectSource(
+      {
+        listObjects: (input) => client.db.listObjects(input, asUser("1")),
+      },
+      { copy: (payload) => client.copy(payload, asUser("1")) },
+    );
+    const page = await source.query({
+      parent: null,
+      cursor: null,
+      sort: null,
+      search: "",
+      signal: new AbortController().signal,
+    });
+    const [item] = page.items;
+    if (!item || !source.copyFile) throw new Error("expected a copyable row");
+
+    await source.copyFile({ item, parent: folder.id, name: "b.txt" });
+    await expect(
+      client.db.listObjects({ folderId: folder.id }, asUser("1")),
+    ).resolves.toMatchObject({
+      objects: [expect.objectContaining({ name: "b.txt", size: 5 })],
     });
   });
 });

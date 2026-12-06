@@ -15,6 +15,11 @@ export const routeCatalogUploadSchema = z.discriminatedUnion("enabled", [
     multipart: z.boolean(),
     /** Every upload must send a SHA-256 checksum. */
     checksum: z.boolean(),
+    /**
+     * The route takes copies (`POST /copy`). The server always sends it;
+     * a backend without copies may leave it out.
+     */
+    copy: z.boolean().optional(),
   }),
   z.strictObject({ enabled: z.literal(false) }),
 ]);

@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { s3Error } from "@dimah-s3/core";
+import { s3Error, type S3Api } from "@dimah-s3/core";
 import {
   useDelete,
   useFetchDownload,
   useObjectList,
   useObjectListSelection,
+  useS3Api,
   useUpload,
   type ObjectListEntry,
   type ObjectListFolder,
@@ -388,12 +389,15 @@ type Catalog = ReturnType<typeof createCatalog>;
 
 /**
  * The list source. `memoryObjectSource` reads folders from the records, so
- * this adds the created folders that hold no file yet, renames, moves, and
- * deletes files and folders, uploads into the open folder or the folder a
- * file is dropped on, and makes later pages wait a moment so the next-page
- * spinner shows.
+ * this adds the created folders that hold no file yet, renames, moves,
+ * copies, and deletes files and folders, uploads into the open folder or the
+ * folder a file is dropped on, and makes later pages wait a moment so the
+ * next-page spinner shows.
  */
-function createSource(catalog: Catalog): ObjectListSource<LibraryFile> {
+function createSource(
+  catalog: Catalog,
+  api: S3Api,
+): ObjectListSource<LibraryFile> {
   const source = memoryObjectSource(catalog.files, {
     getId: (file) => file.id,
     getFile: (file) => ({
@@ -437,6 +441,22 @@ function createSource(catalog: Catalog): ObjectListSource<LibraryFile> {
     renameFolder: async ({ folder, name }) =>
       catalog.renameFolder(folder.id, name),
     moveFile: async ({ item, parent }) => catalog.moveFile(item.id, parent),
+    // The API stores the copy under a key of its own, as `POST /copy` does.
+    copyFile: async ({ item, parent, name }) => {
+      if (!api.copy) throw s3Error("FEATURE_DISABLED", { feature: "copy" });
+      const copy = await api.copy({
+        source: { route: "uploads", key: fileObjectKey(item) },
+        name,
+      });
+      catalog.add({
+        ...item,
+        id: copy.key,
+        key: copy.key,
+        name,
+        folder: parent,
+        updatedAt: copy.lastModified ?? new Date().toISOString(),
+      });
+    },
     moveFolder: async ({ folder, parent }) =>
       catalog.moveFolder(folder.id, parent),
     // `listFolderKeys` comes from `memoryObjectSource`.
@@ -469,7 +489,8 @@ function abortError() {
 
 export function ObjectListDemo() {
   const [catalog] = useState(createCatalog);
-  const [source] = useState(() => createSource(catalog));
+  const api = useS3Api();
+  const [source] = useState(() => createSource(catalog, api));
   const list = useObjectList(source);
   const selection = useObjectListSelection(list);
   const upload = useUpload({

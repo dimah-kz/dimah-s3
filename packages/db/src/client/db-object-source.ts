@@ -1,4 +1,4 @@
-import { s3Error } from "@dimah-s3/core";
+import { s3Error, type S3RouteName } from "@dimah-s3/core";
 import { DB_FOLDER_ID_KEY, DB_LIST_MAX_LIMIT } from "@/constants";
 import { isFolderName } from "@/folder-path";
 import type {
@@ -91,7 +91,8 @@ function locationsOf(
  * A folder delete lists the keys below it (`listFolderKeys`) for the list to
  * delete, then removes the emptied folders with `api.db.deleteFolder`. With
  * `folders: false`, the list is flat: file rename stays, and folder actions
- * do not.
+ * do not. With `copy` (your `api.copy`), Make a copy and Copy to copy a
+ * file through the server to its own route, into the folder the list picks.
  *
  * `search` runs on the server and ignores case and accents. With `folders`
  * on it is recursive: `searchScope: "folder"` looks in the open folder and
@@ -192,6 +193,21 @@ export function dbObjectSource<TClientAttributes = never>(
     },
   };
   if (searchBelow) source.searchScopes = ["folder", "all"];
+
+  const { copy } = options;
+  if (copy) {
+    source.copyFile = async ({ item, parent, name }) => {
+      await copy({
+        source: { route: item.route as S3RouteName, key: item.key },
+        name,
+        // The new row goes into this folder, as an upload's does. A flat
+        // list has no folder to pick: the copy stays in the file's own.
+        clientMetadata: {
+          [DB_FOLDER_ID_KEY]: (folders ? parent : item.folderId) ?? "",
+        },
+      });
+    };
+  }
 
   const updateObject = db.updateObject?.bind(db);
   if (updateObject) {

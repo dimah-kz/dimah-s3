@@ -1,4 +1,10 @@
 import {
+  CompleteMultipartUploadCommand,
+  CopyObjectCommand,
+  CreateMultipartUploadCommand,
+  UploadPartCopyCommand,
+} from "@aws-sdk/client-s3";
+import {
   defineClientPlugin,
   defineErrorCodes,
   isS3ErrorCode,
@@ -202,6 +208,111 @@ describe("createMemoryS3 and createTestClient", () => {
 
     await client.delete({ route: "uploads", key });
     expect(storage.get(key)).toBeUndefined();
+  });
+
+  it("copies an object as CopyObject does", async () => {
+    const storage = createMemoryS3();
+    const source = storage.seed("a/report ۱.txt", "hi", {
+      contentType: "text/plain",
+      cacheControl: "no-cache",
+      metadata: { owner: "u1" },
+    });
+    const copySource = `test-bucket/a/${encodeURIComponent("report ۱.txt")}`;
+
+    await storage.client.send(
+      new CopyObjectCommand({
+        Bucket: "test-bucket",
+        Key: "b/kept.txt",
+        CopySource: copySource,
+      }),
+    );
+    expect(storage.get("b/kept.txt")).toMatchObject({
+      body: source.body,
+      eTag: source.eTag,
+      contentType: "text/plain",
+      cacheControl: "no-cache",
+      metadata: { owner: "u1" },
+    });
+
+    await storage.client.send(
+      new CopyObjectCommand({
+        Bucket: "test-bucket",
+        Key: "b/replaced.txt",
+        CopySource: copySource,
+        CopySourceIfMatch: source.eTag,
+        MetadataDirective: "REPLACE",
+        ContentType: "text/markdown",
+        Metadata: { owner: "u2" },
+      }),
+    );
+    expect(storage.get("b/replaced.txt")).toMatchObject({
+      contentType: "text/markdown",
+      metadata: { owner: "u2" },
+    });
+    expect(storage.get("b/replaced.txt")?.cacheControl).toBeUndefined();
+
+    await expect(
+      storage.client.send(
+        new CopyObjectCommand({
+          Bucket: "test-bucket",
+          Key: "b/stale.txt",
+          CopySource: copySource,
+          CopySourceIfMatch: '"other"',
+        }),
+      ),
+    ).rejects.toMatchObject({ name: "PreconditionFailed" });
+    await expect(
+      storage.client.send(
+        new CopyObjectCommand({
+          Bucket: "test-bucket",
+          Key: "b/none.txt",
+          CopySource: "test-bucket/a/missing.txt",
+        }),
+      ),
+    ).rejects.toMatchObject({ name: "NoSuchKey" });
+  });
+
+  it("copies parts of an object as UploadPartCopy does", async () => {
+    const storage = createMemoryS3();
+    const source = storage.seed("a/big.bin", "0123456789");
+    const { UploadId } = await storage.client.send(
+      new CreateMultipartUploadCommand({
+        Bucket: "test-bucket",
+        Key: "b/big.bin",
+      }),
+    );
+    const copyPart = (PartNumber: number, CopySourceRange: string) =>
+      storage.client.send(
+        new UploadPartCopyCommand({
+          Bucket: "test-bucket",
+          Key: "b/big.bin",
+          UploadId,
+          PartNumber,
+          CopySource: "test-bucket/a/big.bin",
+          CopySourceRange,
+          CopySourceIfMatch: source.eTag,
+        }),
+      );
+
+    const first = await copyPart(1, "bytes=0-5");
+    const second = await copyPart(2, "bytes=6-9");
+    await expect(copyPart(3, "bytes=6-10")).rejects.toMatchObject({
+      name: "InvalidRange",
+    });
+    await storage.client.send(
+      new CompleteMultipartUploadCommand({
+        Bucket: "test-bucket",
+        Key: "b/big.bin",
+        UploadId,
+        MultipartUpload: {
+          Parts: [
+            { PartNumber: 1, ETag: first.CopyPartResult?.ETag },
+            { PartNumber: 2, ETag: second.CopyPartResult?.ETag },
+          ],
+        },
+      }),
+    );
+    expect(storage.get("b/big.bin")?.body).toEqual(source.body);
   });
 
   it("stores seeded objects under the default bucket", () => {

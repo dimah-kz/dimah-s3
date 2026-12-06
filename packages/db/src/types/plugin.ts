@@ -6,10 +6,12 @@ import type { StorageFolder, StorageObject } from "./storage-object";
 
 /**
  * What a scope is resolved for.
- * - `upload`: presign, multipart init, and `s3.put`
+ * - `upload`: presign, multipart init, `s3.put`, and the copy a copy
+ *   writes (`s3.api.copy`, `POST /copy`)
  * - `confirm`: confirm, and the confirm step of multipart complete
  * - `multipart`: part, list, abort, and complete
- * - `download`: presigned download and `GET /file`
+ * - `download`: presigned download, `GET /file`, and the object a copy
+ *   reads
  * - `delete`: delete, and each key of `deleteMany`
  * - `list`: `GET /db/objects`
  * - `read`: `GET /db/object`

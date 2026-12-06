@@ -100,7 +100,8 @@ The component never fetches. `source` decides where the rows come from:
 | `thumbnails` | Image thumbnails, signed as rows come into view                            |
 
 What the source can do turns on the rest: **New folder**, **Rename**,
-**Move to…**, and Delete on folders. See [Folders](#folders).
+**Move to…**, **Make a copy** and **Copy to…**, and Delete on folders. See
+[Folders](#folders).
 
 The list is the [`Upload`](/docs/ui/components/upload),
 [`Download`](/docs/ui/components/download), and
@@ -135,8 +136,9 @@ renders a header, the usage, the upload status, and the content.
 | `ObjectListSortMenu`              | Name, size, and date order, or your own fields                                          |
 | `ObjectListViewToggle`            | List and grid buttons                                                                   |
 | `ObjectListSelectAll`             | The select-all checkbox                                                                 |
-| `ObjectListSelectionBar`          | Count, your actions, Move, bulk delete, and Clear                                       |
+| `ObjectListSelectionBar`          | Count, your actions, Move, Copy, bulk delete, and Clear                                 |
 | `ObjectListBulkMove`              | Move, for a selection bar of your own                                                   |
+| `ObjectListBulkCopy`              | Copy, for a selection bar of your own                                                   |
 | `ObjectListBulkDelete`            | Bulk delete, for a selection bar of your own                                            |
 | `ObjectListNewFolder`             | New folder, when the source can create folders                                          |
 | `ObjectListUsage`                 | Catalog bytes and files, with a text-sized ring for the caps                            |
@@ -144,7 +146,7 @@ renders a header, the usage, the upload status, and the content.
 | `ObjectListUploadStatus`          | Upload progress and errors                                                              |
 | `ObjectListContent`               | Rows or tiles, the loading, error, and empty states, and the next page                  |
 | `ObjectListEmpty`                 | The empty state, with your own text or actions                                          |
-| `ObjectListEntryMenu`             | The menu of one entry: download, copy link, rename, move, delete                        |
+| `ObjectListEntryMenu`             | The menu of one entry: download, copy link, rename, copy, move, delete                  |
 | `ObjectListRow`, `ObjectListTile` | One entry, for `renderEntry`                                                            |
 
 Render the header's controls as its direct children, so the search and New
@@ -345,6 +347,28 @@ leave the open folder at once, and the list reloads. A folder cannot be
 opened in the dialog while it moves, so nothing moves into itself.
 `dbObjectSource` sets both.
 
+## Copy
+
+When the source has `copyFile`, file menus have **Make a copy** and
+**Copy to…**, and the selection bar has **Copy**. Make a copy puts the copy
+beside the file, as "report (copy).pdf". Copy to opens the same folder dialog
+as Move: choose any folder, the file's own too, then **Copy here**. A copy
+into another folder keeps the file's name. A copy is named from the stored
+file name (`fileName`), not a [title](#titles-and-file-names).
+
+```tsx
+const list = useObjectList({
+  ...dbObjectSource(api.db, { route: "files", copy: api.copy }),
+  queryKey: ["files"],
+});
+```
+
+Folders are not copied, and the originals stay. The list reloads with the
+copies, and a toast says how it went. With `dbObjectSource`, each copy runs
+on the server through the route's [copy hooks](/docs/server/hooks/copy), so
+the route needs `upload.copy`. With your own source, store the copy in
+`copyFile({ item, parent, name })`.
+
 ## Upload into folders
 
 With `upload`, the list takes drops and pastes into the open folder. For a
@@ -384,14 +408,15 @@ const list = useObjectList({
 - `dbObjectSource` lists, creates, and renames the folders `db()` stores.
 - Your own source returns folders from its query. Add `createFolder` to show
   **New folder**, `renameFile` or `renameFolder` to show **Rename**,
-  `moveFile` or `moveFolder` for [Move](#move), and `deleteFolder` for
-  [folder deletes](#delete). Renaming and moving keep the object key.
+  `moveFile` or `moveFolder` for [Move](#move), `copyFile` for
+  [Copy](#copy), and `deleteFolder` for [folder deletes](#delete). Renaming
+  and moving keep the object key.
 
 ## Entry menu
 
 `ObjectListEntryMenu` is the default trailing control, with **Download**,
-**Copy link**, **Rename**, **Move to…**, and **Delete** when the list can do
-them. Add your
+**Copy link**, **Rename**, **Make a copy**, **Move to…**, **Copy to…**, and
+**Delete** when the list can do them. Add your
 own rows with `actions`, or with children:
 
 ```tsx
@@ -546,7 +571,7 @@ checkbox and menu have, so Tab stays on the entry.
 | `description` | `ReactNode` | —                                       | Text under it          |
 | `children`    | `ReactNode` | Search actions while searching          | Actions below the text |
 
-### ObjectListBulkMove and ObjectListBulkDelete
+### ObjectListBulkMove, ObjectListBulkCopy, and ObjectListBulkDelete
 
 | Prop        | Type     | Default | Description            |
 | ----------- | -------- | ------- | ---------------------- |
@@ -606,7 +631,7 @@ Returns the list's state inside `ObjectList`, for parts of your own:
 `list`, `selection`, `upload`, `download`, `share`, `delete`, `toasts`,
 `view`, `setView`, `rootLabel`, and the commands `startNewFolder()`,
 `startRename(key)`, `revealEntry(entry)`, `startMove(entries, { trigger? })`,
-and `announce(feedback)`. Inside an entry, `useObjectListEntry()` returns that
+`startCopy(entries, { trigger? })`, and `announce(feedback)`. Inside an entry, `useObjectListEntry()` returns that
 entry.
 
 ### useObjectListCommands

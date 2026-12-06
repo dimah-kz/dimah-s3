@@ -95,6 +95,7 @@ describe("resolveRoutes: features", () => {
       checksum: false,
       verifyContent: false,
       multipart: { enabled: false },
+      copy: false,
       guard: [],
       onStart: [],
       confirmGuard: [],
@@ -145,6 +146,11 @@ describe("resolveRoutes: features", () => {
     expect(
       enabledUpload(route({ upload: { verifyContent: true } })),
     ).toMatchObject({ checksum: true, verifyContent: true });
+  });
+
+  it("turns copies on with upload.copy", () => {
+    expect(enabledUpload(route({ upload: { copy: true } })).copy).toBe(true);
+    expect(enabledUpload(route({ upload: { copy: false } })).copy).toBe(false);
   });
 
   it("rejects checksum: false together with verifyContent", () => {

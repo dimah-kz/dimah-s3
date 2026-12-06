@@ -1,3 +1,4 @@
+import type { S3Api } from "@dimah-s3/core";
 import { describe, expect, it, vi } from "vitest";
 import type {
   DbClientActions,
@@ -439,6 +440,65 @@ describe("dbObjectSource folders", () => {
       { key: row().key, bucket: "b", folderId: "folder-2" },
       { key: row().key, bucket: "b", folderId: "" },
     ]);
+  });
+
+  it("copies a file through api.copy into the folder it names", async () => {
+    const copy = vi.fn<NonNullable<S3Api["copy"]>>(async () => ({
+      key: "docs/uuid/copy.md",
+      bucket: "b",
+      size: 4096,
+      metadata: {},
+    }));
+    const source = dbObjectSource(
+      { listObjects: listObjectsReturning() },
+      { copy },
+    );
+
+    await source.copyFile?.({ item: row(), parent: "folder-2", name: "a.md" });
+    await source.copyFile?.({ item: row(), parent: null, name: "b.md" });
+
+    expect(copy.mock.calls.map(([payload]) => payload)).toEqual([
+      {
+        source: { route: "docs", key: row().key },
+        name: "a.md",
+        clientMetadata: { folderId: "folder-2" },
+      },
+      {
+        source: { route: "docs", key: row().key },
+        name: "b.md",
+        clientMetadata: { folderId: "" },
+      },
+    ]);
+  });
+
+  it("copies into the file's own folder with folders: false, and not without copy", async () => {
+    const copy = vi.fn<NonNullable<S3Api["copy"]>>();
+    const flat = dbObjectSource(
+      { listObjects: listObjectsReturning() },
+      { folders: false, copy },
+    );
+    await flat.copyFile?.({ item: row(), parent: "folder-2", name: "a.md" });
+    await flat.copyFile?.({
+      item: row({ folderId: "folder-7" }),
+      parent: null,
+      name: "b.md",
+    });
+
+    expect(copy.mock.calls.map(([payload]) => payload)).toEqual([
+      {
+        source: { route: "docs", key: row().key },
+        name: "a.md",
+        clientMetadata: { folderId: "" },
+      },
+      {
+        source: { route: "docs", key: row().key },
+        name: "b.md",
+        clientMetadata: { folderId: "folder-7" },
+      },
+    ]);
+    expect(
+      dbObjectSource({ listObjects: listObjectsReturning() }).copyFile,
+    ).toBeUndefined();
   });
 
   it("moves a folder through updateFolder", async () => {

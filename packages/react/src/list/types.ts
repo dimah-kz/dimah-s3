@@ -211,6 +211,16 @@ export type ObjectListSource<TItem> = {
    */
   moveFile?: (input: { item: TItem; parent: string | null }) => Promise<void>;
   /**
+   * Copies a file into folder `parent` (`null` is the root) under `name`,
+   * as a new object: the original stays. Enables Make a copy and Copy to on
+   * file rows. `dbObjectSource` sets it from its `copy` option.
+   */
+  copyFile?: (input: {
+    item: TItem;
+    parent: string | null;
+    name: string;
+  }) => Promise<void>;
+  /**
    * Moves a folder, with everything in it, into folder `parent` (`null` is
    * the root). Enables Move on folder rows. Reject when `parent` is the
    * folder or a folder below it.
@@ -241,6 +251,17 @@ export type ObjectListMoveResult<TItem> = {
   moved: readonly ObjectListEntry<TItem>[];
   /** Entries the source could not move, each with its error. */
   failed: readonly { entry: ObjectListEntry<TItem>; error: APIError }[];
+};
+
+/** How `copyEntries` of `useObjectList` ended for each file. */
+export type ObjectListCopyResult<TItem> = {
+  /** Files the source copied. */
+  copied: readonly ObjectListFileEntry<TItem>[];
+  /** Files the source could not copy, each with its error. */
+  failed: readonly {
+    entry: ObjectListFileEntry<TItem>;
+    error: APIError;
+  }[];
 };
 
 /** A folder row in {@link ObjectListEntry} order. */

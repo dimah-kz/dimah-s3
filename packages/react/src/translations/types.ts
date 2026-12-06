@@ -51,12 +51,22 @@ export type Translations = {
   "Clear(object list selection)": string;
   "Close search(object list)": string;
   "Close(dialog button)": string;
+  "Copied \"{name}\" to \"{folder}\"(object list copy)": string;
+  "Copied {count} files to \"{folder}\"(object list copy)": string;
   "Copied(share link dialog)": string;
+  "Copy \"{name}\"(object list copy)": string;
+  "Copy here(object list copy)": string;
   "Copy link(object list menu)": string;
   "Copy link(share link dialog)": string;
+  "Copy to…(object list menu)": string;
+  "Copy {count} files(object list copy)": string;
+  "Copy(object list selection)": string;
+  "Copying is disabled(API error)": string;
+  "Could not copy \"{name}\"(object list copy)": string;
   "Could not copy link(object list menu)": string;
   "Could not copy the link(share link dialog)": string;
   "Could not copy the link. Select it and copy it yourself.(share link dialog)": string;
+  "Could not copy {count} files(object list copy)": string;
   "Could not create link(object list menu)": string;
   "Could not delete \"{name}\"(toast)": string;
   "Could not delete {count} files(toast)": string;
@@ -177,6 +187,9 @@ export type Translations = {
   "Loading links(share link dialog)": string;
   "Loading preview(object preview)": string;
   "MB(file size unit)": string;
+  "Made a copy of \"{name}\"(object list copy)": string;
+  "Made {count} copies(object list copy)": string;
+  "Make a copy(object list menu)": string;
   "Maximum files reached.(dropzone hint)": string;
   "Modified(object list sort)": string;
   "Move \"{name}\"(object list move)": string;
@@ -208,6 +221,7 @@ export type Translations = {
   "Nothing matches “{search}”.(object list search)": string;
   "Nothing to delete(object list selection)": string;
   "Object key is invalid(API error)": string;
+  "Open a folder, then copy here.(object list copy)": string;
   "Open a folder, then move here.(object list move)": string;
   "Open in new tab(object preview)": string;
   "Open until {date}(shared view)": string;
@@ -343,6 +357,7 @@ export type Translations = {
   "{index} of {count}(object preview position)": string;
   "{loaded} of {total}(transfer progress)": string;
   "{minutes}m left(time remaining)": string;
+  "{name} (copy)(file name of a copy)": string;
   "{percent}%(progress)": string;
   "{seconds}s left(time remaining)": string;
   "{size}/s(transfer speed)": string;

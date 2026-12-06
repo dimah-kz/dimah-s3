@@ -132,7 +132,20 @@ export type UploadConfig = {
   verifyContent?: boolean;
   /** Opt-in multipart uploads. Off by default. */
   multipart?: FeatureToggle<MultipartConfig>;
-  /** Presign, multipart init and `s3.put`. */
+  /**
+   * Lets `s3.api.copy` and `POST /copy` write copies of stored objects into
+   * this route. A copy reads its source with the source route's
+   * `download.guard`, then runs this route's upload policy: `fileTypes`,
+   * `maxFileSize`, `object`, `guard`, `onStart`, and `onConfirmed`, with
+   * `kind: "copy"`. Up to 5 GiB a copy is one CopyObject; with `multipart`
+   * on, a larger source is copied in parts, up to 5 TiB. S3 moves the bytes
+   * either way. Off by default.
+   *
+   * A copy stores bytes without uploading them, so one small request can
+   * fill the bucket. Turn it on with a quota, or a `guard` that limits it.
+   */
+  copy?: boolean;
+  /** Presign, multipart init, `s3.put` and copies. */
   guard?: Guard<UploadGuardContext>;
   /** Once the upload can begin. A throw cancels it. */
   onStart?: LifecycleHook<UploadOnStartContext>;
@@ -304,8 +317,13 @@ export type S3ServerCallOptions = {
   locals?: Partial<DimahS3Locals>;
 };
 
-/** `s3.api`: the browser client's shape, plus {@link S3ServerCallOptions}. */
-export type DimahS3Api = S3Api<S3ServerCallOptions>;
+/**
+ * `s3.api`: the browser client's shape, plus {@link S3ServerCallOptions}.
+ * `copy` is always there.
+ */
+export type DimahS3Api = S3Api<S3ServerCallOptions> & {
+  copy: NonNullable<S3Api<S3ServerCallOptions>["copy"]>;
+};
 
 /** Input to `s3.put`. */
 export type PutInput = {

@@ -362,10 +362,10 @@ gets the resolved `scope`.
 
 | `operation`     | Runs for                                                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `upload`        | presign, multipart init, and `s3.put`                                                                               |
+| `upload`        | presign, multipart init, `s3.put`, and the write of a [copy](/docs/server/hooks/copy)                               |
 | `confirm`       | confirm, and the confirm step of multipart complete                                                                 |
 | `multipart`     | part, list, abort, and complete                                                                                     |
-| `download`      | presigned download and `GET /file`                                                                                  |
+| `download`      | presigned download, `GET /file`, and the source a copy reads                                                        |
 | `delete`        | delete, and each key of `deleteMany`                                                                                |
 | `list`          | `GET /db/objects`                                                                                                   |
 | `read`          | `GET /db/object`                                                                                                    |

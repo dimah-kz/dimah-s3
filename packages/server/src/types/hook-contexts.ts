@@ -19,6 +19,7 @@ export type S3Operation =
   | "deleteMany"
   | "catalog"
   | "put"
+  | "copy"
   | "multipart.init"
   | "multipart.signPart"
   | "multipart.listParts"
@@ -42,10 +43,11 @@ export type PluginCall = {
 
 /**
  * How the bytes reach S3: a presigned POST or PUT from the browser, a
- * multipart upload, or `s3.put` on the server.
+ * multipart upload, `s3.put` on the server, or a copy of a stored object
+ * (`s3.api.copy`, `POST /copy`).
  */
 export type UploadKind =
-  "presignedPost" | "presignedPut" | "multipart" | "server";
+  "presignedPost" | "presignedPut" | "multipart" | "server" | "copy";
 
 /** Context for the instance `guard`. Every other context extends it. */
 export type GuardContext = {
@@ -71,6 +73,20 @@ export type ObjectContext = RouteGuardContext & {
   bucket: string;
 };
 
+/**
+ * The stored object a copy reads, on the upload contexts of a copy
+ * (`operation: "copy"`). Its route's `download.guard` already allowed the
+ * read.
+ */
+export type CopySource = {
+  /** Named route the source is stored under. */
+  route: string;
+  bucket: string;
+  key: string;
+  /** The source as HeadObject reported it before the copy. */
+  object: VerifiedObject;
+};
+
 /** File the client declared. S3 has not verified it yet. */
 export type UploadFile = {
   name: string;
@@ -92,6 +108,8 @@ export type UploadObjectContext = RouteGuardContext & {
    */
   keyPrefix: string | false;
   clientMetadata?: Record<string, string>;
+  /** The object a copy reads. Set on a copy only. */
+  source?: CopySource;
 };
 
 /** Server-owned object identity from `upload.object`. */
@@ -137,35 +155,41 @@ export type ObjectS3Headers = Pick<
 >;
 
 /**
- * Context for `upload.guard`. It runs on presign, multipart init and
- * `s3.put`, after `upload.object`, so `key` is already assigned.
+ * Context for `upload.guard`. It runs on presign, multipart init, `s3.put`
+ * and a copy, after `upload.object`, so `key` is already assigned.
  */
 export type UploadGuardContext = ObjectContext &
   ObjectS3Headers & {
     kind: UploadKind;
+    /** For a copy: the copy's name, and the source's size and type. */
     file: UploadFile;
     acl: S3ObjectAcl;
     /** S3 metadata from `upload.object`. */
     metadata?: Record<string, string>;
     /** Client extras. They are never written to S3 automatically. */
     clientMetadata?: Record<string, string>;
+    /** The object a copy reads. Set when `kind` is `"copy"`. */
+    source?: CopySource;
   };
 
 /**
  * Context for `upload.onStart`. It runs once the upload can begin: after
  * presign, after `CreateMultipartUpload`, or before `PutObject` for
- * `s3.put`. A throw cancels the upload.
+ * `s3.put` and `CopyObject` for a copy. A throw cancels the upload.
  */
 export type UploadOnStartContext = UploadGuardContext & {
   /** Stable id of this upload. Dedupe `onConfirmed` replays on it. */
   uploadToken: string;
-  /** Multipart only. */
+  /** Multipart uploads, and a copy in parts. */
   uploadId?: string;
   /** Presigned URL. `presignedPost` and `presignedPut` only. */
   url?: string;
   /** When the presigned URL expires. `presignedPost` and `presignedPut` only. */
   urlExpiresAt?: Date;
-  /** Confirm deadline: the ticket expiry, or 15 minutes for `s3.put`. */
+  /**
+   * Confirm deadline: the ticket expiry, or 15 minutes for `s3.put` and a
+   * copy.
+   */
   expiresAt: Date;
 };
 
@@ -187,9 +211,9 @@ export type VerifiedObject = {
  * `object` holds the values S3 verified. A rejection deletes the object.
  */
 export type UploadConfirmGuardContext = ObjectContext & {
-  kind: Exclude<UploadKind, "server">;
+  kind: Exclude<UploadKind, "server" | "copy">;
   uploadToken: string;
-  /** Multipart only. */
+  /** Multipart uploads. In `onConfirmed`, also a copy in parts. */
   uploadId?: string;
   /** File declared at presign or init. Check `object` instead. */
   file: UploadFile;
@@ -201,14 +225,17 @@ export type UploadConfirmGuardContext = ObjectContext & {
 
 /**
  * Context for `upload.onConfirmed`: the confirm guard context, and also for
- * `s3.put` (`kind: "server"`). It runs at least once per upload; a retried
- * confirm runs it again, so dedupe on `uploadToken`.
+ * `s3.put` (`kind: "server"`) and a copy (`kind: "copy"`). It runs at least
+ * once per upload; a retried confirm runs it again, so dedupe on
+ * `uploadToken`.
  */
 export type UploadOnConfirmedContext = Omit<
   UploadConfirmGuardContext,
   "kind"
 > & {
   kind: UploadKind;
+  /** The object a copy read. Set when `kind` is `"copy"`. */
+  source?: CopySource;
   /**
    * `upload.object().previousKey`, which is deleted once every
    * `onConfirmed` hook succeeds. Retire your own record of it here.
@@ -217,15 +244,17 @@ export type UploadOnConfirmedContext = Omit<
 };
 
 /**
- * Context for `upload.onRejected`. It runs after confirm, multipart complete
- * or `s3.put` refused the upload and deleted its object.
+ * Context for `upload.onRejected`. It runs after confirm, multipart
+ * complete, `s3.put` or a copy refused the upload and deleted its object.
  */
 export type UploadOnRejectedContext = ObjectContext & {
   kind: UploadKind;
+  /** The object a copy read. Set when `kind` is `"copy"`. */
+  source?: CopySource;
   uploadToken: string;
-  /** Multipart only. */
+  /** Multipart uploads, and a copy in parts. */
   uploadId?: string;
-  /** File declared at presign, init or `s3.put`. */
+  /** File declared at presign, init, `s3.put` or a copy. */
   file: UploadFile;
   /** ACL from the upload policy. */
   acl: S3ObjectAcl;
@@ -254,7 +283,12 @@ export type DownloadResolveInfo = {
   cacheControl?: string;
 };
 
-/** Context for `download.guard`, with the values that will be used. */
+/**
+ * Context for `download.guard`, with the values that will be used. A copy
+ * (`operation: "copy"`) runs it for the object it reads, with the route's
+ * `mode` and `disposition` and no `name` or `expiresIn`: deny it to keep
+ * the object from being copied.
+ */
 export type DownloadGuardContext = ObjectContext & {
   mode: "presign" | "proxy";
   name?: string;

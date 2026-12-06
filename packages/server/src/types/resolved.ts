@@ -34,11 +34,12 @@ import type { DimahS3RoutePluginOptions, Guard, LifecycleHook } from "./locals";
  */
 
 /**
- * A route feature a call can hit. `multipart` is nested under upload, and
- * `proxy` is a download in `mode: "proxy"`, the only one `/file` serves.
+ * A route feature a call can hit. `multipart` and `copy` are nested under
+ * upload, and `proxy` is a download in `mode: "proxy"`, the only one
+ * `/file` serves.
  */
 export type RouteFeature =
-  "upload" | "download" | "delete" | "multipart" | "proxy";
+  "upload" | "download" | "delete" | "multipart" | "proxy" | "copy";
 
 /** One hook and its owner. `plugin` is the plugin id; the user hook has none. */
 export type HookEntry<H> = { plugin?: string; hook: H };
@@ -71,6 +72,8 @@ export type ResolvedUpload = {
   checksum: boolean;
   verifyContent: boolean;
   multipart: ResolvedMultipart | DisabledFeature;
+  /** `upload.copy`: the route takes copies. */
+  copy: boolean;
   guard: HookList<Guard<UploadGuardContext>>;
   onStart: HookList<LifecycleHook<UploadOnStartContext>>;
   confirmGuard: HookList<Guard<UploadConfirmGuardContext>>;
@@ -118,7 +121,7 @@ export type ResolvedRoute = {
 export type OpenedRoute<F extends RouteFeature> = ResolvedRoute &
   (F extends "multipart"
     ? { upload: ResolvedUpload & { multipart: ResolvedMultipart } }
-    : F extends "upload"
+    : F extends "upload" | "copy"
       ? { upload: ResolvedUpload }
       : F extends "download"
         ? { download: ResolvedDownload }

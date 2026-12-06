@@ -1,0 +1,216 @@
+---
+title: Copy Hooks
+description: Copy a stored file into a route through that route's upload policy, with the read checked by the source route's download guard.
+---
+
+A copy writes a new object from one already in the bucket. S3 copies the
+bytes: they pass through neither your server nor the browser. Turn copies on
+for the route that receives them with `upload.copy: true`. Each copy runs
+that route's upload policy, as a new upload does, and the source route's
+`download.guard`, as a read does.
+
+```ts title="lib/s3.ts"
+import { dimahS3, route } from "@dimah-s3/server";
+import { awsS3 } from "./aws-s3";
+
+export const s3 = dimahS3({
+  client: awsS3,
+  bucket: process.env.S3_BUCKET!,
+  routes: {
+    documents: route({
+      upload: {
+        maxFileSize: 50 * 1024 * 1024,
+        copy: true, // [!code ++]
+        onConfirmed: async ({ kind, key, object, source }) => {
+          // For a copy, kind is "copy" and source is the original.
+        },
+      },
+      download: true,
+    }),
+  },
+});
+```
+
+Copy from the browser with `api.copy`, or on the server with `s3.api.copy`:
+
+```ts
+const copy = await api.copy({
+  source: { route: "documents", key },
+  name: "report (copy).pdf",
+});
+// copy.key is new: the server picked it, as for an upload.
+```
+
+The [object list](/docs/ui/components/object-list#copy) offers Make a copy
+and Copy to when its source can copy.
+
+<Callout type="warn" title="Limit copies">
+  A copy stores bytes the caller never sends, so one small request can store as
+  much as the route's `maxFileSize` allows. Turn `copy` on with a [`db()`
+  quota](/docs/db/api#quota), or an `upload.guard` that limits copies.
+</Callout>
+
+## Copy lifecycle
+
+<Flow
+  label="Copy flow"
+  steps={[
+    { name: "route.guard", kind: "hook" },
+    { name: "download.guard", kind: "hook", note: "Source" },
+    { name: "HeadObject", kind: "s3", note: "Source" },
+    { name: "object", kind: "hook" },
+    { name: "upload.guard", kind: "hook" },
+    { name: "onStart", kind: "hook" },
+    { name: "CopyObject", kind: "s3" },
+    { name: "HeadObject", kind: "s3" },
+    { name: "onConfirmed", kind: "hook" },
+  ]}
+/>
+
+1. The destination route needs `upload.copy`, and the source route needs
+   `download`. Otherwise the call fails with `FEATURE_DISABLED`. Both routes
+   must use the same `S3Client`.
+2. The route guards run: the source route's, then the destination's when it
+   is another route. The source key must be inside its route's `keyPrefix`
+   (`KEY_INVALID`).
+3. The source route's `download.guard` runs, since a copy reads the object.
+   Then HeadObject reads the source's size, type, and stored name.
+4. The destination's upload policy runs as for an upload: `fileTypes` and
+   `maxFileSize` on the source's type and size, `upload.object` to pick the
+   key, and `upload.guard`.
+5. `onStart` runs. Then `CopyObject` writes the copy with the destination's
+   metadata, object settings, ACL, and upload marker. The source's own
+   metadata is not copied. A source over 5 GiB is
+   [copied in parts](#copies-over-5-gib) instead.
+6. HeadObject checks the copy, and `onConfirmed` runs. `confirmGuard` does
+   not run, since the server wrote the bytes. The response is the verified
+   object, as from a confirm.
+
+Every hook sees `operation: "copy"`. The upload hooks also see `kind: "copy"`
+and `source`, the original.
+
+- Leave `route` out to copy within the source's route. `name` defaults to
+  the source's stored name.
+- `clientMetadata` reaches the hooks, as on an upload. With
+  [`db()`](/docs/db/api#upload-into-a-folder) it names the folder the copy
+  goes into.
+- A copy that is refused after `CopyObject` is deleted and runs `onRejected`,
+  under the upload [failure rules](/docs/server/hooks/upload#failure-rules).
+
+## Copies over 5 GiB
+
+`CopyObject` takes at most 5 GiB in one request. On a route with
+[`upload.multipart`](/docs/server/hooks/multipart), a larger source is copied
+in parts, up to 5 TiB. S3 still moves every byte; the server only sends the
+requests:
+
+1. `CreateMultipartUpload` opens an upload with the copy's metadata and
+   object settings, and `onStart` runs with its `uploadId`.
+2. `UploadPartCopy` copies the parts, 512 MiB or more each, four at a time.
+   Each reads its byte range of the source only while the source keeps the
+   ETag HeadObject read.
+3. `CompleteMultipartUpload` joins the parts, and the copy is checked as in
+   step 6 above. `onConfirmed` receives the `uploadId` too.
+
+Without `upload.multipart`, a source over 5 GiB returns `FILE_TOO_LARGE`, the
+same limit as an upload to that route. `multipart.guard` does not run: the
+server sends every part itself.
+
+- A failed part, a `CONFLICT`, or a caller that disconnects aborts the
+  upload, so no parts are left behind. Add the lifecycle rule from
+  [Abandoned uploads](/docs/server/hooks/multipart#abandoned-uploads) for a
+  server that stops mid-copy.
+- The confirm deadline (`expiresAt`) is 15 minutes plus a minute for each
+  whole GiB, so [purge](/docs/db/purge) leaves a long copy alone.
+- The request lasts as long as the copy. A copy of tens of GiB can outlast
+  the time limit of a serverless function: run such copies where a request
+  may take minutes.
+- The provider must support `UploadPartCopy`, as Amazon S3, Cloudflare R2,
+  and MinIO do.
+
+## Authorize copies
+
+The source route's `download.guard` decides who may read the source, and the
+destination's `upload.guard` who may write the copy. Branch on `operation` in
+the first and on `kind` in the second when copies need their own rule:
+
+```ts
+documents: route({
+  download: {
+    guard: async ({ operation, key, locals }) => {
+      if (!(await canRead(locals.userId, key))) throw s3Error("FORBIDDEN");
+      // Readers may download a locked file, but not copy it.
+      if (operation === "copy" && (await isLocked(key)))
+        throw s3Error("FORBIDDEN");
+    },
+  },
+  upload: {
+    copy: true,
+    guard: async ({ kind, locals }) => {
+      if (kind === "copy" && !(await canWrite(locals.userId)))
+        throw s3Error("FORBIDDEN");
+    },
+  },
+}),
+```
+
+With [`db()`](/docs/db), a copy reads only an object of the caller's scope,
+and the copy becomes a new row of that scope, counted against its quota.
+
+## Keep details of the original
+
+`upload.object` runs for a copy with `source`, so it can carry over what the
+copy should keep, such as the original's S3 metadata:
+
+```ts
+upload: {
+  copy: true,
+  object: ({ source }) => ({
+    metadata: source?.object.metadata,
+  }),
+},
+```
+
+## Errors
+
+| Code                    | Status | When                                                                                              |
+| ----------------------- | ------ | ------------------------------------------------------------------------------------------------- |
+| `FEATURE_DISABLED`      | 404    | The destination has no `upload.copy` (`feature: "copy"`), or the source route no `download`       |
+| `VALIDATION_ERROR`      | 400    | The two routes use different `S3Client`s                                                          |
+| `OBJECT_NOT_FOUND`      | 404    | No object at the source key                                                                       |
+| `FILE_TYPE_NOT_ALLOWED` | 400    | The source's type is not in the destination's `fileTypes`                                         |
+| `FILE_TOO_LARGE`        | 413    | The source is over `maxFileSize`, over 5 GiB on a route without `upload.multipart`, or over 5 TiB |
+| `CONFLICT`              | 409    | The source changed during the copy. Copy again                                                    |
+
+## API Reference
+
+### Payload
+
+The payload of `api.copy` and `s3.api.copy` (`CopyPayload`), also the JSON
+body of `POST /copy`. Fields marked `?` are optional.
+
+| Property          | Type                             | Description                                                 |
+| ----------------- | -------------------------------- | ----------------------------------------------------------- |
+| `source`          | `{ route: string; key: string }` | The stored object to copy                                   |
+| `route?`          | `string`                         | Route the copy goes to. Defaults to `source.route`          |
+| `name?`           | `string`                         | File name of the copy. Defaults to the source's stored name |
+| `clientMetadata?` | `Record<string, string>`         | Client extras for the hooks. Never written to S3            |
+
+The response (`CopyResponse`) has the shape of a confirm response: `key`,
+`bucket`, `name`, `size`, `type`, `eTag`, `metadata`, and `acl`.
+
+### CopySource
+
+`source` in the `upload.object`, `upload.guard`, `onStart`, `onConfirmed`, and
+`onRejected` contexts of a copy.
+
+| Property | Type                                                         | Description                          |
+| -------- | ------------------------------------------------------------ | ------------------------------------ |
+| `route`  | `string`                                                     | Route the source is stored under     |
+| `bucket` | `string`                                                     | The source's bucket                  |
+| `key`    | `string`                                                     | The source's key                     |
+| `object` | [`VerifiedObject`](/docs/server/hooks/upload#verifiedobject) | The source as HeadObject reported it |
+
+The source route's `download.guard` receives `operation: "copy"`, the route's
+`mode` and `disposition`, and no `name` or `expiresIn`. The route option is
+`upload.copy` in [Routes](/docs/server/routes#upload).

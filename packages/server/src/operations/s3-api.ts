@@ -1,5 +1,6 @@
 import { s3Error } from "@dimah-s3/core";
 import {
+  copyBodySchema,
   ticketBodySchema,
   deleteManyBodySchema,
   deleteQuerySchema,
@@ -11,6 +12,7 @@ import {
 import type * as z from "zod";
 import { getRouteCatalog } from "@/operations/catalog";
 import { confirmUpload } from "@/operations/confirm";
+import { copyObject } from "@/operations/copy";
 import { deleteStoredObject } from "@/operations/delete";
 import { deleteManyObjects } from "@/operations/delete-many";
 import { presignDownload } from "@/operations/download";
@@ -56,6 +58,8 @@ export function createS3Api(config: ResolvedConfig): DimahS3Api {
         parse(deleteManyBodySchema, payload, "body"),
         options,
       ),
+    copy: async (payload, options) =>
+      copyObject(config, parse(copyBodySchema, payload, "body"), options),
     multipart: {
       init: async (payload, options) =>
         initMultipart(

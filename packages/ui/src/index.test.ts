@@ -26,6 +26,7 @@ describe("@dimah-s3/ui", () => {
       "ObjectImage",
       "ObjectList",
       "ObjectListBreadcrumb",
+      "ObjectListBulkCopy",
       "ObjectListBulkDelete",
       "ObjectListBulkMove",
       "ObjectListCheckbox",

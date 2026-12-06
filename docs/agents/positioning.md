@@ -45,7 +45,7 @@ These are the claims every introduction rests on. Each is true in `packages/*/sr
 1. **Your bucket, your keys.** Files stay in the app's S3-compatible bucket. Credentials never leave the server.
 2. **The server decides, the bucket moves the bytes.** The browser sends a route name. The server runs guards, picks the key, and signs. Files never stream through the app process (the file proxy is opt-in).
 3. **Trust S3, not the browser.** Confirm reads size and type with `HeadObject`. A signed ticket stops the browser from changing the key, route, or size.
-4. **Built on the AWS SDK, not instead of it.** dimah-s3 owns the file lifecycle. List, copy, tagging, and the rest stay direct `@aws-sdk/client-s3` calls.
+4. **Built on the AWS SDK, not instead of it.** dimah-s3 owns the file lifecycle: upload, download, copy, and delete, each through a route. List, tagging, and the rest stay direct `@aws-sdk/client-s3` calls.
 5. **The app owns policy.** Auth, quotas, and business rules run in the app's guards and hooks.
 6. **One protocol.** `@dimah-s3/core` defines every request, response, and error code. The server, the client, and every plugin share it.
 7. **Layers you opt into.** Server first. Hooks, UI, `db()`, `share()`, and custom plugins when the app needs them.

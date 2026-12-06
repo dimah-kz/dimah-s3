@@ -25,6 +25,7 @@ import { objectKeyOf } from "@dimah-s3/react/engine";
 import { useTranslations } from "@fuma-translate/react";
 import {
   CheckIcon,
+  CopyIcon,
   FolderInputIcon,
   FolderPlusIcon,
   Trash2Icon,
@@ -237,9 +238,9 @@ export type ObjectListSelectionBarProps = {
 };
 
 /**
- * Count, `actions`, Move (when the source can move what is selected), bulk
- * Delete (when the list has `delete`), and Clear. Renders nothing while the
- * selection is empty.
+ * Count, `actions`, Move (when the source can move what is selected), Copy
+ * (when it can copy a selected file), bulk Delete (when the list has
+ * `delete`), and Clear. Renders nothing while the selection is empty.
  */
 export function ObjectListSelectionBar({
   actions,
@@ -281,6 +282,7 @@ export function ObjectListSelectionBar({
           </div>
         ) : null}
         <ObjectListBulkMove />
+        <ObjectListBulkCopy />
         {del ? <BulkDeleteControl /> : null}
         <Button
           variant="ghost"
@@ -420,6 +422,40 @@ export function ObjectListBulkMove({ className }: ObjectListBulkMoveProps) {
       }
     >
       <FolderInputIcon data-icon="inline-start" />
+      <span className={OBJECT_LIST_HEADER_COMPACT_LABEL}>{label}</span>
+    </Button>
+  );
+}
+
+/** Props for {@link ObjectListBulkCopy}. */
+export type ObjectListBulkCopyProps = {
+  className?: string;
+};
+
+/**
+ * Copy button for the selected files: opens the Copy dialog for the files
+ * the source can copy. Folders stay out. Renders nothing when no selected
+ * file can be copied. `ObjectListSelectionBar` already has one; use this
+ * in a bar of your own.
+ */
+export function ObjectListBulkCopy({ className }: ObjectListBulkCopyProps) {
+  const t = useTranslations();
+  const { list, selection, startCopy } = useObjectListContext();
+  if (!list.copyEntries || !selection?.isSelecting) return null;
+  if (!selection.selected.some((entry) => list.canCopy(entry))) return null;
+  const label = t("Copy", { note: "object list selection" });
+
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      className={cn(OBJECT_LIST_HEADER_COMPACT_BUTTON, className)}
+      aria-label={label}
+      onClick={(event) =>
+        startCopy(selection.selected, { trigger: event.currentTarget })
+      }
+    >
+      <CopyIcon data-icon="inline-start" />
       <span className={OBJECT_LIST_HEADER_COMPACT_LABEL}>{label}</span>
     </Button>
   );

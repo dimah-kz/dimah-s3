@@ -22,6 +22,7 @@ export const S3_API_ROUTES = {
   catalog: "/routes",
   delete: "/delete",
   deleteMany: "/delete/batch",
+  copy: "/copy",
   multipartInit: "/presign/multipart/init",
   multipartSignPart: "/presign/multipart/part",
   /** `POST`, because the body carries the upload ticket. */

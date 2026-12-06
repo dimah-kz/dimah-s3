@@ -80,26 +80,20 @@ await s3.db.folders.update(scope, reports.id, { name: "archive" });
 
 ### Recording an object
 
-`s3.db.record` writes an active row for an object already in the bucket: a
-copy, an import, or a file another system wrote. It does not copy or delete
-bytes, and reads the size, type, and ETag with HeadObject.
+`s3.db.record` writes an active row for an object already in the bucket: an
+import, or a file another system wrote. It does not write or delete bytes,
+and reads the size, type, and ETag with HeadObject. To copy a tracked file,
+use [`s3.api.copy`](/docs/server/hooks/copy) instead: the plugin records the
+copy as an upload.
 
 ```ts
-// Your S3 client. dimah-s3 does not wrap CopyObject.
-await s3Client.send(
-  new CopyObjectCommand({
-    Bucket: bucket,
-    Key: key, // inside the route namespace, such as `project-files/…`
-    CopySource: `${bucket}/${sourceKey}`,
-  }),
-);
-
-const copy = await s3.db.record(
+// A file your import job wrote with the AWS SDK.
+const imported = await s3.db.record(
   {
     route: "project-files",
-    key,
+    key, // inside the route namespace, such as `project-files/…`
     folderId: reports.id,
-    name: "plan (copy).pdf",
+    name: "plan.pdf",
   },
   { headers }, // or { request } or { locals }
 );
@@ -408,6 +402,11 @@ folders, upload, and usage: `<ObjectList list={list} />`.
 - Each folder row carries `size` and `objectCount` for that folder and the folders below it. An empty folder is `0`.
 - `folders: false` gives a flat list that searches the whole scope, with
   file rename and no folder actions.
+- With `copy: api.copy`, Make a copy and Copy to copy a file to its own
+  route, into the folder the list picks (with `folders: false`, the file's
+  own folder). The route needs
+  [`upload.copy`](/docs/server/hooks/copy). The copy is a new row of the
+  caller's scope, counted against the quota; its attributes start empty.
 
 ## API Reference
 
@@ -616,3 +615,4 @@ The second argument of `dbObjectSource(api.db, options)`.
 | `usage`           | `boolean`                            | `false`    | Asks for the usage line when the plugin sets no quota; reads every row of the scope                                              |
 | `folders`         | `boolean`                            | `true`     | Lists one folder at a time, with folder rows                                                                                     |
 | `recursiveSearch` | `boolean`                            | `true`     | With `folders` on, searches the folders below the open one, or the whole scope. Turn it off when `authorize` refuses `recursive` |
+| `copy`            | `S3Api["copy"]`                      | —          | Your `api.copy`. Turns on Make a copy and Copy to for files                                                                      |

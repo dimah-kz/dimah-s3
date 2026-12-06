@@ -1,4 +1,4 @@
-import type { S3RequestOptions, S3RouteName } from "@dimah-s3/core";
+import type { S3Api, S3RequestOptions, S3RouteName } from "@dimah-s3/core";
 import type { StorageObjectStatus } from "./storage-object";
 
 /** A row status the browser can see. Rows that purge has claimed stay internal. */
@@ -258,6 +258,12 @@ export type DbObjectSourceOptions = {
    * @default true
    */
   recursiveSearch?: boolean;
+  /**
+   * `api.copy` of your `createS3Client`. Enables Make a copy and Copy to on
+   * file rows: each copy goes to its file's route, with the folder the list
+   * picks. The route needs `upload.copy` on the server.
+   */
+  copy?: NonNullable<S3Api["copy"]>;
 };
 
 /** Where a search looks. Mirrors react's `ObjectListSearchScope`. */
@@ -366,6 +372,16 @@ export type DbObjectSource<TClientAttributes = never> = {
   moveFile?: (input: {
     item: DbClientObject<TClientAttributes>;
     parent: string | null;
+  }) => Promise<void>;
+  /**
+   * Copies a file into `parent` under `name`, through `api.copy`, to the
+   * file's route. Set when the `copy` option is. With `folders` off, the
+   * copy goes to the file's own folder.
+   */
+  copyFile?: (input: {
+    item: DbClientObject<TClientAttributes>;
+    parent: string | null;
+    name: string;
   }) => Promise<void>;
   /**
    * Moves a folder, with everything in it, into `parent`. Set when

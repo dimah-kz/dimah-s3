@@ -34,8 +34,8 @@ export type ObjectListRenderers<TItem> = {
   renderEntry?: (entry: ObjectListEntry<TItem>) => ReactNode;
   /**
    * Trailing controls. Defaults to `ObjectListEntryMenu` on files when the
-   * list has `download`, `share`, or `delete`, or the source can rename or
-   * move them, and on folders when files can be uploaded into them, or the
+   * list has `download`, `share`, or `delete`, or the source can rename,
+   * move, or copy them, and on folders when files can be uploaded into them, or the
    * source can rename, move, or delete them. Return `null` to hide them.
    */
   renderActions?: (entry: ObjectListEntry<TItem>) => ReactNode;
@@ -127,6 +127,15 @@ export type ObjectListContextValue<TItem> = {
     entries: readonly ObjectListEntry<TItem>[],
     options?: { trigger?: HTMLElement | null },
   ) => void;
+  /**
+   * Opens the Copy dialog for these entries. Only files the source can copy
+   * go in; with none left it does nothing. Focus returns to `trigger` when
+   * the dialog closes, else to the element that had it.
+   */
+  startCopy: (
+    entries: readonly ObjectListEntry<TItem>[],
+    options?: { trigger?: HTMLElement | null },
+  ) => void;
 };
 
 /**
@@ -195,6 +204,8 @@ export type ObjectListEntryScope<TItem> = Omit<
   moveFile: boolean;
   /** The source has `moveFolder`. */
   moveFolder: boolean;
+  /** The source has `copyFile`. */
+  copyFile: boolean;
   /** Signs image thumbnails, or `null`. */
   thumbnails: ObjectListThumbnails | null;
   /**
@@ -224,6 +235,7 @@ export type ObjectListEntryScope<TItem> = Omit<
   endRename: (key: string, focus?: boolean) => void;
   revealEntry: (entry: ObjectListEntry<TItem>) => void;
   startMove: ObjectListContextValue<TItem>["startMove"];
+  startCopy: ObjectListContextValue<TItem>["startCopy"];
 };
 
 /** Props that make an entry draggable to move it. @internal */

@@ -216,7 +216,8 @@ upload: {
 | `checksum`      | `boolean`                                 | `false`     | Requires a SHA-256 from the client and signs it into the upload                                                |
 | `verifyContent` | `boolean`                                 | `false`     | Checks the first bytes against the type after confirm. Turns on `checksum`                                     |
 | `multipart`     | `boolean \| MultipartConfig`              | —           | Turns on multipart uploads. See [Multipart Hooks](/docs/server/hooks/multipart#api-reference)                  |
-| `guard`         | `Guard<UploadGuardContext>`               | —           | Authorizes presign, multipart init, and `s3.put`                                                               |
+| `copy`          | `boolean`                                 | `false`     | Lets copies of stored objects into the route. See [Copy Hooks](/docs/server/hooks/copy)                        |
+| `guard`         | `Guard<UploadGuardContext>`               | —           | Authorizes presign, multipart init, `s3.put`, and copies                                                       |
 | `onStart`       | `LifecycleHook<UploadOnStartContext>`     | —           | Runs once the upload can begin. A throw cancels it                                                             |
 | `confirmGuard`  | `Guard<UploadConfirmGuardContext>`        | —           | Authorizes the stored object on confirm and multipart complete. A rejection deletes it                         |
 | `onConfirmed`   | `LifecycleHook<UploadOnConfirmedContext>` | —           | Runs at least once after the object is verified                                                                |
