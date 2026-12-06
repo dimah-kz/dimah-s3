@@ -10,11 +10,15 @@ import {
 } from "fumadocs-ui/components/ui/collapsible";
 import { useCopyButton } from "fumadocs-ui/utils/use-copy-button";
 import { cn } from "cn";
+import { enter } from "@/lib/motion";
 
 const buttonClass =
   "inline-flex items-center gap-2 rounded-lg px-3 py-2 font-medium transition-all duration-150 hover:bg-fd-accent hover:text-fd-accent-foreground active:scale-95";
 
-/** the table of contents and share button of a post, floating at the bottom */
+/**
+ * the table of contents and share button of a post, floating at the bottom.
+ * It rises into place once the post has entered.
+ */
 export function BlogPanel() {
   const items = useTOCItems();
   const [open, setOpen] = useState(false);
@@ -28,7 +32,10 @@ export function BlogPanel() {
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="fixed bottom-2 left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/80 p-1 text-sm shadow-md backdrop-blur-sm sm:bottom-4 sm:max-w-100"
+      className={cn(
+        enter,
+        "fixed bottom-2 left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/80 p-1 text-sm shadow-md backdrop-blur-sm motion-safe:delay-300 motion-safe:animation-duration-700 motion-safe:slide-in-from-bottom-6 sm:bottom-4 sm:max-w-100",
+      )}
     >
       <CollapsibleContent>
         <TOCScrollArea className="max-h-[min(600px,calc(100vh-7.5rem))]">

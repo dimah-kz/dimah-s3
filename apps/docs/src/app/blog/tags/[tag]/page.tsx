@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cn } from "cn";
 import {
   BlogBackLink,
   BlogCards,
@@ -16,6 +17,7 @@ import {
   tagDescription,
 } from "@/lib/blog-content";
 import { blogSource } from "@/lib/source";
+import { enterDelay, enterHeadline, enterPart } from "@/lib/motion";
 import { appName, shareImage } from "@/lib/shared";
 
 export default async function Page(props: PageProps<"/blog/tags/[tag]">) {
@@ -27,11 +29,14 @@ export default async function Page(props: PageProps<"/blog/tags/[tag]">) {
   return (
     <BlogShell>
       <BlogHeader className="gap-5">
-        <BlogBackLink href="/blog" />
-        <BlogTitle className="text-4xl sm:text-5xl">
+        <BlogBackLink href="/blog" className={enterPart} />
+        <BlogTitle
+          className={cn(enterHeadline, "text-4xl sm:text-5xl")}
+          style={enterDelay(40)}
+        >
           {result.tag.name}
         </BlogTitle>
-        <BlogDescription>
+        <BlogDescription className={enterHeadline} style={enterDelay(100)}>
           {tagDescription(result.tag.name, result.posts.length)}
         </BlogDescription>
         <BlogTagFilter

@@ -10,6 +10,8 @@ import {
   BlogTitle,
 } from "@/components/blog";
 import { getTags } from "@/lib/blog";
+import { enterDelay, enterHeadline } from "@/lib/motion";
+import { cn } from "cn";
 import { blogDescription, blogFeed, getBlogPosts } from "@/lib/blog-content";
 import { appName, blogImageRoute, blogRoute, shareImage } from "@/lib/shared";
 
@@ -44,6 +46,11 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * The blog's landing enters like the site's: the title rises out of a soft
+ * blur, then the description and the tags, and the newest post rises in under
+ * them. Older posts reveal as they scroll into view.
+ */
 export default async function Page() {
   const posts = await getBlogPosts();
   const [latest, ...older] = posts;
@@ -51,11 +58,18 @@ export default async function Page() {
   return (
     <BlogShell>
       <BlogHeader className="gap-5">
-        <div className="flex w-full items-center justify-between gap-4">
+        <div
+          className={cn(
+            enterHeadline,
+            "flex w-full items-center justify-between gap-4",
+          )}
+        >
           <BlogTitle className="text-4xl sm:text-5xl">{blogTitle}</BlogTitle>
           <BlogRssLink className="-me-3" />
         </div>
-        <BlogDescription>{blogDescription}</BlogDescription>
+        <BlogDescription className={enterHeadline} style={enterDelay(80)}>
+          {blogDescription}
+        </BlogDescription>
         <BlogTagFilter tags={getTags(posts)} className="pt-1" />
       </BlogHeader>
       {latest ? <BlogFeaturedCard post={latest} /> : null}

@@ -9,7 +9,10 @@ import {
 } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
+import { Reveal } from "@/components/reveal";
+import { Spotlight } from "@/components/spotlight";
 import type { BlogAuthor, BlogPost, BlogTag } from "@/lib/blog";
+import { enter, enterDelay, enterPart } from "@/lib/motion";
 import { rssRoute } from "@/lib/shared";
 import { BlogAuthorAvatars } from "./author";
 import { BlogCover } from "./cover";
@@ -27,14 +30,24 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 const stretchedLink =
   "outline-none after:absolute after:inset-0 after:content-['']";
 
-/** Page frame of the blog index and tag pages, with the landing page's glow. */
+/**
+ * A card that lifts a little on hover. The lift is a `translate`, apart from
+ * the `transform` a card's entrance moves.
+ */
+const cardHover =
+  "transition-[border-color,box-shadow,translate] duration-300 hover:border-fd-foreground/25 hover:shadow-[0_18px_40px_-24px_rgb(0_0_0/0.35)] motion-safe:hover:-translate-y-0.5";
+
+/**
+ * Parts in a row that enter one after another, `step` milliseconds apart,
+ * after `start`.
+ */
+const row = { start: 150, step: 40 };
+
+/** Page frame of the blog index and tag pages, under the landing page's light. */
 export function BlogShell({ className, children }: ComponentProps<"div">) {
   return (
     <div className="relative isolate">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-14 -z-10 h-96 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--color-fd-primary)_10%,transparent),transparent_70%)]"
-      />
+      <Spotlight className="h-[40rem]" />
       <div
         className={cn(
           "mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-12 sm:px-6 sm:py-16",
@@ -47,10 +60,20 @@ export function BlogShell({ className, children }: ComponentProps<"div">) {
   );
 }
 
-/** The newest post, wide, with a large cover. */
+/**
+ * The newest post, wide, with a large cover. It rises in under the header as
+ * the page opens, and its cover's icon follows.
+ */
 export function BlogFeaturedCard({ post }: { post: BlogPost }) {
   return (
-    <article className="group relative grid overflow-hidden rounded-3xl border bg-background transition-colors hover:border-fd-foreground/25 has-focus-visible:ring-2 has-focus-visible:ring-fd-ring md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <article
+      className={cn(
+        enter,
+        cardHover,
+        "group relative grid overflow-hidden rounded-3xl border bg-background has-focus-visible:ring-2 has-focus-visible:ring-fd-ring motion-safe:animation-duration-1000 motion-safe:slide-in-from-bottom-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]",
+      )}
+      style={enterDelay(250)}
+    >
       <BlogCover
         post={post}
         size="featured"
@@ -87,8 +110,12 @@ export function BlogCards({
       {...props}
       className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3", className)}
     >
-      {posts.map((post) => (
-        <BlogCard key={post.url} post={post} />
+      {/* Each card reveals as it scrolls into view, and cards in a row
+          follow one another. */}
+      {posts.map((post, index) => (
+        <Reveal key={post.url} delay={(index % 3) * 0.1} className="grid">
+          <BlogCard post={post} />
+        </Reveal>
       ))}
     </div>
   );
@@ -96,7 +123,12 @@ export function BlogCards({
 
 export function BlogCard({ post }: { post: BlogPost }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border bg-background transition-colors hover:border-fd-foreground/25 has-focus-visible:ring-2 has-focus-visible:ring-fd-ring">
+    <article
+      className={cn(
+        cardHover,
+        "group relative flex flex-col overflow-hidden rounded-2xl border bg-background has-focus-visible:ring-2 has-focus-visible:ring-fd-ring",
+      )}
+    >
       <BlogCover post={post} className="border-b" />
       <div className="flex flex-1 flex-col p-5">
         <BlogTags tags={post.tags} className="relative z-10 mb-3" />
@@ -293,7 +325,8 @@ export function BlogTags({
 
 /**
  * "All posts" and every tag with its number of posts. `active` is the slug of
- * the tag page it is on; without it, "All posts" is the current page.
+ * the tag page it is on; without it, "All posts" is the current page. The
+ * chips enter one after another, under the header's title.
  */
 export function BlogTagFilter({
   tags,
@@ -306,11 +339,16 @@ export function BlogTagFilter({
 }) {
   return (
     <nav aria-label="Tags" className={cn("flex flex-wrap gap-2", className)}>
-      <TagChip href="/blog" current={active === undefined}>
+      <TagChip href="/blog" current={active === undefined} index={0}>
         All posts
       </TagChip>
-      {tags.map((tag) => (
-        <TagChip key={tag.slug} href={tag.url} current={tag.slug === active}>
+      {tags.map((tag, index) => (
+        <TagChip
+          key={tag.slug}
+          href={tag.url}
+          current={tag.slug === active}
+          index={index + 1}
+        >
           {tag.name}
           <span className="text-xs tabular-nums opacity-60">{tag.count}</span>
         </TagChip>
@@ -322,17 +360,22 @@ export function BlogTagFilter({
 function TagChip({
   href,
   current,
+  index,
   children,
 }: {
   href: string;
   current: boolean;
+  /** Its place in the row, for when it enters. */
+  index: number;
   children: ReactNode;
 }) {
   return (
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
+      style={enterDelay(row.start + index * row.step)}
       className={cn(
+        enterPart,
         "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors",
         current
           ? "border-fd-foreground bg-fd-foreground text-background"
@@ -387,20 +430,22 @@ export function BlogPostNav({
   if (!newer && !older) return;
 
   return (
-    <nav {...props} className={cn("grid gap-2 sm:grid-cols-2", className)}>
-      {newer && (
-        <PostLink post={newer}>
-          <ChevronLeftIcon className="size-3.5 rtl:rotate-180" />
-          Newer post
-        </PostLink>
-      )}
-      {older && (
-        <PostLink post={older} className="sm:col-start-2 sm:items-end">
-          Older post
-          <ChevronRightIcon className="size-3.5 rtl:rotate-180" />
-        </PostLink>
-      )}
-    </nav>
+    <Reveal>
+      <nav {...props} className={cn("grid gap-2 sm:grid-cols-2", className)}>
+        {newer && (
+          <PostLink post={newer}>
+            <ChevronLeftIcon className="size-3.5 rtl:rotate-180" />
+            Newer post
+          </PostLink>
+        )}
+        {older && (
+          <PostLink post={older} className="sm:col-start-2 sm:items-end">
+            Older post
+            <ChevronRightIcon className="size-3.5 rtl:rotate-180" />
+          </PostLink>
+        )}
+      </nav>
+    </Reveal>
   );
 }
 
@@ -429,7 +474,7 @@ function PostLink({
   );
 }
 
-/** tags with their number of posts, see `getTags()` */
+/** tags with their number of posts, see `getTags()`, entering one after another */
 export function BlogTagCards({
   tags,
   className,
@@ -440,11 +485,16 @@ export function BlogTagCards({
       {...props}
       className={cn("grid gap-3 sm:grid-cols-2 lg:grid-cols-3", className)}
     >
-      {tags.map((tag) => (
+      {tags.map((tag, index) => (
         <Link
           key={tag.slug}
           href={tag.url}
-          className="flex items-center justify-between gap-4 rounded-2xl border bg-fd-card px-5 py-4 text-fd-card-foreground transition-colors hover:border-fd-foreground/25"
+          style={enterDelay(row.start + index * row.step)}
+          className={cn(
+            enterPart,
+            cardHover,
+            "flex items-center justify-between gap-4 rounded-2xl border bg-fd-card px-5 py-4 text-fd-card-foreground",
+          )}
         >
           <span className="font-medium">{tag.name}</span>
           <span className="text-sm text-fd-muted-foreground tabular-nums">

@@ -16,7 +16,7 @@ import { ObjectListDemo } from "@/components/demos/object-list-demo";
 import { Hero } from "@/components/home/hero";
 import { InstallTabs } from "@/components/home/install-tabs";
 import { Logo } from "@/components/logo";
-import { Reveal } from "@/components/reveal";
+import { Reveal, RevealGroup, RevealItem } from "@/components/reveal";
 import { siteAuthor } from "@/lib/author";
 import {
   appName,
@@ -91,7 +91,7 @@ function Section({
   );
 }
 
-/** A section's label in the brand color, then its title. */
+/** A section's label in the brand color, then its title, revealed in turn. */
 function SectionHeading({
   id,
   eyebrow,
@@ -102,15 +102,19 @@ function SectionHeading({
   title: string;
 }) {
   return (
-    <Reveal className="mx-auto max-w-2xl text-center">
-      <p className="text-sm font-medium text-fd-primary">{eyebrow}</p>
-      <h2
-        id={id}
-        className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-balance sm:text-4xl"
-      >
-        {title}
-      </h2>
-    </Reveal>
+    <RevealGroup className="mx-auto max-w-2xl text-center">
+      <RevealItem>
+        <p className="text-sm font-medium text-fd-primary">{eyebrow}</p>
+      </RevealItem>
+      <RevealItem>
+        <h2
+          id={id}
+          className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-balance sm:text-4xl"
+        >
+          {title}
+        </h2>
+      </RevealItem>
+    </RevealGroup>
   );
 }
 
@@ -126,38 +130,40 @@ function Story() {
     >
       <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-28">
         {/* The label, the quote, then the link, one after another. */}
-        <Reveal>
-          <h2
-            id="story-heading"
-            className="mb-8 text-center text-sm font-medium text-fd-muted-foreground"
-          >
-            Why I built dimah-s3
-          </h2>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <AuthorQuote size="lg">
-            <p>
-              <span className="text-fd-muted-foreground">
-                dimah-s3 brings the Better Auth architecture to files.
-              </span>{" "}
-              You keep your bucket, and dimah-s3 defines the standard file
-              backend on top of it.
-            </p>
-          </AuthorQuote>
-        </Reveal>
-        <Reveal delay={0.2} className="mt-8 flex justify-center">
-          <Link
-            href="/docs#why-i-built-dimah-s3"
-            className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-          >
-            Read the story
-            <ArrowRight
-              aria-hidden
-              strokeWidth={1.75}
-              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-            />
-          </Link>
-        </Reveal>
+        <RevealGroup gap={0.15}>
+          <RevealItem>
+            <h2
+              id="story-heading"
+              className="mb-8 text-center text-sm font-medium text-fd-muted-foreground"
+            >
+              Why I built dimah-s3
+            </h2>
+          </RevealItem>
+          <RevealItem>
+            <AuthorQuote size="lg">
+              <p>
+                <span className="text-fd-muted-foreground">
+                  dimah-s3 brings the Better Auth architecture to files.
+                </span>{" "}
+                You keep your bucket, and dimah-s3 defines the standard file
+                backend on top of it.
+              </p>
+            </AuthorQuote>
+          </RevealItem>
+          <RevealItem className="mt-8 flex justify-center">
+            <Link
+              href="/docs#why-i-built-dimah-s3"
+              className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+            >
+              Read the story
+              <ArrowRight
+                aria-hidden
+                strokeWidth={1.75}
+                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+              />
+            </Link>
+          </RevealItem>
+        </RevealGroup>
       </div>
     </section>
   );
@@ -196,37 +202,38 @@ export default function HomePage() {
           {principles.map((principle, index) => (
             <li key={principle.title} className="bg-fd-background">
               {/* The card's content reveals, not the cell, whose
-                  transparency would show the border color behind it. Cards
-                  in a row follow one another. */}
-              <Reveal
-                delay={(index % 3) * 0.08}
-                distance={16}
-                className="h-full"
-              >
+                  transparency would show the border color behind it: the
+                  icon springs up, then the text rises. Cards in a row follow
+                  one another. */}
+              <RevealGroup delay={(index % 3) * 0.1} className="h-full">
                 <Link
                   href={principle.href}
                   className="group flex h-full flex-col p-6 transition-colors hover:bg-fd-card sm:p-8"
                 >
-                  <span className="flex size-9 items-center justify-center rounded-lg border border-fd-border bg-fd-card shadow-xs">
-                    <principle.icon
-                      aria-hidden
-                      strokeWidth={1.75}
-                      className="size-4.5 text-fd-foreground"
-                    />
-                  </span>
-                  <h3 className="mt-5 inline-flex items-center gap-1.5 font-medium">
-                    {principle.title}
-                    <ArrowRight
-                      aria-hidden
-                      strokeWidth={1.75}
-                      className="size-3.5 text-fd-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                    />
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-pretty text-fd-muted-foreground">
-                    {principle.body}
-                  </p>
+                  <RevealItem pop className="self-start">
+                    <span className="flex size-9 items-center justify-center rounded-lg border border-fd-border bg-fd-card shadow-xs transition-[translate,border-color] duration-300 group-hover:border-fd-foreground/20 motion-safe:group-hover:-translate-y-0.5">
+                      <principle.icon
+                        aria-hidden
+                        strokeWidth={1.75}
+                        className="size-4.5 text-fd-foreground"
+                      />
+                    </span>
+                  </RevealItem>
+                  <RevealItem>
+                    <h3 className="mt-5 inline-flex items-center gap-1.5 font-medium">
+                      {principle.title}
+                      <ArrowRight
+                        aria-hidden
+                        strokeWidth={1.75}
+                        className="size-3.5 text-fd-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                      />
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-pretty text-fd-muted-foreground">
+                      {principle.body}
+                    </p>
+                  </RevealItem>
                 </Link>
-              </Reveal>
+              </RevealGroup>
             </li>
           ))}
         </ul>
@@ -238,20 +245,24 @@ export default function HomePage() {
           eyebrow="Get started"
           title="Start a new project"
         />
-        <Reveal className="mx-auto mt-10 flex max-w-md flex-col items-center gap-6">
-          <InstallTabs className="w-full" />
-          <Link
-            href="/docs/quickstart#manual-installation"
-            className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-          >
-            Or add it to an existing app
-            <ArrowRight
-              aria-hidden
-              strokeWidth={1.75}
-              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-            />
-          </Link>
-        </Reveal>
+        <RevealGroup className="mx-auto mt-10 flex max-w-md flex-col items-center gap-6">
+          <RevealItem className="w-full">
+            <InstallTabs className="w-full" />
+          </RevealItem>
+          <RevealItem>
+            <Link
+              href="/docs/quickstart#manual-installation"
+              className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+            >
+              Or add it to an existing app
+              <ArrowRight
+                aria-hidden
+                strokeWidth={1.75}
+                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+              />
+            </Link>
+          </RevealItem>
+        </RevealGroup>
       </Section>
 
       <footer className="border-t border-fd-border">
