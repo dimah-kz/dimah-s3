@@ -1,6 +1,6 @@
 {
   "name": "@dimah-s3/cli",
-  "version": "2.9.0",
+  "version": "2.9.1",
   "description": "Create a Next.js, Vite, or Hono app with dimah-s3, the full-stack S3 framework for TypeScript, already set up.",
   "keywords": [
     "s3",
