@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  startTransition,
-  useEffect,
-  useRef,
-  useState,
-  ViewTransition,
-} from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
+import { useReducedMotion, type Transition } from "motion/react";
+import { AnimateView } from "motion/react-animate-view";
 import { useDelete, useFetchDownload, useUpload } from "@dimah-s3/react";
 import {
   Delete,
@@ -23,6 +19,7 @@ import {
   UploadToasts,
 } from "@dimah-s3/ui";
 import { DemoS3Provider } from "@/components/demo-s3-provider";
+import { easeSmooth } from "@/lib/motion";
 import {
   forgetDemoFile,
   getDemoFileUrl,
@@ -33,6 +30,27 @@ const ROUTE = "uploads";
 /** Newest first; older files leave the list. */
 const MAX_SHOWN = 4;
 
+/*
+ * The list changes inside transitions, so each card animates with Motion's
+ * `AnimateView`: a new card scales up into place, a deleted one shrinks away,
+ * and the cards around them settle with a soft spring. Under reduced motion
+ * cards only fade, and the others move at once.
+ */
+const cardTransition: Transition = {
+  duration: 0.35,
+  ease: easeSmooth,
+  layout: { type: "spring", bounce: 0.15, visualDuration: 0.4 },
+};
+const cardTransitionReduced: Transition = {
+  duration: 0.35,
+  ease: easeSmooth,
+  layout: { duration: 0 },
+};
+const cardEnter = { opacity: [0, 1], transform: ["scale(0.96)", "none"] };
+const cardExit = { opacity: [1, 0], transform: ["none", "scale(0.96)"] };
+const cardFadeIn = { opacity: [0, 1] };
+const cardFadeOut = { opacity: [1, 0] };
+
 type DemoObject = {
   key: string;
   name: string;
@@ -41,33 +59,21 @@ type DemoObject = {
   previewUrl: string | null;
 };
 
-/** Homepage demo: upload files, then download or delete each one from its card. */
+/**
+ * Homepage demo: upload files, then download or delete each one from its card.
+ * The hero window (`hero-demo.tsx`) draws the frame around it.
+ */
 export function LiveDemo() {
   return (
-    <section
-      aria-labelledby="live-demo-title"
-      className="overflow-hidden rounded-2xl border border-fd-border bg-fd-card shadow-xl shadow-black/5 dark:shadow-black/40"
-    >
-      <div className="flex items-center justify-between gap-3 px-4 pt-3.5">
-        <h2 id="live-demo-title" className="text-sm font-medium">
-          Live demo
-        </h2>
-        <span className="inline-flex items-center gap-1.5 text-xs text-fd-muted-foreground">
-          <span aria-hidden className="size-1.5 rounded-full bg-emerald-500" />
-          In your browser
-        </span>
-      </div>
-      <div className="p-4 pt-3">
-        <DemoS3Provider>
-          <DemoFiles />
-        </DemoS3Provider>
-      </div>
-    </section>
+    <DemoS3Provider>
+      <DemoFiles />
+    </DemoS3Provider>
   );
 }
 
 function DemoFiles() {
   const [objects, setObjects] = useState<DemoObject[]>([]);
+  const reduced = useReducedMotion();
   // Every key this demo remembered, so unmount frees the object URLs.
   const keysRef = useRef(new Set<string>());
 
@@ -120,10 +126,11 @@ function DemoFiles() {
   };
 
   return (
-    <div className="flex w-full flex-col gap-3">
+    // Fills the pane: the dropzone takes the height the list leaves.
+    <div className="flex w-full flex-1 flex-col gap-3">
       {/* Uploaded files leave the status and move to the list below. */}
       <Upload upload={upload} hideUploaded>
-        <UploadDropzone className="w-full">
+        <UploadDropzone className="w-full flex-1 bg-transparent">
           <UploadDropzoneTrigger />
           <UploadStatus />
         </UploadDropzone>
@@ -146,7 +153,12 @@ function DemoFiles() {
           {objects.length > 0 ? (
             <ul aria-label="Uploaded files" className="flex flex-col gap-2">
               {objects.map((object) => (
-                <ViewTransition key={object.key}>
+                <AnimateView
+                  key={object.key}
+                  transition={reduced ? cardTransitionReduced : cardTransition}
+                  enter={reduced ? cardFadeIn : cardEnter}
+                  exit={reduced ? cardFadeOut : cardExit}
+                >
                   <li>
                     <FileAttachment
                       state="done"
@@ -179,7 +191,7 @@ function DemoFiles() {
                       }
                     />
                   </li>
-                </ViewTransition>
+                </AnimateView>
               ))}
             </ul>
           ) : null}

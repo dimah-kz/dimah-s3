@@ -13,19 +13,15 @@ import Link from "next/link";
 import { AuthorQuote } from "@/components/author-quote";
 import { DemoS3Provider } from "@/components/demo-s3-provider";
 import { ObjectListDemo } from "@/components/demos/object-list-demo";
-import { CodeShowcase } from "@/components/home/code-showcase";
-import { GitHubButton } from "@/components/home/github-button";
+import { Hero } from "@/components/home/hero";
 import { InstallTabs } from "@/components/home/install-tabs";
-import { LiveDemo } from "@/components/home/live-demo";
 import { Logo } from "@/components/logo";
+import { Reveal } from "@/components/reveal";
 import { siteAuthor } from "@/lib/author";
 import {
   appName,
   githubRepoUrl,
   npmPackageUrls,
-  siteHook,
-  siteSlogan,
-  siteTagline,
   xProfileUrl,
 } from "@/lib/shared";
 
@@ -79,107 +75,42 @@ const principles: {
   },
 ];
 
-/** The slogan on two lines, from " for " on in the muted color. */
-function HeroHeading() {
-  const at = siteSlogan.indexOf(" for ");
-  if (at === -1) return siteSlogan;
-
-  return (
-    <>
-      <span className="sm:block">{siteSlogan.slice(0, at)}</span>{" "}
-      <span className="text-fd-muted-foreground sm:block">
-        {siteSlogan.slice(at + 1)}
-      </span>
-    </>
-  );
-}
-
-function Hero() {
-  return (
-    <section
-      aria-labelledby="hero-heading"
-      className="relative isolate flex min-h-[calc(100svh-var(--fd-banner-height,0px)-3.5rem)] flex-col justify-center"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-14 -z-10 h-128 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--color-fd-primary)_10%,transparent),transparent_70%)]"
-      />
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:gap-16">
-        <div className="max-w-xl">
-          <Link
-            href="/docs#if-you-know-better-auth"
-            className="group mb-6 inline-flex items-center gap-1.5 rounded-full border border-fd-border bg-fd-card/60 px-3 py-1 text-xs font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-          >
-            {siteHook}
-            <ArrowRight
-              aria-hidden
-              strokeWidth={1.75}
-              className="size-3 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-            />
-          </Link>
-          <h1
-            id="hero-heading"
-            className="text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[2.875rem] xl:text-[3.25rem]"
-          >
-            <HeroHeading />
-          </h1>
-          <p className="mt-5 max-w-lg text-lg leading-8 text-pretty text-fd-muted-foreground">
-            {siteTagline}. Upload, download, delete, browse, and share files,
-            built on AWS SDK v3, with React hooks and shadcn UI.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/docs"
-              className="group inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-fd-primary px-4 text-sm font-medium text-fd-primary-foreground transition-colors hover:bg-fd-primary/90"
-            >
-              Get started
-              <ArrowRight
-                aria-hidden
-                strokeWidth={1.75}
-                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-              />
-            </Link>
-            <GitHubButton />
-          </div>
-        </div>
-        <div className="w-full min-w-0 lg:justify-self-end">
-          <LiveDemo />
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Section({
-  id,
-  title,
-  description,
+  labelledBy,
   children,
 }: {
-  id: string;
-  title: string;
-  description?: string;
+  labelledBy: string;
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="border-t border-fd-border">
-      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2
-            id={id}
-            className="text-3xl font-semibold tracking-tight text-balance"
-          >
-            {title}
-          </h2>
-          {description ? (
-            <p className="mt-3 text-base leading-7 text-pretty text-fd-muted-foreground">
-              {description}
-            </p>
-          ) : null}
-        </div>
-        <div className="mt-12">{children}</div>
+    <section aria-labelledby={labelledBy} className="border-t border-fd-border">
+      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-28">
+        {children}
       </div>
     </section>
+  );
+}
+
+/** A section's label in the brand color, then its title. */
+function SectionHeading({
+  id,
+  eyebrow,
+  title,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+}) {
+  return (
+    <Reveal className="mx-auto max-w-2xl text-center">
+      <p className="text-sm font-medium text-fd-primary">{eyebrow}</p>
+      <h2
+        id={id}
+        className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-balance sm:text-4xl"
+      >
+        {title}
+      </h2>
+    </Reveal>
   );
 }
 
@@ -194,22 +125,27 @@ function Story() {
       className="border-t border-fd-border"
     >
       <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-28">
-        <h2
-          id="story-heading"
-          className="mb-8 text-center text-sm font-medium text-fd-muted-foreground"
-        >
-          Why I built dimah-s3
-        </h2>
-        <AuthorQuote size="lg">
-          <p>
-            <span className="text-fd-muted-foreground">
-              dimah-s3 brings the Better Auth architecture to files.
-            </span>{" "}
-            You keep your bucket, and dimah-s3 defines the standard file backend
-            on top of it.
-          </p>
-        </AuthorQuote>
-        <div className="mt-8 flex justify-center">
+        {/* The label, the quote, then the link, one after another. */}
+        <Reveal>
+          <h2
+            id="story-heading"
+            className="mb-8 text-center text-sm font-medium text-fd-muted-foreground"
+          >
+            Why I built dimah-s3
+          </h2>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <AuthorQuote size="lg">
+            <p>
+              <span className="text-fd-muted-foreground">
+                dimah-s3 brings the Better Auth architecture to files.
+              </span>{" "}
+              You keep your bucket, and dimah-s3 defines the standard file
+              backend on top of it.
+            </p>
+          </AuthorQuote>
+        </Reveal>
+        <Reveal delay={0.2} className="mt-8 flex justify-center">
           <Link
             href="/docs#why-i-built-dimah-s3"
             className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
@@ -221,7 +157,7 @@ function Story() {
               className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
             />
           </Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -234,66 +170,75 @@ export default function HomePage() {
 
       <Story />
 
-      <Section
-        id="files-heading"
-        title="A file browser for your bucket"
-        description="Folders, search, previews, share links, and bulk delete."
-      >
-        <DemoS3Provider>
-          {/* The docs demo caps its width; here it takes the section's. */}
-          <div className="mx-auto max-w-4xl *:max-w-none">
-            <ObjectListDemo />
-          </div>
-        </DemoS3Provider>
+      <Section labelledBy="files-heading">
+        <SectionHeading
+          id="files-heading"
+          eyebrow="Components"
+          title="A file browser for your bucket"
+        />
+        <Reveal distance={40} className="mx-auto mt-12 max-w-4xl sm:mt-14">
+          <DemoS3Provider>
+            {/* The docs demo caps its width; here it takes the column's. */}
+            <div className="*:max-w-none">
+              <ObjectListDemo />
+            </div>
+          </DemoS3Provider>
+        </Reveal>
       </Section>
 
-      <Section
-        id="how-heading"
-        title="Your server signs. The browser uploads."
-        description="One route on the server, one hook in React. Hono, Express, Fastify, Elysia, SvelteKit, and Node work the same way."
-      >
-        <div className="mx-auto max-w-3xl">
-          <CodeShowcase />
-        </div>
-      </Section>
-
-      <Section
-        id="principles-heading"
-        title="Built on a few rules"
-        description="The same rules hold from the first upload to the last share link."
-      >
-        <ul className="grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {principles.map((principle) => (
-            <li key={principle.title}>
-              <Link href={principle.href} className="group block">
-                <principle.icon
-                  aria-hidden
-                  strokeWidth={1.75}
-                  className="size-5 text-fd-foreground"
-                />
-                <h3 className="mt-4 inline-flex items-center gap-1.5 font-medium">
-                  {principle.title}
-                  <ArrowRight
-                    aria-hidden
-                    strokeWidth={1.75}
-                    className="size-3.5 text-fd-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:rotate-180"
-                  />
-                </h3>
-                <p className="mt-1.5 text-sm leading-6 text-fd-muted-foreground">
-                  {principle.body}
-                </p>
-              </Link>
+      <Section labelledBy="principles-heading">
+        <SectionHeading
+          id="principles-heading"
+          eyebrow="Principles"
+          title="Built on a few rules"
+        />
+        <ul className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-fd-border bg-fd-border sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
+          {principles.map((principle, index) => (
+            <li key={principle.title} className="bg-fd-background">
+              {/* The card's content reveals, not the cell, whose
+                  transparency would show the border color behind it. Cards
+                  in a row follow one another. */}
+              <Reveal
+                delay={(index % 3) * 0.08}
+                distance={16}
+                className="h-full"
+              >
+                <Link
+                  href={principle.href}
+                  className="group flex h-full flex-col p-6 transition-colors hover:bg-fd-card sm:p-8"
+                >
+                  <span className="flex size-9 items-center justify-center rounded-lg border border-fd-border bg-fd-card shadow-xs">
+                    <principle.icon
+                      aria-hidden
+                      strokeWidth={1.75}
+                      className="size-4.5 text-fd-foreground"
+                    />
+                  </span>
+                  <h3 className="mt-5 inline-flex items-center gap-1.5 font-medium">
+                    {principle.title}
+                    <ArrowRight
+                      aria-hidden
+                      strokeWidth={1.75}
+                      className="size-3.5 text-fd-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                    />
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-pretty text-fd-muted-foreground">
+                    {principle.body}
+                  </p>
+                </Link>
+              </Reveal>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section
-        id="start-heading"
-        title="Start a new project"
-        description="Scaffold a full-stack app with S3 routes and UI already set up."
-      >
-        <div className="mx-auto flex max-w-md flex-col items-center gap-6">
+      <Section labelledBy="start-heading">
+        <SectionHeading
+          id="start-heading"
+          eyebrow="Get started"
+          title="Start a new project"
+        />
+        <Reveal className="mx-auto mt-10 flex max-w-md flex-col items-center gap-6">
           <InstallTabs className="w-full" />
           <Link
             href="/docs/quickstart#manual-installation"
@@ -306,7 +251,7 @@ export default function HomePage() {
               className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
             />
           </Link>
-        </div>
+        </Reveal>
       </Section>
 
       <footer className="border-t border-fd-border">
