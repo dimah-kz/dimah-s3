@@ -11,7 +11,7 @@ server framework are up to you.
 ## Contract
 
 - **Every method takes `(payload, options?)`.** `options` is `{ signal, headers }`. Forward `signal` to your request so cancel reaches it.
-- **Every method is required**, and so is every required response field. Optional fields may be left out.
+- **Every method is required except `copy`**, and so is every required response field. Optional fields may be left out. Without `copy`, the object list offers no copy actions.
 - **Every object call names a `route`.** `catalog()` is the exception. Upload and multipart init send no `key`: your backend picks it and returns it.
 - **Issue a ticket.** `upload` and `multipart.init` return a `ticket`. `confirm` and every later multipart call send only the ticket (plus the part number when signing), so it must tell your backend the route, key, and upload id. Sign it, or store it server side. It may be up to 8192 characters.
 - **Throw an `APIError`** with a [catalog code](/docs/server/errors). A throw that is not an `APIError` becomes `UNKNOWN_ERROR`, which is not retried.
@@ -22,13 +22,14 @@ Payload and response types are exported from `@dimah-s3/core`.
 
 ## Flows
 
-| Flow           | Methods                                                             | Page                                              |
-| -------------- | ------------------------------------------------------------------- | ------------------------------------------------- |
-| Route policies | `catalog`                                                           | [Route catalog](#route-catalog)                   |
-| Simple upload  | `upload` → browser uploads to S3 → `confirm`                        | [Upload](/docs/react/custom-backend/upload)       |
-| Download       | `download`                                                          | [Download](/docs/react/custom-backend/download)   |
-| Delete         | `delete` or `deleteMany`                                            | [Delete](/docs/react/custom-backend/delete)       |
-| Multipart      | `init` → `signPart` → `complete` or `abort` · `listParts` to resume | [Multipart](/docs/react/custom-backend/multipart) |
+| Flow           | Methods                                                             | Page                                                |
+| -------------- | ------------------------------------------------------------------- | --------------------------------------------------- |
+| Route policies | `catalog`                                                           | [Route catalog](#route-catalog)                     |
+| Simple upload  | `upload` → browser uploads to S3 → `confirm`                        | [Upload](/docs/react/custom-backend/upload)         |
+| Download       | `download`                                                          | [Download](/docs/react/custom-backend/download)     |
+| Delete         | `delete` or `deleteMany`                                            | [Delete](/docs/react/custom-backend/delete)         |
+| Copy           | `copy`, optional. Same response as `confirm`                        | [Copy Hooks](/docs/server/hooks/copy#api-reference) |
+| Multipart      | `init` → `signPart` → `complete` or `abort` · `listParts` to resume | [Multipart](/docs/react/custom-backend/multipart)   |
 
 ## Skeleton
 

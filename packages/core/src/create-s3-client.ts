@@ -1,4 +1,5 @@
 import type {
+  CopyResponse,
   DeleteManyResponse,
   DeleteResponse,
   MultipartAbortResponse,
@@ -72,7 +73,10 @@ function resolveProxyUrl(url: string, base: string): string {
   return new URL(url, base).href;
 }
 
-function createCoreApi($fetch: S3Fetch, base: string): S3Api {
+/** {@link S3Api} with `copy`, as `createS3Client` always provides it. */
+type CoreApi = S3Api & { copy: NonNullable<S3Api["copy"]> };
+
+function createCoreApi($fetch: S3Fetch, base: string): CoreApi {
   return {
     upload(payload, options) {
       return $fetch<UploadPresignResponse>(S3_API_ROUTES.upload, {
@@ -134,6 +138,16 @@ function createCoreApi($fetch: S3Fetch, base: string): S3Api {
       });
     },
 
+    copy(payload, options) {
+      const { name, ...rest } = payload;
+      return $fetch<CopyResponse>(S3_API_ROUTES.copy, {
+        method: "POST",
+        // The same rule as an upload name, so any name copies.
+        body: name ? { ...rest, name: fitFileName(name) } : rest,
+        ...callOptions(options),
+      });
+    },
+
     multipart: {
       init(payload, options) {
         return $fetch<MultipartInitResponse>(S3_API_ROUTES.multipartInit, {
@@ -178,7 +192,7 @@ function createCoreApi($fetch: S3Fetch, base: string): S3Api {
 
 /** Browser client returned by {@link createS3Client}. */
 export type CreateS3ClientResult<P extends readonly S3ClientPlugin[] = []> =
-  S3Api &
+  CoreApi &
     ClientPluginMethodsMap<P> & {
       /** The core catalog and every client plugin's `$ERROR_CODES`. */
       $ERROR_CODES: typeof S3_ERROR_CODES & ClientPluginErrorCodes<P>;

@@ -202,6 +202,7 @@ and the UI turns on the matching action:
 | `renameFolder({ folder, name })`     | Rename on folders | Return `{ id, name }`. Keep `id` when the folder's identity is its id                                                        |
 | `moveFile({ item, parent })`         | Move on files     | Put the file in folder `parent`. The object key stays as you store it                                                        |
 | `moveFolder({ folder, parent })`     | Move on folders   | Put the folder, with everything in it, in `parent`. Reject when `parent` is the folder or below it                           |
+| `copyFile({ item, parent, name })`   | Copy on files     | Store a copy of the file in `parent` under `name`. The original stays                                                        |
 | `listFolderKeys({ folder, signal })` | Files of a folder | Return the object keys in the folder and every folder below it                                                               |
 | `deleteFolder({ folder })`           | Delete on folders | Remove the folder and the folders below it once their files are gone. Reject while a file is inside                          |
 
@@ -239,6 +240,24 @@ for (const { entry, error } of result?.failed ?? []) {
 - `list.canMove(entry)` says whether the source can move it. `canMove("folder")` asks about a kind.
 - Entries already in `parent` are left alone. A folder moved into itself fails with `FOLDER_INVALID`.
 - `list.listFolders(parent)` returns the folders inside any folder, for a folder picker.
+
+### Copy files
+
+`list.copyEntries(entries, parent, options?)` copies files into `parent`
+through the source's `copyFile`, one at a time, then reloads once. Folders
+are left out, and the originals stay. It never rejects; it resolves with what
+was copied and what failed. `name` names each copy, and defaults to the
+file's name:
+
+```ts
+const result = await list.copyEntries?.(selection.selected, folderId, {
+  name: (entry) => `${entry.name} (copy)`,
+});
+```
+
+- `list.canCopy(entry)` is `true` for a file when the source has `copyFile`.
+- [`dbObjectSource`](/docs/db/api#browser) sets `copyFile` from its `copy`
+  option, through a server route with [`upload.copy`](/docs/server/hooks/copy).
 
 A folder delete takes two steps, because the files go through your
 [`useDelete`](/docs/react/hooks/delete) and its route's hooks:
@@ -396,6 +415,7 @@ The options are the source fields plus the navigation state.
 | `renameFolder`        | `({ folder, name }) => Promise<ObjectListFolder \| void>` | —                       | Renames a folder                                                      |
 | `moveFile`            | `({ item, parent }) => Promise<void>`                     | —                       | Moves a file into a folder                                            |
 | `moveFolder`          | `({ folder, parent }) => Promise<void>`                   | —                       | Moves a folder into another                                           |
+| `copyFile`            | `({ item, parent, name }) => Promise<void>`               | —                       | Copies a file into a folder                                           |
 | `listFolderKeys`      | `({ folder, signal }) => Promise<readonly string[]>`      | —                       | Object keys in a folder and below it                                  |
 | `deleteFolder`        | `({ folder }) => Promise<void>`                           | —                       | Removes a folder once its files are gone                              |
 | `parent`              | `string \| null`                                          | —                       | Controlled folder id. `null` is the controlled root                   |
@@ -416,50 +436,52 @@ The options are the source fields plus the navigation state.
 
 ### Return
 
-| Property         | Type                                                                  | Description                                                                      |
-| ---------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `entries`        | `readonly ObjectListEntry[]`                                          | Folders, then files                                                              |
-| `items`          | `readonly TItem[]`                                                    | The loaded files                                                                 |
-| `folders`        | `readonly ObjectListFolder[]`                                         | Child folders from the latest first page                                         |
-| `trail`          | `readonly ObjectListFolder[]`                                         | Path from the root, root excluded                                                |
-| `parent`         | `string \| null`                                                      | Open folder id. `null` is the root                                               |
-| `sort`           | `ObjectListSort \| null`                                              | Current order                                                                    |
-| `search`         | `string`                                                              | Search text as typed                                                             |
-| `isSearching`    | `boolean`                                                             | `true` while the query receives search text                                      |
-| `searchScope`    | `"folder" \| "all"`                                                   | Where a search looks                                                             |
-| `searchScopes`   | `readonly ("folder" \| "all")[]`                                      | What the source declared, or `[]`                                                |
-| `total`          | `number \| null`                                                      | Files that match the search across every page                                    |
-| `usage`          | `ObjectListUsageData \| null`                                         | Totals from the latest page that sent them. Built-in sources count every record  |
-| `status`         | `ObjectListStatus`                                                    | `"idle"`, `"loading"`, `"refreshing"`, `"loading-more"`, `"ready"`, or `"error"` |
-| `error`          | `APIError \| null`                                                    | The last failure. Rows that loaded before stay                                   |
-| `isLoading`      | `boolean`                                                             | The first page is in flight and there is nothing to show                         |
-| `isRefreshing`   | `boolean`                                                             | A reload, sort, or search is in flight. Rows stay                                |
-| `isLoadingMore`  | `boolean`                                                             | A later page is in flight                                                        |
-| `hasMore`        | `boolean`                                                             | There is a next page                                                             |
-| `nextCursor`     | `string \| null`                                                      | Cursor of the next page                                                          |
-| `loadMore`       | `() => Promise<void>`                                                 | Loads the next page                                                              |
-| `refresh`        | `() => Promise<void>`                                                 | Reloads every page loaded so far                                                 |
-| `retry`          | `() => Promise<void>`                                                 | Repeats the request that failed                                                  |
-| `openFolder`     | `(folder) => void`                                                    | Opens a folder and loads its first page                                          |
-| `navigate`       | `(trail) => void`                                                     | Replaces the path                                                                |
-| `goUp`           | `() => void`                                                          | Opens the parent folder                                                          |
-| `setSort`        | `(sort) => void`                                                      | Changes the order                                                                |
-| `setSearch`      | `(search) => void`                                                    | Changes the search text                                                          |
-| `setSearchScope` | `(scope) => void`                                                     | Changes where a search looks                                                     |
-| `setItems`       | `(items \| updater) => void`                                          | Edits the loaded files without a request                                         |
-| `setFolders`     | `(folders \| updater) => void`                                        | Edits the loaded folders without a request                                       |
-| `removeItems`    | `(ids) => void`                                                       | Drops loaded files by `getId`                                                    |
-| `getId`          | `(item) => string`                                                    | The `getId` option                                                               |
-| `getFile`        | `(item) => ObjectListFile`                                            | The `getFile` option, or its default                                             |
-| `uploadOptions`  | `((parent) => UploadRequestOptions) \| undefined`                     | Set when the source has `uploadOptions`                                          |
-| `createFolder`   | `((name, { parent? }?) => Promise<ObjectListFolder>) \| undefined`    | Set when the source has `createFolder`                                           |
-| `renameFile`     | `((item, name) => Promise<TItem \| void>) \| undefined`               | Set when the source has `renameFile`                                             |
-| `renameFolder`   | `((folder, name) => Promise<ObjectListFolder \| void>) \| undefined`  | Set when the source has `renameFolder`                                           |
-| `listFolders`    | `(parent, { signal? }?) => Promise<readonly ObjectListFolder[]>`      | The folders inside `parent`, from the source's first page there                  |
-| `canMove`        | `(entry \| kind) => boolean`                                          | Whether `moveEntries` can move it                                                |
-| `moveEntries`    | `((entries, parent) => Promise<ObjectListMoveResult>) \| undefined`   | Set when the source has `moveFile` or `moveFolder`                               |
-| `listFolderKeys` | `((folder, { signal? }?) => Promise<readonly string[]>) \| undefined` | Set when the source has `listFolderKeys`                                         |
-| `deleteFolder`   | `((folder) => Promise<void>) \| undefined`                            | Set when the source has `deleteFolder`                                           |
+| Property         | Type                                                                            | Description                                                                      |
+| ---------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `entries`        | `readonly ObjectListEntry[]`                                                    | Folders, then files                                                              |
+| `items`          | `readonly TItem[]`                                                              | The loaded files                                                                 |
+| `folders`        | `readonly ObjectListFolder[]`                                                   | Child folders from the latest first page                                         |
+| `trail`          | `readonly ObjectListFolder[]`                                                   | Path from the root, root excluded                                                |
+| `parent`         | `string \| null`                                                                | Open folder id. `null` is the root                                               |
+| `sort`           | `ObjectListSort \| null`                                                        | Current order                                                                    |
+| `search`         | `string`                                                                        | Search text as typed                                                             |
+| `isSearching`    | `boolean`                                                                       | `true` while the query receives search text                                      |
+| `searchScope`    | `"folder" \| "all"`                                                             | Where a search looks                                                             |
+| `searchScopes`   | `readonly ("folder" \| "all")[]`                                                | What the source declared, or `[]`                                                |
+| `total`          | `number \| null`                                                                | Files that match the search across every page                                    |
+| `usage`          | `ObjectListUsageData \| null`                                                   | Totals from the latest page that sent them. Built-in sources count every record  |
+| `status`         | `ObjectListStatus`                                                              | `"idle"`, `"loading"`, `"refreshing"`, `"loading-more"`, `"ready"`, or `"error"` |
+| `error`          | `APIError \| null`                                                              | The last failure. Rows that loaded before stay                                   |
+| `isLoading`      | `boolean`                                                                       | The first page is in flight and there is nothing to show                         |
+| `isRefreshing`   | `boolean`                                                                       | A reload, sort, or search is in flight. Rows stay                                |
+| `isLoadingMore`  | `boolean`                                                                       | A later page is in flight                                                        |
+| `hasMore`        | `boolean`                                                                       | There is a next page                                                             |
+| `nextCursor`     | `string \| null`                                                                | Cursor of the next page                                                          |
+| `loadMore`       | `() => Promise<void>`                                                           | Loads the next page                                                              |
+| `refresh`        | `() => Promise<void>`                                                           | Reloads every page loaded so far                                                 |
+| `retry`          | `() => Promise<void>`                                                           | Repeats the request that failed                                                  |
+| `openFolder`     | `(folder) => void`                                                              | Opens a folder and loads its first page                                          |
+| `navigate`       | `(trail) => void`                                                               | Replaces the path                                                                |
+| `goUp`           | `() => void`                                                                    | Opens the parent folder                                                          |
+| `setSort`        | `(sort) => void`                                                                | Changes the order                                                                |
+| `setSearch`      | `(search) => void`                                                              | Changes the search text                                                          |
+| `setSearchScope` | `(scope) => void`                                                               | Changes where a search looks                                                     |
+| `setItems`       | `(items \| updater) => void`                                                    | Edits the loaded files without a request                                         |
+| `setFolders`     | `(folders \| updater) => void`                                                  | Edits the loaded folders without a request                                       |
+| `removeItems`    | `(ids) => void`                                                                 | Drops loaded files by `getId`                                                    |
+| `getId`          | `(item) => string`                                                              | The `getId` option                                                               |
+| `getFile`        | `(item) => ObjectListFile`                                                      | The `getFile` option, or its default                                             |
+| `uploadOptions`  | `((parent) => UploadRequestOptions) \| undefined`                               | Set when the source has `uploadOptions`                                          |
+| `createFolder`   | `((name, { parent? }?) => Promise<ObjectListFolder>) \| undefined`              | Set when the source has `createFolder`                                           |
+| `renameFile`     | `((item, name) => Promise<TItem \| void>) \| undefined`                         | Set when the source has `renameFile`                                             |
+| `renameFolder`   | `((folder, name) => Promise<ObjectListFolder \| void>) \| undefined`            | Set when the source has `renameFolder`                                           |
+| `listFolders`    | `(parent, { signal? }?) => Promise<readonly ObjectListFolder[]>`                | The folders inside `parent`, from the source's first page there                  |
+| `canMove`        | `(entry \| kind) => boolean`                                                    | Whether `moveEntries` can move it                                                |
+| `moveEntries`    | `((entries, parent) => Promise<ObjectListMoveResult>) \| undefined`             | Set when the source has `moveFile` or `moveFolder`                               |
+| `canCopy`        | `(entry \| kind) => boolean`                                                    | Whether `copyEntries` can copy it: files, when the source has `copyFile`         |
+| `copyEntries`    | `((entries, parent, { name? }?) => Promise<ObjectListCopyResult>) \| undefined` | Set when the source has `copyFile`                                               |
+| `listFolderKeys` | `((folder, { signal? }?) => Promise<readonly string[]>) \| undefined`           | Set when the source has `listFolderKeys`                                         |
+| `deleteFolder`   | `((folder) => Promise<void>) \| undefined`                                      | Set when the source has `deleteFolder`                                           |
 
 ### ObjectListMoveResult
 
@@ -467,6 +489,13 @@ The options are the source fields plus the navigation state.
 | -------- | --------------------------------------- | ------------------------- |
 | `moved`  | `readonly ObjectListEntry[]`            | Entries the source moved  |
 | `failed` | `readonly { entry, error: APIError }[]` | Entries it could not move |
+
+### ObjectListCopyResult
+
+| Property | Type                                    | Description             |
+| -------- | --------------------------------------- | ----------------------- |
+| `copied` | `readonly ObjectListFileEntry[]`        | Files the source copied |
+| `failed` | `readonly { entry, error: APIError }[]` | Files it could not copy |
 
 ### ObjectListQueryInput
 

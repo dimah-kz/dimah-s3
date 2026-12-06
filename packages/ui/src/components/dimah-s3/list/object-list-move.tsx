@@ -16,10 +16,16 @@ import {
   useFormatNumber,
   type DropTargetProps,
   type ObjectListEntry,
+  type ObjectListFileEntry,
   type ObjectListFolder,
 } from "@dimah-s3/react";
 import { useTranslations } from "@fuma-translate/react";
-import { ChevronRightIcon, FolderInputIcon, HomeIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  CopyIcon,
+  FolderInputIcon,
+  HomeIcon,
+} from "lucide-react";
 import { cn } from "cn";
 import {
   Breadcrumb,
@@ -56,8 +62,20 @@ export type ObjectListMoveFn<TItem> = (
   destination: ObjectListMoveDestination,
 ) => Promise<void>;
 
-/** What the Move dialog is open for. @internal */
+/**
+ * Copies files, then reports what was copied and what failed. Without a
+ * `destination`, each file is copied into the folder that holds it. A copy
+ * beside its original is named "name (copy)". @internal
+ */
+export type ObjectListCopyFn<TItem> = (
+  entries: readonly ObjectListEntry<TItem>[],
+  destination?: ObjectListMoveDestination,
+) => Promise<void>;
+
+/** What the Move or Copy dialog is open for. @internal */
 export type ObjectListMoveRequest<TItem> = {
+  /** `"copy"` picks a folder to copy the files into. */
+  mode: "move" | "copy";
   entries: readonly ObjectListEntry<TItem>[];
   /** The control that opened the dialog. Focus returns to it. */
   trigger: HTMLElement | null;
@@ -142,6 +160,141 @@ export function useObjectListMove<TItem>(): ObjectListMoveFn<TItem> {
 }
 
 /**
+ * The name of a copy beside its original, in the user's language:
+ * `report.pdf` becomes `report (copy).pdf`. @internal
+ */
+export function useCopyName(): (name: string) => string {
+  const t = useTranslations();
+  return useCallback(
+    (name: string) => {
+      const dot = name.lastIndexOf(".");
+      const base = dot > 0 ? name.slice(0, dot) : name;
+      const extension = dot > 0 ? name.slice(dot) : "";
+      const copy = t("{name} (copy)", {
+        note: "file name of a copy",
+        variables: { name: base },
+      });
+      return `${copy}${extension}`;
+    },
+    [t],
+  );
+}
+
+/**
+ * Copies files with the list's `copyEntries`, then reports what was
+ * copied and what failed. Copied files leave the selection. @internal
+ */
+export function useObjectListCopy<TItem>(): ObjectListCopyFn<TItem> {
+  const t = useTranslations();
+  const formatError = useFormatError();
+  const formatNumber = useFormatNumber();
+  const report = useObjectListFeedback();
+  const copyName = useCopyName();
+  const { list, selection, rootLabel } = useObjectListContext<TItem>();
+
+  return useCallback(
+    async (
+      entries: readonly ObjectListEntry<TItem>[],
+      destination?: ObjectListMoveDestination,
+    ) => {
+      const { copyEntries } = list;
+      if (!copyEntries) return;
+      // One call per folder the copies go into.
+      const groups = new Map<string | null, ObjectListFileEntry<TItem>[]>();
+      for (const entry of entries) {
+        if (entry.kind !== "file") continue;
+        const parent =
+          destination === undefined
+            ? entryHolder(entry, list)
+            : (destination?.id ?? null);
+        // A search result that does not say where it lives.
+        if (parent === undefined) continue;
+        const group = groups.get(parent);
+        if (group) group.push(entry);
+        else groups.set(parent, [entry]);
+      }
+      const copied: ObjectListFileEntry<TItem>[] = [];
+      const failed: { entry: ObjectListFileEntry<TItem>; error: unknown }[] =
+        [];
+      for (const [parent, files] of groups) {
+        const result = await copyEntries(files, parent, {
+          // Beside its original, a copy needs a name of its own.
+          name: (entry) =>
+            entryHolder(entry, list) === parent
+              ? copyName(entry.name)
+              : entry.name,
+        });
+        copied.push(...result.copied);
+        failed.push(...result.failed);
+      }
+
+      if (copied.length > 0) {
+        selection?.deselect(copied.map((entry) => entry.key));
+        const [first] = copied;
+        const folder = isolateText(destination?.name ?? rootLabel);
+        const count = formatNumber(copied.length);
+        let title: string;
+        if (destination === undefined) {
+          title =
+            copied.length === 1 && first
+              ? t('Made a copy of "{name}"', {
+                  note: "object list copy",
+                  variables: { name: isolateText(first.name) },
+                })
+              : t("Made {count} copies", {
+                  note: "object list copy",
+                  variables: { count },
+                });
+        } else {
+          title =
+            copied.length === 1 && first
+              ? t('Copied "{name}" to "{folder}"', {
+                  note: "object list copy",
+                  variables: { name: isolateText(first.name), folder },
+                })
+              : t('Copied {count} items to "{folder}"', {
+                  note: "object list copy",
+                  variables: { count, folder },
+                });
+        }
+        report({ type: "success", title });
+      }
+      const [failure] = failed;
+      if (failure) {
+        report({
+          type: "error",
+          title:
+            failed.length === 1
+              ? t('Could not copy "{name}"', {
+                  note: "object list copy",
+                  variables: { name: isolateText(failure.entry.name) },
+                })
+              : t("Could not copy {count} items", {
+                  note: "object list copy",
+                  variables: { count: formatNumber(failed.length) },
+                }),
+          description: (
+            <span className="block [overflow-wrap:anywhere]">
+              {formatError(failure.error)}
+            </span>
+          ),
+        });
+      }
+    },
+    [
+      copyName,
+      formatError,
+      formatNumber,
+      list,
+      report,
+      rootLabel,
+      selection,
+      t,
+    ],
+  );
+}
+
+/**
  * Keeps `data-move-over` on a drop target while entries it can take are
  * dragged over it. @internal
  */
@@ -181,7 +334,9 @@ export function moveTargetHandlers({
 /**
  * The Move dialog: browse to a folder, then move the entries there. It
  * opens in the open folder. The folders being moved cannot be opened or
- * chosen, so nothing moves into itself. @internal
+ * chosen, so nothing moves into itself. With `mode: "copy"` it copies the
+ * files there instead, and any folder can be chosen, the one they are in
+ * too. @internal
  */
 export function ObjectListMoveDialog<TItem>({
   request,
@@ -197,6 +352,7 @@ export function ObjectListMoveDialog<TItem>({
   const formatNumber = useFormatNumber();
   const { list } = useObjectListContext<TItem>();
   const move = useObjectListMove<TItem>();
+  const copy = useObjectListCopy<TItem>();
   useLayoutEffect(() => {
     if (!moveRef) return;
     moveRef.current = move;
@@ -210,6 +366,7 @@ export function ObjectListMoveDialog<TItem>({
   const current = request ?? shown;
   const entries = current?.entries ?? [];
   const [single] = entries;
+  const copying = current?.mode === "copy";
   const [moving, setMoving] = useState(false);
   const moveButtonRef = useRef<HTMLButtonElement>(null);
   // Where focus returns: the control that opened the dialog, else its list.
@@ -243,14 +400,19 @@ export function ObjectListMoveDialog<TItem>({
       ?.focus();
   }, [request]);
 
+  // A copy takes files only, so no folder is in its way.
   const moved = new Set(
-    entries.flatMap((entry) => (entry.kind === "folder" ? [entry.id] : [])),
+    copying
+      ? []
+      : entries.flatMap((entry) => (entry.kind === "folder" ? [entry.id] : [])),
   );
   const destination = trail.at(-1) ?? null;
   const destinationId = destination?.id ?? null;
   // Inside a folder that is moving: it cannot go into itself.
   const inside = trail.some((folder) => moved.has(folder.id));
+  // A copy beside its original gets a name of its own, so it may stay.
   const alreadyThere =
+    !copying &&
     entries.length > 0 &&
     entries.every((entry) => entryHolder(entry, list) === destinationId);
   const canMove = !moving && !inside && !alreadyThere && entries.length > 0;
@@ -259,7 +421,8 @@ export function ObjectListMoveDialog<TItem>({
     if (!canMove || !current) return;
     setMoving(true);
     try {
-      await move(current.entries, destination);
+      if (current.mode === "copy") await copy(current.entries, destination);
+      else await move(current.entries, destination);
     } finally {
       setMoving(false);
     }
@@ -275,6 +438,7 @@ export function ObjectListMoveDialog<TItem>({
     >
       <DialogContent
         data-slot="object-list-move-dialog"
+        data-mode={copying ? "copy" : "move"}
         showCloseButton={false}
         initialFocus={moveButtonRef}
         finalFocus={false}
@@ -283,20 +447,34 @@ export function ObjectListMoveDialog<TItem>({
       >
         <DialogHeader className="gap-1">
           <DialogTitle className="leading-snug [overflow-wrap:anywhere]">
-            {entries.length === 1 && single
-              ? t('Move "{name}"', {
-                  note: "object list move",
-                  variables: { name: isolateText(single.name) },
-                })
-              : t("Move {count} items", {
-                  note: "object list move",
-                  variables: { count: formatNumber(entries.length) },
-                })}
+            {copying
+              ? entries.length === 1 && single
+                ? t('Copy "{name}"', {
+                    note: "object list copy",
+                    variables: { name: isolateText(single.name) },
+                  })
+                : t("Copy {count} files", {
+                    note: "object list copy",
+                    variables: { count: formatNumber(entries.length) },
+                  })
+              : entries.length === 1 && single
+                ? t('Move "{name}"', {
+                    note: "object list move",
+                    variables: { name: isolateText(single.name) },
+                  })
+                : t("Move {count} items", {
+                    note: "object list move",
+                    variables: { count: formatNumber(entries.length) },
+                  })}
           </DialogTitle>
           <DialogDescription className="text-dimah-s3-muted-foreground">
-            {t("Open a folder, then move here.", {
-              note: "object list move",
-            })}
+            {copying
+              ? t("Open a folder, then copy here.", {
+                  note: "object list copy",
+                })
+              : t("Open a folder, then move here.", {
+                  note: "object list move",
+                })}
           </DialogDescription>
         </DialogHeader>
         <MovePath trail={trail} onNavigate={setTrail} />
@@ -340,10 +518,14 @@ export function ObjectListMoveDialog<TItem>({
                 aria-label={undefined}
                 role={undefined}
               />
+            ) : copying ? (
+              <CopyIcon data-icon="inline-start" />
             ) : (
               <FolderInputIcon data-icon="inline-start" />
             )}
-            {t("Move here", { note: "object list move" })}
+            {copying
+              ? t("Copy here", { note: "object list copy" })
+              : t("Move here", { note: "object list move" })}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -118,7 +118,7 @@ grows, you write the layer around it, one piece at a time:
 | Links for people without an account         | [`share()`](/docs/share)                                                                         |
 
 dimah-s3 leaves the `S3Client` in your hands. Operations outside the file
-lifecycle, such as list, copy, and tagging, stay direct SDK calls.
+lifecycle, such as list and tagging, stay direct SDK calls.
 
 ### React Dropzone
 
@@ -203,9 +203,9 @@ file sizes, traffic, and regions.
 
 <Accordion title="Does dimah-s3 replace the AWS SDK?">
 
-No. It builds on it. dimah-s3 owns presigned upload, download, and delete.
-Keep using the AWS SDK for app-specific operations such as list, copy,
-retention, or object tagging.
+No. It builds on it. dimah-s3 owns presigned upload, download, delete, and
+copies through a route. Keep using the AWS SDK for app-specific operations
+such as list, retention, or object tagging.
 
 </Accordion>
 

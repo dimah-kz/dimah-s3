@@ -17,8 +17,10 @@ import {
   type ObjectListEntryCache,
 } from "@/list/entries";
 import type {
+  ObjectListCopyResult,
   ObjectListEntry,
   ObjectListFile,
+  ObjectListFileEntry,
   ObjectListFolder,
   ObjectListMoveResult,
   ObjectListSearchScope,
@@ -30,6 +32,7 @@ import type {
 import type { UploadRequestOptions } from "@/types/upload";
 
 export type {
+  ObjectListCopyResult,
   ObjectListEntry,
   ObjectListFile,
   ObjectListFileEntry,
@@ -199,6 +202,26 @@ export type UseObjectListReturn<TItem> = {
         entries: readonly ObjectListEntry<TItem>[],
         parent: string | null,
       ) => Promise<ObjectListMoveResult<TItem>>)
+    | undefined;
+  /**
+   * Whether `copyEntries` can copy `entry`, or entries of a kind: files,
+   * when the source has `copyFile`. Folders are never copied.
+   */
+  canCopy: (
+    entry: ObjectListEntry<TItem> | ObjectListEntry<TItem>["kind"],
+  ) => boolean;
+  /**
+   * Copies files into folder `parent` (`null` is the root) through the
+   * source, one at a time, then reloads the list once. Folders are left
+   * alone. `name` names each copy; it defaults to the file's name. Never
+   * rejects. Set when the source has `copyFile`.
+   */
+  copyEntries:
+    | ((
+        entries: readonly ObjectListEntry<TItem>[],
+        parent: string | null,
+        options?: { name?: (entry: ObjectListFileEntry<TItem>) => string },
+      ) => Promise<ObjectListCopyResult<TItem>>)
     | undefined;
   /**
    * Object keys in `folder` and every folder below it. Rejects with an
@@ -823,6 +846,47 @@ export function useObjectList<TItem>(
     },
     [optionsRef, requestRef, run, update],
   );
+  const copiesFiles = options.copyFile != null;
+  const canCopy = useCallback(
+    (entry: ObjectListEntry<TItem> | ObjectListEntry<TItem>["kind"]) =>
+      copiesFiles &&
+      (typeof entry === "string" ? entry : entry.kind) === "file",
+    [copiesFiles],
+  );
+  const copyEntries = useCallback(
+    async (
+      entries: readonly ObjectListEntry<TItem>[],
+      destination: string | null,
+      copyOptions: {
+        name?: (entry: ObjectListFileEntry<TItem>) => string;
+      } = {},
+    ): Promise<ObjectListCopyResult<TItem>> => {
+      const { scope } = requestRef.current;
+      const copied: ObjectListFileEntry<TItem>[] = [];
+      const failed: { entry: ObjectListFileEntry<TItem>; error: APIError }[] =
+        [];
+      for (const entry of entries) {
+        const { copyFile } = optionsRef.current;
+        if (entry.kind !== "file" || !copyFile) continue;
+        try {
+          await copyFile({
+            item: entry.item,
+            parent: destination,
+            name: copyOptions.name?.(entry) ?? entry.name,
+          });
+          copied.push(entry);
+        } catch (err) {
+          failed.push({ entry, error: toClientError(err) });
+        }
+      }
+      // The copies, folder totals, and the usage line come with the reload.
+      if (copied.length > 0 && requestRef.current.scope === scope) {
+        await run("refresh");
+      }
+      return { copied, failed };
+    },
+    [optionsRef, requestRef, run],
+  );
   const listFolderKeys = useCallback(
     async (
       folder: ObjectListFolder,
@@ -914,6 +978,7 @@ export function useObjectList<TItem>(
   const renameFolderAction = options.renameFolder ? renameFolder : undefined;
   const moveEntriesAction =
     movesFiles || movesFolders ? moveEntries : undefined;
+  const copyEntriesAction = copiesFiles ? copyEntries : undefined;
   const listFolderKeysAction = options.listFolderKeys
     ? listFolderKeys
     : undefined;
@@ -961,6 +1026,8 @@ export function useObjectList<TItem>(
       listFolders,
       canMove,
       moveEntries: moveEntriesAction,
+      canCopy,
+      copyEntries: copyEntriesAction,
       listFolderKeys: listFolderKeysAction,
       deleteFolder: deleteFolderAction,
     }),
@@ -1001,6 +1068,8 @@ export function useObjectList<TItem>(
       listFolders,
       canMove,
       moveEntriesAction,
+      canCopy,
+      copyEntriesAction,
       listFolderKeysAction,
       deleteFolderAction,
     ],

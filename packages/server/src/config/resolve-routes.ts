@@ -180,6 +180,7 @@ function resolveUpload(
     checksum: upload.checksum === true || upload.verifyContent === true,
     verifyContent: upload.verifyContent === true,
     multipart: resolveMultipart(upload.multipart, env),
+    copy: upload.copy === true,
     guard: hookList(env.plugins, (p) => hooks(p)?.guard, upload.guard),
     onStart: hookList(env.plugins, (p) => hooks(p)?.onStart, upload.onStart),
     confirmGuard: hookList(

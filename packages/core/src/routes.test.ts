@@ -41,6 +41,7 @@ describe("S3_API_ROUTES", () => {
       catalog: "/routes",
       delete: "/delete",
       deleteMany: "/delete/batch",
+      copy: "/copy",
       multipartInit: "/presign/multipart/init",
       multipartSignPart: "/presign/multipart/part",
       multipartListParts: "/presign/multipart/parts",

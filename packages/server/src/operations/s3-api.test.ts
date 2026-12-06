@@ -8,6 +8,7 @@ import {
   TEST_BUCKET,
   testConfig,
   testRoute,
+  testUpload,
 } from "@/test/harness";
 import type { DimahS3RouteConfig } from "@/types/config";
 import type { GuardContext } from "@/types/hook-contexts";
@@ -140,6 +141,33 @@ describe("s3.api", () => {
     },
   );
 
+  it("copies a stored object by route and key", async () => {
+    const s3 = memoryS3();
+    const config = testConfig({
+      routes: {
+        uploads: testRoute({
+          client: s3.client,
+          upload: testUpload({ copy: true }),
+        }),
+      },
+    });
+    const api = createS3Api(config);
+    s3.seed("uploads/a.png", "png", { contentType: "image/png" });
+
+    const copy = await api.copy({
+      source: { route: "uploads", key: "uploads/a.png" },
+      name: "b.png",
+    });
+    expect(copy).toMatchObject({ name: "b.png", size: 3, type: "image/png" });
+    expect(s3.get(copy.key)?.body).toEqual(s3.get("uploads/a.png")?.body);
+    await expect(
+      api.copy({ source: { route: "uploads" } } as never),
+    ).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+      params: { issue: expect.stringContaining("[body.source.key]") },
+    });
+  });
+
   it("rejects keys the browser payload does not have", async () => {
     const { api } = setup();
     const payload = { query: { route: "uploads", key: "uploads/a.png" } };
@@ -222,6 +250,7 @@ describe("catalog", () => {
           maxFileSize: 10,
           multipart: true,
           checksum: false,
+          copy: false,
         },
         download: {
           enabled: true,
@@ -251,11 +280,23 @@ describe("catalog", () => {
     });
   });
 
+  it("reports copy when the route takes copies", () => {
+    const { upload } = catalogOf({
+      uploads: route({ upload: { copy: true } }),
+    }).uploads;
+    expect(upload).toMatchObject({ enabled: true, copy: true });
+  });
+
   it("reports checksum as on when verifyContent is on", () => {
     const { upload } = catalogOf({
       uploads: route({ upload: { verifyContent: true } }),
     }).uploads;
-    expect(upload).toEqual({ enabled: true, multipart: false, checksum: true });
+    expect(upload).toEqual({
+      enabled: true,
+      multipart: false,
+      checksum: true,
+      copy: false,
+    });
   });
 
   it.each([

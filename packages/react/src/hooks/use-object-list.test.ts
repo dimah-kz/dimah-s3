@@ -1088,12 +1088,89 @@ describe("useObjectList", () => {
       hook.unmount();
     });
 
+    it("copies files one at a time with the names it is given, and reloads once", async () => {
+      const query = mockQuery().mockResolvedValue(
+        page(["a", "b"], { folders: [{ id: "docs", name: "docs" }] }),
+      );
+      const copyFile = vi.fn(async () => undefined);
+      const hook = renderHook(() => useList({ query, copyFile }));
+      await flush();
+      const [folder, a, b] = hook.current.entries;
+      if (!folder || a?.kind !== "file" || b?.kind !== "file") {
+        throw new Error("Missing entries");
+      }
+      expect(hook.current.canCopy("file")).toBe(true);
+      expect(hook.current.canCopy(folder)).toBe(false);
+
+      let result: unknown;
+      await act(async () => {
+        result = await hook.current.copyEntries?.([folder, a, b], "docs", {
+          name: (entry) => `${entry.name} (copy)`,
+        });
+      });
+
+      expect(copyFile.mock.calls).toEqual([
+        [{ item: { id: "a" }, parent: "docs", name: "a (copy)" }],
+        [{ item: { id: "b" }, parent: "docs", name: "b (copy)" }],
+      ]);
+      expect(result).toEqual({ copied: [a, b], failed: [] });
+      expect(query).toHaveBeenCalledTimes(2);
+      // The originals stay.
+      expect(hook.current.items).toEqual([{ id: "a" }, { id: "b" }]);
+      hook.unmount();
+    });
+
+    it("keeps each file's name by default and reports the copies that fail", async () => {
+      const query = mockQuery().mockResolvedValue(page(["a", "b"]));
+      const denied = s3Error("QUOTA_EXCEEDED", { limit: "files" });
+      const copyFile = vi
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(denied);
+      const hook = renderHook(() => useList({ query, copyFile }));
+      await flush();
+      const [a, b] = hook.current.entries;
+      if (!a || !b) throw new Error("Missing entries");
+
+      let result: unknown;
+      await act(async () => {
+        result = await hook.current.copyEntries?.([a, b], null);
+      });
+      expect(copyFile).toHaveBeenNthCalledWith(1, {
+        item: { id: "a" },
+        parent: null,
+        name: "a",
+      });
+      expect(result).toEqual({
+        copied: [a],
+        failed: [{ entry: b, error: denied }],
+      });
+      hook.unmount();
+    });
+
+    it("does not reload when no copy lands", async () => {
+      const query = mockQuery().mockResolvedValue(page(["a"]));
+      const copyFile = vi.fn().mockRejectedValue(s3Error("FORBIDDEN"));
+      const hook = renderHook(() => useList({ query, copyFile }));
+      await flush();
+      const [a] = hook.current.entries;
+      if (!a) throw new Error("Missing entries");
+
+      await act(async () => {
+        await hook.current.copyEntries?.([a], null);
+      });
+      expect(query).toHaveBeenCalledTimes(1);
+      hook.unmount();
+    });
+
     it("leaves move and folder delete unset when the source has none", async () => {
       const query = mockQuery().mockResolvedValue(page(["a"]));
       const hook = renderHook(() => useList({ query }));
       await flush();
 
       expect(hook.current.moveEntries).toBeUndefined();
+      expect(hook.current.copyEntries).toBeUndefined();
+      expect(hook.current.canCopy("file")).toBe(false);
       expect(hook.current.canMove("file")).toBe(false);
       expect(hook.current.canMove("folder")).toBe(false);
       expect(hook.current.listFolderKeys).toBeUndefined();

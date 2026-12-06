@@ -84,15 +84,16 @@ above.
 When step 5 or 6 refuses the upload, the object is deleted and
 [`onRejected`](#when-an-upload-is-rejected) runs instead of `onConfirmed`.
 
-`upload.guard` and `onStart` also run for multipart init and `s3.put`. `kind`
-tells them apart:
+`upload.guard` and `onStart` also run for multipart init, `s3.put`, and
+copies. `kind` tells them apart:
 
-| `kind`            | Upload                                           |
-| ----------------- | ------------------------------------------------ |
-| `"presignedPut"`  | Presigned PUT from the browser                   |
-| `"presignedPost"` | Presigned POST form from the browser             |
-| `"multipart"`     | [Multipart](/docs/server/hooks/multipart) upload |
-| `"server"`        | `s3.put`. Skips `confirmGuard`                   |
+| `kind`            | Upload                                                                     |
+| ----------------- | -------------------------------------------------------------------------- |
+| `"presignedPut"`  | Presigned PUT from the browser                                             |
+| `"presignedPost"` | Presigned POST form from the browser                                       |
+| `"multipart"`     | [Multipart](/docs/server/hooks/multipart) upload                           |
+| `"server"`        | `s3.put`. Skips `confirmGuard`                                             |
+| `"copy"`          | A [copy](/docs/server/hooks/copy) of a stored object. Skips `confirmGuard` |
 
 ## Track an upload
 
@@ -122,8 +123,8 @@ be confirmed.
 
 ## When an upload is rejected
 
-`onRejected` runs after confirm, multipart complete, or `s3.put` refused an
-upload and deleted its object. That happens when the stored size, type, or
+`onRejected` runs after confirm, multipart complete, `s3.put`, or a copy
+refused an upload and deleted its object. That happens when the stored size, type, or
 content does not match, when `confirmGuard` rejects, or when a plugin rejects
 the object. Undo what `onStart` recorded:
 
@@ -146,7 +147,7 @@ upload: {
 | Hook                  | When it throws                                                                                     |
 | --------------------- | -------------------------------------------------------------------------------------------------- |
 | `upload.guard`        | The error is returned. Nothing exists in S3                                                        |
-| `onStart`             | The error is returned. A multipart upload is aborted; `s3.put` skips PutObject                     |
+| `onStart`             | The error is returned. A multipart upload is aborted; `s3.put` and a copy write nothing            |
 | `confirmGuard`        | A rejection (`4xx`) deletes the object and runs `onRejected`                                       |
 | `onConfirmed`, plugin | A rejection (`4xx`) deletes the object and runs `onRejected`. Any other throw keeps it for a retry |
 | `onConfirmed`, yours  | The object is kept, and the call returns `500 INTERNAL_ERROR`                                      |
@@ -174,6 +175,7 @@ client declared.
 | `bucket`         | `string`                 | Target bucket                                                           |
 | `keyPrefix`      | `string \| false`        | The route namespace. With `false`, the default key is `{uuid}/{name}`   |
 | `clientMetadata` | `Record<string, string>` | What the client sent. Written to S3 only if you copy it into `metadata` |
+| `source`         | `CopySource`             | The original, on a [copy](/docs/server/hooks/copy#copysource) only      |
 
 ### upload.guard
 
@@ -189,18 +191,19 @@ client declared.
 | `metadata`                                | `Record<string, string>`     | S3 metadata from `upload.object`                 |
 | `clientMetadata`                          | `Record<string, string>`     | Client extras. Never written to S3 automatically |
 | `storageClass`, `cacheControl`, `tagging` | from `upload.object`         | Object settings that will be signed              |
+| `source`                                  | `CopySource`                 | The original, on a copy only                     |
 
 ### upload.onStart
 
 `UploadOnStartContext`: everything in `upload.guard`, plus:
 
-| Property       | Type     | Description                                                             |
-| -------------- | -------- | ----------------------------------------------------------------------- |
-| `uploadToken`  | `string` | Stable id of this upload. Dedupe `onConfirmed` replays on it            |
-| `expiresAt`    | `Date`   | Confirm deadline: the ticket expiry, or 15 minutes for `s3.put`         |
-| `url`          | `string` | Presigned URL. `presignedPut` and `presignedPost` only                  |
-| `urlExpiresAt` | `Date`   | When the presigned URL expires. `presignedPut` and `presignedPost` only |
-| `uploadId`     | `string` | Multipart only                                                          |
+| Property       | Type     | Description                                                                |
+| -------------- | -------- | -------------------------------------------------------------------------- |
+| `uploadToken`  | `string` | Stable id of this upload. Dedupe `onConfirmed` replays on it               |
+| `expiresAt`    | `Date`   | Confirm deadline: the ticket expiry, or 15 minutes for `s3.put` and a copy |
+| `url`          | `string` | Presigned URL. `presignedPut` and `presignedPost` only                     |
+| `urlExpiresAt` | `Date`   | When the presigned URL expires. `presignedPut` and `presignedPost` only    |
+| `uploadId`     | `string` | Multipart only                                                             |
 
 ### upload.confirmGuard
 
@@ -211,7 +214,7 @@ HeadObject and the size, type, and content checks.
 | ------------- | ---------------------------- | ----------------------------------------- |
 | `key`         | `string`                     | The uploaded key                          |
 | `bucket`      | `string`                     | Target bucket                             |
-| `kind`        | `UploadKind`                 | Never `"server"`                          |
+| `kind`        | `UploadKind`                 | Never `"server"` or `"copy"`              |
 | `uploadToken` | `string`                     | Stable id of this upload                  |
 | `object`      | `VerifiedObject`             | The object as HeadObject reports it       |
 | `file`        | `UploadFile`                 | The declared file. Check `object` instead |
@@ -221,11 +224,12 @@ HeadObject and the size, type, and content checks.
 ### upload.onConfirmed
 
 `UploadOnConfirmedContext`: everything in `confirmGuard`, with `kind` that can
-be `"server"`, plus:
+be `"server"` or `"copy"`, plus:
 
-| Property      | Type     | Description                                                                   |
-| ------------- | -------- | ----------------------------------------------------------------------------- |
-| `previousKey` | `string` | `upload.object().previousKey`, deleted once every `onConfirmed` hook succeeds |
+| Property      | Type         | Description                                                                   |
+| ------------- | ------------ | ----------------------------------------------------------------------------- |
+| `previousKey` | `string`     | `upload.object().previousKey`, deleted once every `onConfirmed` hook succeeds |
+| `source`      | `CopySource` | The original, on a copy only                                                  |
 
 ### upload.onRejected
 
@@ -241,6 +245,7 @@ be `"server"`, plus:
 | `file`        | `UploadFile`                 | The declared file                                    |
 | `acl`         | `"private" \| "public-read"` | ACL from the upload policy                           |
 | `uploadId`    | `string`                     | Multipart only                                       |
+| `source`      | `CopySource`                 | The original, on a copy only                         |
 
 ### VerifiedObject
 

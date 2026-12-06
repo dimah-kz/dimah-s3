@@ -11,6 +11,7 @@ export {
 } from "@dimah-s3/core";
 
 export type {
+  CopySource,
   DeleteConfig,
   DeleteGuardContext,
   DeleteOnDeletedContext,

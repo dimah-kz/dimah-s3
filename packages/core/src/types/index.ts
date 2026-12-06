@@ -7,6 +7,7 @@ export type {
   FilePayload,
   DeletePayload,
   DeleteManyPayload,
+  CopyPayload,
   MultipartInitPayload,
   MultipartSignPartPayload,
   TicketPayload,
@@ -14,6 +15,7 @@ export type {
 export type {
   DeleteResponse,
   DeleteManyResponse,
+  CopyResponse,
   MultipartCompleteResponse,
   MultipartAbortResponse,
   DownloadPresignResponse,

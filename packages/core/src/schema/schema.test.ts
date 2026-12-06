@@ -13,6 +13,7 @@ import type {
   UploadPayload,
 } from "@/types/requests";
 import type { S3Api } from "@/types/responses";
+import { copyBodySchema } from "./copy";
 import { deleteManyBodySchema, deleteQuerySchema } from "./delete";
 import { downloadQuerySchema, fileQuerySchema } from "./download";
 import { routeCatalogResponseSchema } from "./catalog";
@@ -476,6 +477,18 @@ describe("routeCatalogResponseSchema", () => {
     expect(routeCatalogResponseSchema.parse(catalog)).toEqual(catalog);
   });
 
+  it("takes copy on an enabled upload", () => {
+    const withCopy = {
+      routes: {
+        uploads: {
+          ...catalog.routes.uploads,
+          upload: { ...catalog.routes.uploads.upload, copy: true },
+        },
+      },
+    };
+    expect(routeCatalogResponseSchema.parse(withCopy)).toEqual(withCopy);
+  });
+
   it("requires checksum on an enabled upload", () => {
     expect(
       routeCatalogResponseSchema.validate({
@@ -552,6 +565,41 @@ describe("deleteManyBodySchema", () => {
     expect(
       deleteManyBodySchema.validate({ route: "uploads", keys: keys.slice(1) }),
     ).toBe(true);
+  });
+});
+
+describe("copyBodySchema", () => {
+  const source = { route: "uploads", key: "uploads/a.png" };
+
+  it("requires the source route and key", () => {
+    expect(copyBodySchema.parse({ source })).toEqual({ source });
+    expect(copyBodySchema.validate({ source: { route: "uploads" } })).toBe(
+      false,
+    );
+    expect(copyBodySchema.validate({ route: "uploads" })).toBe(false);
+  });
+
+  it("takes a destination route, a name, and clientMetadata", () => {
+    const body = {
+      source,
+      route: "archive",
+      name: "a (copy).png",
+      clientMetadata: { folder: "f1" },
+    };
+    expect(copyBodySchema.parse(body)).toEqual(body);
+  });
+
+  it("drops a blank name and checks a name like an upload name", () => {
+    expect(copyBodySchema.parse({ source, name: "  " })).toEqual({ source });
+    expect(copyBodySchema.validate({ source, name: NAME_256_BYTES })).toBe(
+      false,
+    );
+  });
+
+  it("never takes a key for the copy", () => {
+    expect(copyBodySchema.validate({ source, key: "uploads/b.png" })).toBe(
+      false,
+    );
   });
 });
 
@@ -723,6 +771,7 @@ describe("z.compile", () => {
       fileQuerySchema,
       deleteQuerySchema,
       deleteManyBodySchema,
+      copyBodySchema,
       multipartInitBodySchema,
       multipartSignPartBodySchema,
       routeCatalogResponseSchema,

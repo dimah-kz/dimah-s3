@@ -1,4 +1,5 @@
 export type {
+  CopySource,
   DeleteGuardContext,
   DeleteOnDeletedContext,
   DownloadGuardContext,

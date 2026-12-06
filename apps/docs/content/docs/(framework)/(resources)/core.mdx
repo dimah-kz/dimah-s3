@@ -57,19 +57,20 @@ const presign = await api.upload(
 );
 ```
 
-| Method                | Payload                                                    | Returns                                               |
-| --------------------- | ---------------------------------------------------------- | ----------------------------------------------------- |
-| `upload`              | `{ route, name, size, type?, clientMetadata?, checksum? }` | [`UploadPresignResponse`](#uploadpresignresponse)     |
-| `confirm`             | `{ ticket }`                                               | [`ConfirmedObjectResponse`](#confirmedobjectresponse) |
-| `download`            | `{ route, key, name?, disposition?, expiresIn? }`          | [`DownloadPresignResponse`](#downloadpresignresponse) |
-| `catalog`             | none                                                       | Every route's public policy                           |
-| `delete`              | `{ route, key }`                                           | `{ key, bucket }`                                     |
-| `deleteMany`          | `{ route, keys }`                                          | `{ deleted, failed }`                                 |
-| `multipart.init`      | `{ route, name, size, type?, clientMetadata? }`            | [`MultipartInitResponse`](#multipartinitresponse)     |
-| `multipart.signPart`  | `{ ticket, partNumber, checksum? }`                        | [`MultipartPartResponse`](#multipartpartresponse)     |
-| `multipart.listParts` | `{ ticket }`                                               | `{ parts }`                                           |
-| `multipart.complete`  | `{ ticket }`                                               | `ConfirmedObjectResponse` and `uploadId`              |
-| `multipart.abort`     | `{ ticket }`                                               | `{ key, bucket, uploadId }`                           |
+| Method                | Payload                                                      | Returns                                                          |
+| --------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `upload`              | `{ route, name, size, type?, clientMetadata?, checksum? }`   | [`UploadPresignResponse`](#uploadpresignresponse)                |
+| `confirm`             | `{ ticket }`                                                 | [`ConfirmedObjectResponse`](#confirmedobjectresponse)            |
+| `download`            | `{ route, key, name?, disposition?, expiresIn? }`            | [`DownloadPresignResponse`](#downloadpresignresponse)            |
+| `catalog`             | none                                                         | Every route's public policy                                      |
+| `delete`              | `{ route, key }`                                             | `{ key, bucket }`                                                |
+| `deleteMany`          | `{ route, keys }`                                            | `{ deleted, failed }`                                            |
+| `copy`                | `{ source: { route, key }, route?, name?, clientMetadata? }` | `ConfirmedObjectResponse` of the [copy](/docs/server/hooks/copy) |
+| `multipart.init`      | `{ route, name, size, type?, clientMetadata? }`              | [`MultipartInitResponse`](#multipartinitresponse)                |
+| `multipart.signPart`  | `{ ticket, partNumber, checksum? }`                          | [`MultipartPartResponse`](#multipartpartresponse)                |
+| `multipart.listParts` | `{ ticket }`                                                 | `{ parts }`                                                      |
+| `multipart.complete`  | `{ ticket }`                                                 | `ConfirmedObjectResponse` and `uploadId`                         |
+| `multipart.abort`     | `{ ticket }`                                                 | `{ key, bucket, uploadId }`                                      |
 
 - File fields are always `name`, `size`, and `type`. `name` and `type` are at
   most 255 UTF-8 bytes, with no control characters.
@@ -80,6 +81,8 @@ const presign = await api.upload(
   [upload ticket](/docs/server/upload-tickets).
 - In proxy mode, `download` returns a `/file` URL and no `expiresIn`. With an
   absolute `baseURL`, the client makes that URL absolute too.
+- `copy` fits `name` to the upload name rule with `fitFileName`, so any name
+  copies. The server picks the copy's key.
 
 The client also has `$fetch` (the shared fetch for plugin calls),
 `$ERROR_CODES`, and `$Infer`.
@@ -123,6 +126,7 @@ Paths are relative to `basePath`:
 | `catalog`            | GET    | `/routes`                     |
 | `delete`             | DELETE | `/delete`                     |
 | `deleteMany`         | POST   | `/delete/batch`               |
+| `copy`               | POST   | `/copy`                       |
 | `multipartInit`      | POST   | `/presign/multipart/init`     |
 | `multipartSignPart`  | POST   | `/presign/multipart/part`     |
 | `multipartListParts` | POST   | `/presign/multipart/parts`    |
@@ -135,7 +139,8 @@ Paths are relative to `basePath`:
   downloads point to. It is not an `S3Api` method.
 
 To back the React hooks with your own server, implement `S3Api`. See
-[Custom Backend](/docs/react/custom-backend).
+[Custom Backend](/docs/react/custom-backend). `copy` is the one optional
+method: without it, the object list offers no copy actions.
 
 ### Schemas
 
@@ -153,6 +158,7 @@ const body = uploadBodySchema.parse(await request.json());
 | `uploadBodySchema`, `ticketBodySchema`                                                                                             | Presign, and every call that sends only a ticket |
 | `downloadQuerySchema`, `fileQuerySchema`                                                                                           | Presigned download and `/file`                   |
 | `deleteQuerySchema`, `deleteManyBodySchema`                                                                                        | Delete one key, or many                          |
+| `copyBodySchema`                                                                                                                   | Copy                                             |
 | `multipartInitBodySchema`, `multipartSignPartBodySchema`                                                                           | Multipart init and sign part                     |
 | `routeCatalogResponseSchema`, `routeCatalogEntrySchema`, `downloadModeSchema`, `downloadDispositionSchema`                         | The route catalog                                |
 | `routeNameSchema`, `objectKeySchema`, `fileNameSchema`, `contentTypeSchema`, `clientMetadataSchema`, `uploadTicketSchema`          | Single fields                                    |

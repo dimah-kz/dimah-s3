@@ -516,6 +516,12 @@ export type ObjectListContextValue<TItem> = {
       trigger?: HTMLElement | null;
     },
   ) => void;
+  startCopy: (
+    entries: readonly ObjectListEntry<TItem>[],
+    options?: {
+      trigger?: HTMLElement | null;
+    },
+  ) => void;
 };
 export type ObjectListInternalValue<TItem> = Pick<
   ObjectListRenderers<TItem>,
@@ -547,6 +553,7 @@ export type ObjectListEntryScope<TItem> = Omit<
   renameFolder: boolean;
   moveFile: boolean;
   moveFolder: boolean;
+  copyFile: boolean;
   thumbnails: ObjectListThumbnails | null;
   search: string;
   open: (entry: ObjectListEntry<TItem>) => void;
@@ -566,6 +573,7 @@ export type ObjectListEntryScope<TItem> = Omit<
   endRename: (key: string, focus?: boolean) => void;
   revealEntry: (entry: ObjectListEntry<TItem>) => void;
   startMove: ObjectListContextValue<TItem>["startMove"];
+  startCopy: ObjectListContextValue<TItem>["startCopy"];
 };
 export type ObjectListMoveSourceProps = {
   draggable: true;
@@ -807,6 +815,12 @@ export type ObjectListBulkMoveProps = {
 export declare function ObjectListBulkMove({
   className,
 }: ObjectListBulkMoveProps): import("react").JSX.Element | null;
+export type ObjectListBulkCopyProps = {
+  className?: string;
+};
+export declare function ObjectListBulkCopy({
+  className,
+}: ObjectListBulkCopyProps): import("react").JSX.Element | null;
 export type ObjectListNewFolderProps = {
   className?: string;
 };
@@ -1808,7 +1822,9 @@ export {
   ObjectListSelectionBar,
   ObjectListBulkDelete,
   ObjectListBulkMove,
+  ObjectListBulkCopy,
   ObjectListNewFolder,
+  type ObjectListBulkCopyProps,
   type ObjectListBulkDeleteProps,
   type ObjectListBulkMoveProps,
   type ObjectListHeaderProps,

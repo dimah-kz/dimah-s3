@@ -165,6 +165,7 @@ export function testUpload(
     checksum: false,
     verifyContent: false,
     multipart: testMultipart(),
+    copy: false,
     guard: [],
     onStart: [],
     confirmGuard: [],

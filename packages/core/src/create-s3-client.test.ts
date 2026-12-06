@@ -68,6 +68,13 @@ describe("createS3Client protocol", () => {
         api.deleteMany({ route: "uploads", keys: ["uploads/a.png"] }),
     },
     {
+      name: "copy",
+      method: "POST",
+      path: S3_API_ROUTES.copy,
+      run: (api: Client) =>
+        api.copy({ source: { route: "uploads", key: "uploads/a.png" } }),
+    },
+    {
       name: "multipart.init",
       method: "POST",
       path: S3_API_ROUTES.multipartInit,
@@ -113,6 +120,40 @@ describe("createS3Client protocol", () => {
     const { fetch, calls } = captureFetch();
     await createS3Client({ fetch }).upload(uploadBody);
     expect(jsonBody(calls[0]?.init)).toEqual(uploadBody);
+  });
+
+  it("sends the copy payload as the JSON body", async () => {
+    const { fetch, calls } = captureFetch();
+    const payload = {
+      source: { route: "uploads", key: "uploads/a.png" },
+      route: "archive",
+      name: "a (copy).png",
+      clientMetadata: { folder: "f1" },
+    };
+    await createS3Client({ fetch }).copy(payload);
+    expect(jsonBody(calls[0]?.init)).toEqual(payload);
+  });
+
+  it("fits a copy name to the upload name rule", async () => {
+    const { fetch, calls } = captureFetch();
+    await createS3Client({ fetch }).copy({
+      source: { route: "uploads", key: "uploads/a.png" },
+      name: `${"a".repeat(300)}.png`,
+    });
+    const body = jsonBody(calls[0]?.init) as { name: string };
+    expect(new TextEncoder().encode(body.name).byteLength).toBe(255);
+    expect(body.name.endsWith(".png")).toBe(true);
+  });
+
+  it("leaves a blank copy name out", async () => {
+    const { fetch, calls } = captureFetch();
+    await createS3Client({ fetch }).copy({
+      source: { route: "uploads", key: "uploads/a.png" },
+      name: "",
+    });
+    expect(jsonBody(calls[0]?.init)).toEqual({
+      source: { route: "uploads", key: "uploads/a.png" },
+    });
   });
 
   it("sends listParts as a POST with the ticket in the body", async () => {

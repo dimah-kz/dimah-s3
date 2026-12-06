@@ -315,6 +315,8 @@ const object = await s3.put(
 
 It runs the route's upload hooks with `kind: "server"`, except
 `confirmGuard`. See [Upload Hooks](/docs/server/hooks/upload#upload-lifecycle).
+To store a copy of an object already in the bucket, call `s3.api.copy`
+instead; see [Copy Hooks](/docs/server/hooks/copy).
 
 ## Logging
 

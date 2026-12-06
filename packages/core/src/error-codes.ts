@@ -267,7 +267,7 @@ export interface S3ErrorParamsMap {
   ROUTE_NOT_FOUND: { route: string };
   /** `proxy` is `/file` on a route whose downloads are not in proxy mode. */
   FEATURE_DISABLED: {
-    feature: "upload" | "download" | "delete" | "multipart" | "proxy";
+    feature: "upload" | "download" | "delete" | "multipart" | "proxy" | "copy";
   };
   FILE_TOO_LARGE: { size: number; maxFileSize: number };
   /** `allowed` is the allow-list joined with `", "`. */

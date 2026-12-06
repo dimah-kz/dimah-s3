@@ -68,6 +68,7 @@ describe("dimahS3 instance", () => {
     expect(Object.keys(s3.api).sort()).toEqual([
       "catalog",
       "confirm",
+      "copy",
       "delete",
       "deleteMany",
       "download",

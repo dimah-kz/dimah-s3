@@ -11,6 +11,7 @@ import {
   forgetDemoFile,
   getDemoFileByObjectUrl,
   getDemoFileUrl,
+  rememberDemoFile,
 } from "@/lib/demo/client-object-store";
 import { fakeDownloadUrl } from "@/lib/demo/fake-download";
 import { getDemoSampleFile } from "@/lib/demo/sample-files";
@@ -92,6 +93,13 @@ const SAMPLE_SIZES: Record<string, number> = {
 /** Upload tickets issued by `upload` and not yet confirmed. */
 const tickets = new Map<string, PendingUpload>();
 const objects = new Map<string, DemoObject>();
+/** Copies of sample files, with the sample key whose bytes each serves. */
+const sampleCopies = new Map<string, string>();
+
+/** The key whose bytes `key` serves: a sample's copy serves the sample. */
+function bytesKey(key: string): string {
+  return sampleCopies.get(key) ?? key;
+}
 
 function routeEntry(route: string): RouteCatalogEntry {
   if (!Object.hasOwn(routes, route))
@@ -122,6 +130,7 @@ async function delay(ms: number, signal?: AbortSignal) {
 async function removeDemoKey(key: string, options?: S3RequestOptions) {
   await delay(DELETE_DELAY_MS, options?.signal);
   objects.delete(key);
+  sampleCopies.delete(key);
   forgetDemoFile(key);
 }
 
@@ -195,8 +204,9 @@ export const demoS3Api: S3Api & Required<S3ApiUploadTransport> = {
 
     const { key } = payload;
     const object = objects.get(key);
+    const stored = bytesKey(key);
     const localUrl = getDemoFileUrl(key);
-    const sample = localUrl ? null : getDemoSampleFile(key);
+    const sample = localUrl ? null : getDemoSampleFile(stored);
     const contentType =
       (localUrl ? getDemoFileByObjectUrl(localUrl)?.type : undefined) ||
       sample?.contentType ||
@@ -235,9 +245,50 @@ export const demoS3Api: S3Api & Required<S3ApiUploadTransport> = {
 
     // Anything else is made up in the browser: zero bytes of the stored (or
     // a default) size.
-    const bytes = object?.size ?? SAMPLE_SIZES[key] ?? MAX_FILE_SIZE;
+    const bytes = object?.size ?? SAMPLE_SIZES[stored] ?? MAX_FILE_SIZE;
     const url = fakeDownloadUrl(bytes, payload.name ?? object?.name);
     return { ...response, url };
+  },
+
+  async copy(payload, options) {
+    options?.signal?.throwIfAborted();
+    const route = payload.route ?? payload.source.route;
+    if (!routeEntry(route).upload.enabled) {
+      throw s3Error("FEATURE_DISABLED", { feature: "copy" });
+    }
+    if (!routeEntry(payload.source.route).download.enabled) {
+      throw s3Error("FEATURE_DISABLED", { feature: "download" });
+    }
+
+    const from = payload.source.key;
+    const source = objects.get(from);
+    const localUrl = getDemoFileUrl(from);
+    const file = localUrl ? getDemoFileByObjectUrl(localUrl) : null;
+    const name =
+      payload.name ?? source?.name ?? from.slice(from.lastIndexOf("/") + 1);
+    const key = demoKey(route, name);
+    // A file uploaded on this page gets its own copy of the bytes. A copy of
+    // a sample file serves the sample.
+    if (file) rememberDemoFile(key, file);
+    else sampleCopies.set(key, bytesKey(from));
+    const type =
+      source?.type ??
+      file?.type ??
+      getDemoSampleFile(bytesKey(from))?.contentType;
+    const object: DemoObject = {
+      name,
+      size: source?.size ?? file?.size ?? SAMPLE_SIZES[bytesKey(from)] ?? 0,
+      ...(type ? { type } : {}),
+      metadata: payload.clientMetadata ?? {},
+    };
+    objects.set(key, object);
+    return {
+      key,
+      bucket: BUCKET,
+      ...object,
+      eTag: '"demo"',
+      lastModified: new Date().toISOString(),
+    };
   },
 
   async delete(payload, options) {

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
+  CopyObjectCommand,
   CreateMultipartUploadCommand,
   DeleteObjectCommand,
   DeleteObjectsCommand,
@@ -103,8 +104,9 @@ export type MemoryS3Options = {
 /**
  * An S3 that keeps objects and multipart uploads in memory, for tests. It
  * serves the commands dimah-s3 sends: put, head, get (with ranges and
- * preconditions), delete, delete many, and every multipart call. It checks
- * SHA-256 checksums, the 2 KB metadata limit, and `If-Match` like S3.
+ * preconditions), copy, delete, delete many, and every multipart call. It
+ * checks SHA-256 checksums, the 2 KB metadata limit, and `If-Match` like
+ * S3.
  *
  * Presigned URLs are signed but never fetched: hand the presigned headers
  * or form fields to `receiveUpload` to store what the browser would send.
@@ -181,6 +183,50 @@ export function createMemoryS3(options: MemoryS3Options = {}): MemoryS3 {
         ? { ContentRange: `bytes ${range.start}-${range.end}/${size}` }
         : {}),
       $metadata: { httpStatusCode: range ? 206 : 200 },
+    };
+  }
+
+  /**
+   * CopyObject within this store: `CopySource` is `bucket/key`, its key
+   * URL-encoded. `COPY` keeps the source's metadata and headers, `REPLACE`
+   * takes the request's. `CopySourceIfMatch` is checked like `If-Match`.
+   */
+  function copyObject(input: CopyObjectCommand["input"]) {
+    const raw = (input.CopySource ?? "").replace(/^\//, "").split("?")[0] ?? "";
+    const slash = raw.indexOf("/");
+    const sourceBucket = slash < 0 ? raw : raw.slice(0, slash);
+    const sourceKey = slash < 0 ? "" : decodeURIComponent(raw.slice(slash + 1));
+    const source = requireObject(sourceBucket, sourceKey);
+    if (
+      input.CopySourceIfMatch !== undefined &&
+      !etagMatches(input.CopySourceIfMatch, source.eTag)
+    ) {
+      throw s3Exception("PreconditionFailed", 412);
+    }
+    const replace = input.MetadataDirective === "REPLACE";
+    const object: MemoryObject = {
+      body: source.body.slice(),
+      eTag: source.eTag,
+      lastModified: new Date(),
+      contentType: replace ? input.ContentType : source.contentType,
+      contentDisposition: replace
+        ? input.ContentDisposition
+        : source.contentDisposition,
+      cacheControl: replace ? input.CacheControl : source.cacheControl,
+      storageClass: input.StorageClass ?? source.storageClass,
+      tagging:
+        input.TaggingDirective === "REPLACE" ? input.Tagging : source.tagging,
+      metadata: replace
+        ? checkedMetadata(input.Metadata)
+        : { ...source.metadata },
+      checksum: source.checksum,
+    };
+    objects.set(id(input.Bucket, input.Key), object);
+    return {
+      CopyObjectResult: {
+        ETag: object.eTag,
+        LastModified: object.lastModified,
+      },
     };
   }
 
@@ -306,6 +352,9 @@ export function createMemoryS3(options: MemoryS3Options = {}): MemoryS3 {
     }
     if (command instanceof GetObjectCommand) {
       return getObject(command.input);
+    }
+    if (command instanceof CopyObjectCommand) {
+      return copyObject(command.input);
     }
     if (command instanceof DeleteObjectCommand) {
       const { Bucket, Key, IfMatch } = command.input;

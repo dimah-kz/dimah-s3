@@ -60,6 +60,10 @@ proxy mode (`mode: "proxy"`), the URL points to
 [`GET /file`](/docs/server/file-proxy), `expiresIn` is left out, and every
 request to that URL runs the guards again.
 
+A [copy](/docs/server/hooks/copy) reads its source, so `download.guard` runs
+for it too, with `operation: "copy"`. `resolve` and `onPresigned` do not run:
+no URL is signed.
+
 ## Link lifetime
 
 A client may send `expiresIn` with the download request:
@@ -165,6 +169,9 @@ Returns a `DownloadResolveInfo`, or nothing:
 | `name`        | `string`                   | Download file name                    |
 | `disposition` | `"inline" \| "attachment"` | Requested disposition                 |
 | `expiresIn`   | `number`                   | Signed TTL. `undefined` in proxy mode |
+
+For a copy, `operation` is `"copy"`, `disposition` is the route default, and
+`name` and `expiresIn` are `undefined`.
 
 ### download.onPresigned
 

@@ -1,3 +1,4 @@
+import { CopyObjectCommand } from "@aws-sdk/client-s3";
 import {
   defineClientPlugin,
   defineErrorCodes,
@@ -202,6 +203,68 @@ describe("createMemoryS3 and createTestClient", () => {
 
     await client.delete({ route: "uploads", key });
     expect(storage.get(key)).toBeUndefined();
+  });
+
+  it("copies an object as CopyObject does", async () => {
+    const storage = createMemoryS3();
+    const source = storage.seed("a/report ۱.txt", "hi", {
+      contentType: "text/plain",
+      cacheControl: "no-cache",
+      metadata: { owner: "u1" },
+    });
+    const copySource = `test-bucket/a/${encodeURIComponent("report ۱.txt")}`;
+
+    await storage.client.send(
+      new CopyObjectCommand({
+        Bucket: "test-bucket",
+        Key: "b/kept.txt",
+        CopySource: copySource,
+      }),
+    );
+    expect(storage.get("b/kept.txt")).toMatchObject({
+      body: source.body,
+      eTag: source.eTag,
+      contentType: "text/plain",
+      cacheControl: "no-cache",
+      metadata: { owner: "u1" },
+    });
+
+    await storage.client.send(
+      new CopyObjectCommand({
+        Bucket: "test-bucket",
+        Key: "b/replaced.txt",
+        CopySource: copySource,
+        CopySourceIfMatch: source.eTag,
+        MetadataDirective: "REPLACE",
+        ContentType: "text/markdown",
+        Metadata: { owner: "u2" },
+      }),
+    );
+    expect(storage.get("b/replaced.txt")).toMatchObject({
+      contentType: "text/markdown",
+      metadata: { owner: "u2" },
+    });
+    expect(storage.get("b/replaced.txt")?.cacheControl).toBeUndefined();
+
+    await expect(
+      storage.client.send(
+        new CopyObjectCommand({
+          Bucket: "test-bucket",
+          Key: "b/stale.txt",
+          CopySource: copySource,
+          CopySourceIfMatch: '"other"',
+        }),
+      ),
+    ).rejects.toMatchObject({ name: "PreconditionFailed" });
+    await expect(
+      storage.client.send(
+        new CopyObjectCommand({
+          Bucket: "test-bucket",
+          Key: "b/none.txt",
+          CopySource: "test-bucket/a/missing.txt",
+        }),
+      ),
+    ).rejects.toMatchObject({ name: "NoSuchKey" });
   });
 
   it("stores seeded objects under the default bucket", () => {

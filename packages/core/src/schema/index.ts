@@ -22,6 +22,7 @@ export {
 export { ticketBodySchema, uploadBodySchema } from "./upload";
 export { downloadQuerySchema, fileQuerySchema } from "./download";
 export { deleteManyBodySchema, deleteQuerySchema } from "./delete";
+export { copyBodySchema } from "./copy";
 export {
   downloadDispositionSchema,
   downloadModeSchema,

@@ -75,6 +75,7 @@ const PROTOCOL: readonly [
   ["file", "file", "GET"],
   ["delete", "delete", "DELETE"],
   ["deleteMany", "deleteMany", "POST"],
+  ["copy", "copy", "POST"],
   ["multipartInit", "multipartInit", "POST"],
   ["multipartSignPart", "multipartSignPart", "POST"],
   ["multipartListParts", "multipartListParts", "POST"],

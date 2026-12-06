@@ -18,6 +18,7 @@ import {
   type UploadTicket,
 } from "@/helpers/ticket";
 import type {
+  CopySource,
   GuardContext,
   ObjectContext,
   RouteGuardContext,
@@ -72,6 +73,8 @@ function isFeatureEnabled(route: ResolvedRoute, feature: RouteFeature) {
   switch (feature) {
     case "multipart":
       return route.upload.multipart.enabled;
+    case "copy":
+      return route.upload.enabled && route.upload.copy;
     case "proxy":
       return route.download.enabled && route.download.mode === "proxy";
     default:
@@ -120,9 +123,11 @@ export type UploadTargetInput = {
   checksum?: string;
   /** S3 metadata written over `upload.object().metadata` (`s3.put`). */
   metadata?: Record<string, string>;
+  /** The object a copy reads. Copy only. */
+  source?: CopySource;
 };
 
-export type OpenedUploadTarget<F extends "upload" | "multipart"> = {
+export type OpenedUploadTarget<F extends "upload" | "multipart" | "copy"> = {
   route: OpenedRoute<F>;
   /** Context `upload.guard` ran with, and the base of `onStart`. */
   context: UploadGuardContext;
@@ -146,38 +151,59 @@ export type OpenedUploadTarget<F extends "upload" | "multipart"> = {
 /** Content type written when the client declares none. */
 const DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
+/** The route feature a kind of upload needs. */
+type UploadFeature<K extends UploadKind> = K extends "multipart"
+  ? "multipart"
+  : K extends "copy"
+    ? "copy"
+    : "upload";
+
 /**
  * Opens a new upload (presign, multipart init or `s3.put`), in this order:
  *
  * 1. The route, with `upload` on (`upload.multipart` for multipart), and
  *    the route guard.
- * 2. The ticket subject (none for `s3.put`).
- * 3. The declared file against `fileTypes`, `maxFileSize` and, for a
- *    single PUT, POST or `s3.put`, S3's 5 GiB cap. A presign must send a
- *    checksum when the route requires one (`CHECKSUM_REQUIRED`).
- * 4. `upload.object()` and the S3 metadata, whose size is checked here.
- * 5. `upload.guard`, with the key that will be written.
- *
- * The cheap checks come first, so a bad request never reaches your
- * `upload.object()` or guard. The caller then writes or presigns, and runs
- * `upload.onStart`.
+ * 2. The rest of {@link prepareUploadTarget}.
  */
 export async function openUploadTarget<K extends UploadKind>(
   config: RouteConfig & Pick<TicketEnv, "ticketSubject">,
   context: GuardContext,
   input: UploadTargetInput,
   kind: K,
-): Promise<OpenedUploadTarget<K extends "multipart" ? "multipart" : "upload">> {
-  type F = K extends "multipart" ? "multipart" : "upload";
-  const feature = (kind === "multipart" ? "multipart" : "upload") as F;
-  const { route, context: routeContext } = await openRoute(
-    config,
-    context,
-    input.route,
-    feature,
-  );
+): Promise<OpenedUploadTarget<UploadFeature<K>>> {
+  const feature = (
+    kind === "multipart" ? "multipart" : kind === "copy" ? "copy" : "upload"
+  ) as UploadFeature<K>;
+  const opened = await openRoute(config, context, input.route, feature);
+  return prepareUploadTarget(config, opened, input, kind);
+}
+
+/**
+ * Opens a new upload on a route that is already open, its route guard run
+ * (a copy opens its routes itself), in this order:
+ *
+ * 1. The ticket subject (none for `s3.put` and a copy).
+ * 2. The declared file against `fileTypes`, `maxFileSize` and, for a
+ *    single PUT, POST, `s3.put` or copy, S3's 5 GiB cap. A presign must
+ *    send a checksum when the route requires one (`CHECKSUM_REQUIRED`).
+ * 3. `upload.object()` and the S3 metadata, whose size is checked here.
+ * 4. `upload.guard`, with the key that will be written.
+ *
+ * The cheap checks come first, so a bad request never reaches your
+ * `upload.object()` or guard. The caller then writes or presigns, and runs
+ * `upload.onStart`.
+ */
+export async function prepareUploadTarget<K extends UploadKind>(
+  config: Pick<TicketEnv, "ticketSubject">,
+  opened: OpenedRouteContext<UploadFeature<K>>,
+  input: UploadTargetInput,
+  kind: K,
+): Promise<OpenedUploadTarget<UploadFeature<K>>> {
+  const { route, context: routeContext } = opened;
   const ticketSubject =
-    kind === "server" ? undefined : await config.ticketSubject?.(routeContext);
+    kind === "server" || kind === "copy"
+      ? undefined
+      : await config.ticketSubject?.(routeContext);
   assertFileConstraints(route.upload, input.file);
   if (kind !== "multipart") assertSingleUploadSize(input.file.size);
   if (
@@ -193,6 +219,7 @@ export async function openUploadTarget<K extends UploadKind>(
     bucket: route.bucket,
     keyPrefix: route.keyPrefix,
     clientMetadata: input.clientMetadata,
+    ...(input.source ? { source: input.source } : {}),
   });
   const metadata = input.metadata
     ? { ...object.metadata, ...input.metadata }
@@ -216,6 +243,7 @@ export async function openUploadTarget<K extends UploadKind>(
     storageClass: object.storageClass,
     cacheControl: object.cacheControl,
     tagging: object.tagging,
+    ...(input.source ? { source: input.source } : {}),
   };
   await runGuards(route.upload.guard, guardContext);
 
