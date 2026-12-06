@@ -572,7 +572,9 @@ describe("copyObject in parts", () => {
   /** {@link setup} with a source of three parts: 5 MiB, 5 MiB, 3 bytes. */
   function setupBig(routes: Parameters<typeof setup>[0] = {}) {
     const result = setup(routes);
-    const bytes = Uint8Array.from({ length: SIZE }, (_, index) => index % 251);
+    // A plain loop: a mapping callback per byte is slow on CI runners.
+    const bytes = new Uint8Array(SIZE);
+    for (let index = 0; index < SIZE; index++) bytes[index] = index % 251;
     result.s3.seed(BIG_KEY, bytes, { contentType: "video/mp4" });
     return { ...result, bytes };
   }
@@ -584,7 +586,9 @@ describe("copyObject in parts", () => {
 
     expect(result).toMatchObject({ size: SIZE, type: "video/mp4" });
     expect(result.eTag).toMatch(/-3$/);
-    expect(s3.get(result.key)?.body).toEqual(bytes);
+    // `toEqual` walks 10 MiB element by element; compare the bytes at once.
+    const copy = s3.get(result.key)?.body ?? new Uint8Array();
+    expect(Buffer.compare(copy, bytes)).toBe(0);
     expect(copyCommand(s3)).toBeUndefined();
 
     const [created] = commandsOf(s3, CreateMultipartUploadCommand);
