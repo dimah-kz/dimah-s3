@@ -1,3 +1,9 @@
+## @dimah-s3/cli@2.8.5
+
+### Create links the repository
+
+`dimah-s3 create` ends with a second line under the docs link: the dimah-s3 repository on GitHub, where you report issues and star the project. It only prints; nothing opens or runs.
+
 ## @dimah-s3/cli@2.8.4
 
 ### New descriptions and bundled docs
