@@ -3,7 +3,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build", "@dimah-s3/ui#registry:build"],
-      "outputs": [".next/**", "!.next/cache/**", "public/r/**"]
+      "outputs": [".next/**", "!.next/cache/**", "public/r/**"],
+      "passThroughEnv": ["DOCS_GITHUB_TOKEN"]
     }
   }
 }

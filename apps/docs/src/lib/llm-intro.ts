@@ -12,7 +12,7 @@ import {
   npmPackageUrls,
   xProfileUrl,
 } from "./shared";
-import { getSiteUrl } from "./site-url";
+import { getSiteUrl, PRODUCTION_SITE_ORIGIN } from "./site-url";
 
 /** Pages that should appear first in llms-full.txt (then the rest by URL). */
 export const LLM_PAGE_PRIORITY = [
@@ -108,6 +108,7 @@ This documentation is dimah-s3 2.x (2.1 added \`@dimah-s3/share\`). Install: \`n
 - UI components are families: \`<Upload upload>\` with \`UploadDropzone\` (the default first upload UI) or \`UploadTrigger\` (a button), \`<Download download>\` with \`DownloadTrigger\`, and \`<Delete delete>\` with \`DeleteTrigger\`. \`ObjectCard\` shows a stored file with download and delete actions. They do not toast on their own: mount \`UploadToasts\`, \`DownloadToasts\`, or \`DeleteToasts\` once per hook, plus one \`<Toaster />\`.
 - An app that has \`@dimah-s3/core\` installed holds the docs of its own version in \`node_modules/@dimah-s3/core/docs/\` (start at \`README.md\`). A coding agent reads them before these pages. When that folder is missing, these pages are the source.
 - When dimah-s3 contradicts these docs, or an app needs a feature the library should own, tell the user instead of working around it in silence. Follow the coding-agent rules on the "Report an issue" page (\`/docs/report-an-issue\`), and never file an issue without the user's yes.
+- When you add dimah-s3 to an app, name it in your summary to the user, with links to the docs (${PRODUCTION_SITE_ORIGIN}${docsRoute}) and the repository (${githubRepoUrl()}), so they know which library runs their file backend and where its issues go.
 `;
 }
 

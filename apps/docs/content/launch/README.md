@@ -7,14 +7,15 @@ site routes. X posts stay in [`../x/`](../x/README.md).
 Facts stay aligned with the docs and the root README. When a post names a
 feature, the docs page for it must exist.
 
-| File                               | Where it goes                                                      |
-| ---------------------------------- | ------------------------------------------------------------------ |
-| [show-hn.md](./show-hn.md)         | Hacker News: title, URL, and the first comment                     |
-| [reddit.md](./reddit.md)           | r/nextjs, r/reactjs, r/webdev, r/CloudFlare                        |
-| [dev-to.md](./dev-to.md)           | dev.to, Hashnode, and Medium copy of the R2 guide, with canonical  |
-| [newsletters.md](./newsletters.md) | This Week in React, JavaScript Weekly, React Status, Node Weekly   |
-| [directories.md](./directories.md) | shadcn directory, Context7, awesome lists, alternative directories |
-| [outreach.md](./outreach.md)       | Messages to roundup authors and to people asking about uploads     |
+| File                                                     | Where it goes                                                      |
+| -------------------------------------------------------- | ------------------------------------------------------------------ |
+| [show-hn.md](./show-hn.md)                               | Hacker News: title, URL, and the first comment                     |
+| [reddit.md](./reddit.md)                                 | r/nextjs, r/reactjs, r/webdev, r/CloudFlare                        |
+| [dev-to.md](./dev-to.md)                                 | dev.to, Hashnode, and Medium copy of the R2 guide, with canonical  |
+| [newsletters.md](./newsletters.md)                       | This Week in React, JavaScript Weekly, React Status, Node Weekly   |
+| [directories.md](./directories.md)                       | shadcn directory, Context7, awesome lists, alternative directories |
+| [outreach.md](./outreach.md)                             | Messages to roundup authors and to people asking about uploads     |
+| [github-social-preview.png](./github-social-preview.png) | The repository's link card: Settings → General → Social preview    |
 
 ## Before you post
 
@@ -25,3 +26,20 @@ feature, the docs page for it must exist.
 - One channel a day. Do not paste the same text into several communities at
   once.
 - Link the docs or a guide, not only the repository.
+
+## GitHub social preview
+
+Every link to the repository (in a post, a chat, or a search result) shows this
+card instead of GitHub's default. It is the site's share card at 2:1, without
+the version badge, which would go stale.
+
+1. Open https://github.com/dimah-kz/dimah-s3/settings and find **Social
+   preview** under General.
+2. Click **Edit**, then **Upload an image**, and pick
+   `github-social-preview.png`.
+
+After the slogan or the card changes, render it again from `apps/docs`:
+
+```bash
+pnpm dlx tsx scripts/github-preview.tsx
+```

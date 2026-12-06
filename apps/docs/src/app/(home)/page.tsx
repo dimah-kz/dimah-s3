@@ -10,11 +10,11 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiGithub } from "@icons-pack/react-simple-icons";
 import { AuthorQuote } from "@/components/author-quote";
 import { DemoS3Provider } from "@/components/demo-s3-provider";
 import { ObjectListDemo } from "@/components/demos/object-list-demo";
 import { CodeShowcase } from "@/components/home/code-showcase";
+import { GitHubButton } from "@/components/home/github-button";
 import { InstallTabs } from "@/components/home/install-tabs";
 import { LiveDemo } from "@/components/home/live-demo";
 import { Logo } from "@/components/logo";
@@ -139,15 +139,7 @@ function Hero() {
                 className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
               />
             </Link>
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-fd-border px-4 text-sm font-medium text-fd-foreground transition-colors hover:bg-fd-accent"
-            >
-              <SiGithub aria-hidden color="currentColor" className="size-4" />
-              GitHub
-            </a>
+            <GitHubButton />
           </div>
         </div>
         <div className="w-full min-w-0 lg:justify-self-end">

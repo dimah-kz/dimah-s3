@@ -10,16 +10,19 @@ import { packageVersion, siteSlogan, siteTagline } from "@/lib/shared";
 export function HeroCard({
   eyebrow,
   path,
+  version = true,
 }: {
   eyebrow?: string;
   path?: string;
+  /** The version badge. Off on an image uploaded once, where it would go stale. */
+  version?: boolean;
 }) {
   const at = siteSlogan.indexOf(" for ");
 
   return (
     <OgCard
       art={<UploadPanel />}
-      badge={`v${packageVersion}`}
+      badge={version ? `v${packageVersion}` : undefined}
       description={`${siteTagline}, built on AWS SDK v3.`}
       eyebrow={eyebrow}
       path={path}
