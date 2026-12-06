@@ -1,3 +1,13 @@
+## @dimah-s3/ui@2.9.0
+
+### Make a copy and Copy to in the object list
+
+When the source has `copyFile`, file menus have Make a copy, which puts "name (copy)" beside the file, and Copy to…, which opens the folder dialog to copy instead of move. The selection bar has Copy. Folders are not copied.
+
+- **`ObjectListBulkCopy`.** The Copy button, for a selection bar of your own.
+- **`useObjectListContext`.** Has `startCopy(entries, { trigger? })`.
+- **Folder dialog.** Carries `data-mode="move"` or `data-mode="copy"`.
+
 ## @dimah-s3/ui@2.8.4
 
 ### New descriptions and bundled docs
