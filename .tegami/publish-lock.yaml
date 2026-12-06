@@ -1,23 +1,43 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Create links the repository\n\n`dimah-s3 create` ends with a second line under the docs link: the dimah-s3 repository on GitHub, where you report issues and star the project. It only prints; nothing opens or runs.\n"
-    filename: 2026-12-05-create-links-the-repository.md
+  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: minor\n---\n\n### Copies of stored objects\n\n`createS3Client` has `copy`, which calls the new `POST /copy` endpoint. It copies a stored object into a route that takes copies and returns the copy, verified like an upload.\n\n- **`api.copy({ source, route?, name?, clientMetadata? })`.** `source` is `{ route, key }`. The server picks the copy's key. `name` is fitted to the upload name rule with `fitFileName`.\n- **`S3Api.copy`.** Optional, so a custom backend keeps compiling. Without it, the object list offers no copy actions. `CopyPayload` and `CopyResponse` are exported, and `S3_API_ROUTES.copy` is `/copy`.\n- **`copyBodySchema`.** Validates the body, in `@dimah-s3/core/schema`.\n- **Route catalog.** An enabled upload entry can carry `copy`.\n- **`FEATURE_DISABLED`.** `params.feature` can be `\"copy\"`.\n- **Reserved id.** `copy` joins `RESERVED_CLIENT_KEYS`, so a client plugin can no longer use that id.\n"
+    filename: 2026-12-06-copy-core.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@dimah-s3/db\":\n    type: minor\n---\n\n### Copies become rows of the caller's scope\n\n`db()` tracks copies made with `s3.api.copy`. A copy reads only an object of the caller's scope, and becomes a new active row of that scope, in the folder its `clientMetadata` names and counted against the quota. `authorize` sees the read as `operation: \"download\"` and the write as `\"upload\"`.\n\n- **`dbObjectSource(api.db, { copy: api.copy })`.** Sets `copyFile`, so the object list offers Make a copy and Copy to. Each copy goes to its file's route, which needs `upload.copy`, into the folder the list picks, or the file's own folder with `folders: false`.\n- **Attributes.** A copy starts with no attributes.\n"
+    filename: 2026-12-06-copy-db.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@dimah-s3/react\":\n    type: minor\n---\n\n### Copy files through useObjectList\n\nAn `ObjectListSource` can set `copyFile({ item, parent, name })`. `useObjectList` then returns `canCopy` and `copyEntries(entries, parent, { name? })`, which copies the files one at a time, reloads once, and resolves with an `ObjectListCopyResult` of what was copied and what failed. A copy is named after the file's saved name (`fileName`, else `name`) unless `name` says otherwise.\n\n- **`useFormatError`.** Words `FEATURE_DISABLED` with `feature: \"copy\"` as \"Copying is disabled\".\n- **Translations.** New keys for the copy actions, the dialog, and the toasts.\n"
+    filename: 2026-12-06-copy-react.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@dimah-s3/server\":\n    type: minor\n---\n\n### Copy a stored object into a route\n\nTurn copies on for a route with `upload: { copy: true }`. `s3.api.copy` and `POST /copy` then copy a stored object into it with `CopyObject`: the bytes stay in the bucket, and the copy runs the route's upload policy like a new upload. A copy stores bytes the caller never sends, so turn it on with a quota or a guard that limits it.\n\n- **Read check.** The source route's `download.guard` runs with `operation: \"copy\"`. The source route needs `download`, and both routes the same `S3Client`.\n- **Upload policy.** `fileTypes`, `maxFileSize`, `upload.object`, `upload.guard`, `onStart`, and `onConfirmed` run with `kind: \"copy\"` and `source`, the original's route, bucket, key, and HeadObject view (`CopySource`). `confirmGuard` does not run. A refused copy is deleted and runs `onRejected`.\n- **Large sources.** Up to 5 GiB, one `CopyObject` writes the copy. On a route with `upload.multipart`, a larger source is copied in parts with `UploadPartCopy`, up to 5 TiB, and `onStart` and `onConfirmed` receive the `uploadId`. A failure or a disconnect aborts the upload. Without `upload.multipart`, a source over 5 GiB returns `FILE_TOO_LARGE`.\n- **Consistency.** A source that changes during the copy returns `409 CONFLICT`. The confirm deadline is 15 minutes plus a minute per GiB.\n- **Types.** `S3Operation` and `UploadKind` gain `\"copy\"`, `CopySource` is exported, and the route catalog reports `upload.copy`.\n- **Testing.** `createMemoryS3` serves `CopyObjectCommand` and `UploadPartCopyCommand`, with `MetadataDirective`, `TaggingDirective`, `CopySourceRange`, and `CopySourceIfMatch`.\n- **Reserved id.** A plugin can no longer use the id `copy`: the core `/copy` endpoint owns that path.\n"
+    filename: 2026-12-06-copy-server.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@dimah-s3/ui\":\n    type: minor\n---\n\n### Make a copy and Copy to in the object list\n\nWhen the source has `copyFile`, file menus have Make a copy, which puts \"name (copy)\" beside the file, and Copy to…, which opens the folder dialog to copy instead of move. The selection bar has Copy. Folders are not copied.\n\n- **`ObjectListBulkCopy`.** The Copy button, for a selection bar of your own.\n- **`useObjectListContext`.** Has `startCopy(entries, { trigger? })`.\n- **Folder dialog.** Carries `data-mode=\"move\"` or `data-mode=\"copy\"`.\n"
+    filename: 2026-12-06-copy-ui.md
     v: 0.0.0
 core:packages:
+  - id: npm:@dimah-s3/cli
+    updated: true
   - changelogIds:
-      - 2026-12-05-create-links-the-repository.md
-    id: npm:@dimah-s3/cli
+      - 2026-12-06-copy-core.md
+    id: npm:@dimah-s3/core
     updated: true
-  - id: npm:@dimah-s3/core
+  - changelogIds:
+      - 2026-12-06-copy-db.md
+    id: npm:@dimah-s3/db
     updated: true
-  - id: npm:@dimah-s3/db
+  - changelogIds:
+      - 2026-12-06-copy-react.md
+    id: npm:@dimah-s3/react
     updated: true
-  - id: npm:@dimah-s3/react
-    updated: true
-  - id: npm:@dimah-s3/server
+  - changelogIds:
+      - 2026-12-06-copy-server.md
+    id: npm:@dimah-s3/server
     updated: true
   - id: npm:@dimah-s3/share
     updated: true
-  - id: npm:@dimah-s3/ui
+  - changelogIds:
+      - 2026-12-06-copy-ui.md
+    id: npm:@dimah-s3/ui
     updated: true
 npm:packages:
   - distTag: latest

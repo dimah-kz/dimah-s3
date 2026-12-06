@@ -1,3 +1,12 @@
+## @dimah-s3/db@2.9.0
+
+### Copies become rows of the caller's scope
+
+`db()` tracks copies made with `s3.api.copy`. A copy reads only an object of the caller's scope, and becomes a new active row of that scope, in the folder its `clientMetadata` names and counted against the quota. `authorize` sees the read as `operation: "download"` and the write as `"upload"`.
+
+- **`dbObjectSource(api.db, { copy: api.copy })`.** Sets `copyFile`, so the object list offers Make a copy and Copy to. Each copy goes to its file's route, which needs `upload.copy`, into the folder the list picks, or the file's own folder with `folders: false`.
+- **Attributes.** A copy starts with no attributes.
+
 ## @dimah-s3/db@2.8.4
 
 ### New descriptions and bundled docs
