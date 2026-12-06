@@ -55,6 +55,34 @@
 @theme {
   /* The site's one motion curve: a quick start that settles softly. */
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*
+   * Entrances for a hero. `backwards` holds the first frame through the
+   * delay and drops the transform once it settles, so nothing is left on a
+   * 3D layer.
+   */
+  --animate-tilt-in: tilt-in 1.4s var(--ease-smooth) backwards;
+  --animate-light-in: light-in 2s var(--ease-smooth) backwards;
+
+  /* A window lying back a little that rises and stands up into place. */
+  @keyframes tilt-in {
+    from {
+      opacity: 0;
+      transform: perspective(2400px) translateY(3rem) rotateX(16deg) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(2400px) translateY(0) rotateX(0) scale(1);
+    }
+  }
+
+  /* Light coming on, spreading down from the top. Set `origin-top`. */
+  @keyframes light-in {
+    from {
+      opacity: 0;
+      transform: scaleY(0.4);
+    }
+  }
 }
 
 :root {

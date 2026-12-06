@@ -10,7 +10,9 @@ import {
 import { getPosts, getTags } from "@/lib/blog";
 import { blogTagsDescription, getBlogTagImage } from "@/lib/blog-content";
 import { blogSource } from "@/lib/source";
+import { enterDelay, enterHeadline, enterPart } from "@/lib/motion";
 import { appName, shareImage } from "@/lib/shared";
+import { cn } from "cn";
 
 const title = "Blog Tags";
 const description = blogTagsDescription;
@@ -45,9 +47,16 @@ export default function Page() {
   return (
     <BlogShell>
       <BlogHeader className="gap-5">
-        <BlogBackLink href="/blog" />
-        <BlogTitle className="text-4xl sm:text-5xl">Tags</BlogTitle>
-        <BlogDescription>{description}</BlogDescription>
+        <BlogBackLink href="/blog" className={enterPart} />
+        <BlogTitle
+          className={cn(enterHeadline, "text-4xl sm:text-5xl")}
+          style={enterDelay(40)}
+        >
+          Tags
+        </BlogTitle>
+        <BlogDescription className={enterHeadline} style={enterDelay(100)}>
+          {description}
+        </BlogDescription>
       </BlogHeader>
       <BlogTagCards tags={tags} />
     </BlogShell>
