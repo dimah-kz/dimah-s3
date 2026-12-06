@@ -54,6 +54,8 @@ export type MemorySeedInit = {
   contentType?: string;
   contentDisposition?: string;
   cacheControl?: string;
+  /** URL-encoded `key=value&…`, as `x-amz-tagging` sends it. */
+  tagging?: string;
   metadata?: Record<string, string>;
   checksum?: string;
   lastModified?: Date;
@@ -472,6 +474,7 @@ export function createMemoryS3(options: MemoryS3Options = {}): MemoryS3 {
         contentType: init.contentType,
         contentDisposition: init.contentDisposition,
         cacheControl: init.cacheControl,
+        tagging: init.tagging,
         metadata: lowercaseKeys(init.metadata ?? {}),
         checksum: init.checksum,
       };
@@ -523,6 +526,8 @@ function headFields(object: MemoryObject, withChecksum: boolean) {
     ETag: object.eTag,
     LastModified: object.lastModified,
     Metadata: { ...object.metadata },
+    // S3 reports `x-amz-tagging-count` only on a tagged object.
+    ...(object.tagging ? { TagCount: object.tagging.split("&").length } : {}),
     ...(withChecksum && object.checksum
       ? { ChecksumSHA256: object.checksum }
       : {}),

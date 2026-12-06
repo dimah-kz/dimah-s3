@@ -140,7 +140,6 @@ describe("copyObject", () => {
       CopySource: `${TEST_BUCKET}/${SOURCE_KEY}`,
       CopySourceIfMatch: s3.get(SOURCE_KEY)?.eTag,
       MetadataDirective: "REPLACE",
-      TaggingDirective: "REPLACE",
       ContentType: "text/plain",
       ContentDisposition: buildContentDisposition("report (copy).txt"),
       ACL: "private",
@@ -226,6 +225,69 @@ describe("copyObject", () => {
 
     expect(guard.mock.calls[0]?.[0].clientMetadata).toEqual({ folder: "f1" });
     expect(s3.get(result.key)?.metadata).not.toHaveProperty("folder");
+  });
+});
+
+describe("copyObject tags", () => {
+  /**
+   * A provider without object tags, such as Cloudflare R2: CopyObject with
+   * `x-amz-tagging-directive` answers 501 NotImplemented.
+   */
+  function refuseTaggingDirective(s3: MemoryS3) {
+    const send = s3.send.getMockImplementation();
+    s3.send.mockImplementation(async (command, options) => {
+      if (
+        command instanceof CopyObjectCommand &&
+        command.input.TaggingDirective !== undefined
+      ) {
+        throw new S3ServiceException({
+          name: "NotImplemented",
+          $fault: "server",
+          $metadata: { httpStatusCode: 501 },
+          message: `Header 'x-amz-tagging-directive' with value '${command.input.TaggingDirective}' not implemented`,
+        });
+      }
+      return send?.(command, options);
+    });
+  }
+
+  it("copies on a provider without object tags", async () => {
+    const { s3, config } = setup();
+    refuseTaggingDirective(s3);
+    const result = await copyObject(config, { source, route: "archive" });
+
+    expect(text(s3.get(result.key)?.body)).toBe("hello");
+    expect(copyCommand(s3)?.input).not.toHaveProperty("TaggingDirective");
+    expect(copyCommand(s3)?.input).not.toHaveProperty("Tagging");
+    expect(s3.get(result.key)?.tagging).toBeUndefined();
+  });
+
+  it("writes the destination's tags in place of the source's", async () => {
+    const { s3, config } = setup({
+      archive: {
+        upload: { object: () => ({ tagging: { purpose: "archive" } }) },
+      },
+    });
+    s3.seed(SOURCE_KEY, "hello", { tagging: "lifecycle=expire" });
+    const result = await copyObject(config, { source, route: "archive" });
+
+    expect(copyCommand(s3)?.input).toMatchObject({
+      TaggingDirective: "REPLACE",
+      Tagging: "purpose=archive",
+    });
+    expect(s3.get(result.key)?.tagging).toBe("purpose=archive");
+  });
+
+  it("drops the source's tags when the destination sets none", async () => {
+    const { s3, config } = setup();
+    s3.seed(SOURCE_KEY, "hello", { tagging: "lifecycle=expire" });
+    const result = await copyObject(config, { source, route: "archive" });
+
+    expect(copyCommand(s3)?.input).toMatchObject({
+      TaggingDirective: "REPLACE",
+    });
+    expect(copyCommand(s3)?.input).not.toHaveProperty("Tagging");
+    expect(s3.get(result.key)?.tagging).toBeUndefined();
   });
 });
 

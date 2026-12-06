@@ -3,8 +3,8 @@ title: Cloudflare R2
 description: Connect dimah-s3 to Cloudflare R2 with presigned PUT uploads, bucket CORS from the dashboard, and public URLs.
 ---
 
-Cloudflare R2 speaks the S3 API with two differences that matter here: it has
-no presigned POST, and it ignores object ACLs.
+Cloudflare R2 speaks the S3 API with three differences that matter here: it
+has no presigned POST, it ignores object ACLs, and it has no object tags.
 
 ## Server configuration
 
@@ -35,6 +35,11 @@ export const awsS3 = new S3Client({
 
 Keep the default `upload.method`, `"PUT"`. A route with `method: "POST"`
 presigns fine, then R2 rejects the upload.
+
+Leave `tagging` out of
+[`upload.object`](/docs/server/routes#object-settings): R2 does not implement
+object tags. Every other object setting works, and so do
+[copies](/docs/server/hooks/copy).
 
 ## Bucket CORS
 

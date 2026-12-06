@@ -80,7 +80,7 @@ and Copy to when its source can copy.
    key, and `upload.guard`.
 5. `onStart` runs. Then `CopyObject` writes the copy with the destination's
    metadata, object settings, ACL, and upload marker. The source's own
-   metadata is not copied. A source over 5 GiB is
+   metadata and tags are not copied. A source over 5 GiB is
    [copied in parts](#copies-over-5-gib) instead.
 6. HeadObject checks the copy, and `onConfirmed` runs. `confirmGuard` does
    not run, since the server wrote the bytes. The response is the verified

@@ -2,6 +2,7 @@ import {
   CompleteMultipartUploadCommand,
   CopyObjectCommand,
   CreateMultipartUploadCommand,
+  HeadObjectCommand,
   UploadPartCopyCommand,
 } from "@aws-sdk/client-s3";
 import {
@@ -270,6 +271,40 @@ describe("createMemoryS3 and createTestClient", () => {
         }),
       ),
     ).rejects.toMatchObject({ name: "NoSuchKey" });
+  });
+
+  it("copies tags as CopyObject does, and counts them on HeadObject", async () => {
+    const storage = createMemoryS3();
+    storage.seed("a/tagged.txt", "hi", { tagging: "team=red&tier=1" });
+    const copy = (Key: string, input: Partial<CopyObjectCommand["input"]>) =>
+      storage.client.send(
+        new CopyObjectCommand({
+          Bucket: "test-bucket",
+          Key,
+          CopySource: "test-bucket/a/tagged.txt",
+          ...input,
+        }),
+      );
+    const tagCount = async (Key: string) =>
+      (
+        await storage.client.send(
+          new HeadObjectCommand({ Bucket: "test-bucket", Key }),
+        )
+      ).TagCount;
+
+    await copy("b/kept.txt", {});
+    await copy("b/replaced.txt", {
+      TaggingDirective: "REPLACE",
+      Tagging: "team=blue",
+    });
+    await copy("b/cleared.txt", { TaggingDirective: "REPLACE" });
+
+    expect(storage.get("b/kept.txt")?.tagging).toBe("team=red&tier=1");
+    expect(storage.get("b/replaced.txt")?.tagging).toBe("team=blue");
+    expect(storage.get("b/cleared.txt")?.tagging).toBeUndefined();
+    expect(await tagCount("a/tagged.txt")).toBe(2);
+    expect(await tagCount("b/replaced.txt")).toBe(1);
+    expect(await tagCount("b/cleared.txt")).toBeUndefined();
   });
 
   it("copies parts of an object as UploadPartCopy does", async () => {

@@ -91,10 +91,10 @@ type CopyFrom = { bucket: string; key: string; eTag?: string };
  *    `upload.object()` (the server picks the key), and `upload.guard`, all
  *    with `kind: "copy"` and `source`. Over 5 GiB, the route must take
  *    multipart uploads (`FILE_TOO_LARGE` otherwise, and over 5 TiB).
- * 5. The copy is written with the destination's metadata, headers, ACL and
- *    upload marker, only while the source keeps the ETag HeadObject read
- *    (`CONFLICT` otherwise). Up to 5 GiB, `upload.onStart` runs, then one
- *    CopyObject. Over it, CreateMultipartUpload opens an upload, then
+ * 5. The copy is written with the destination's metadata, headers, tags,
+ *    ACL and upload marker, only while the source keeps the ETag HeadObject
+ *    read (`CONFLICT` otherwise). Up to 5 GiB, `upload.onStart` runs, then
+ *    one CopyObject. Over it, CreateMultipartUpload opens an upload, then
  *    `upload.onStart` runs with its `uploadId`, UploadPartCopy copies the
  *    parts a few at a time, and CompleteMultipartUpload joins them. A
  *    failure or a disconnect aborts the upload. Either way S3 moves the
@@ -225,6 +225,7 @@ export function copyObject(
         uploadToken,
         expiresAt,
       });
+      const extras = objectCommandExtras(object);
       try {
         await route.client.send(
           new CopyObjectCommand({
@@ -232,15 +233,19 @@ export function copyObject(
             Key: object.key,
             CopySource: copySourceHeader(from.bucket, from.key),
             ...(from.eTag ? { CopySourceIfMatch: from.eTag } : {}),
-            // A copy gets the destination's metadata and headers, not the
-            // source's: it is a new upload.
+            // A copy gets the destination's metadata, headers and tags, not
+            // the source's: it is a new upload.
             MetadataDirective: "REPLACE",
-            TaggingDirective: "REPLACE",
+            // Only when a tag set must be replaced: providers without object
+            // tags, such as Cloudflare R2, refuse the directive (501).
+            ...(extras.Tagging || (head.TagCount ?? 0) > 0
+              ? { TaggingDirective: "REPLACE" }
+              : {}),
             ContentType: target.contentType,
             ContentDisposition: target.contentDisposition,
             ACL: object.acl,
             Metadata: target.s3Metadata,
-            ...objectCommandExtras(object),
+            ...extras,
           }),
           { abortSignal: signal },
         );
