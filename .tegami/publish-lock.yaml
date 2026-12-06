@@ -1,39 +1,23 @@
 core:changelogs:
-  - content: "---\npackages:\n  group:dimah-s3:\n    type: patch\n---\n\n### New descriptions and bundled docs\n\nEach `@dimah-s3/*` package introduces dimah-s3 as the full-stack S3 framework for TypeScript in its npm description, keywords, and README. No API or runtime behavior changes.\n\n- **Bundled docs.** The docs that `@dimah-s3/core` ships in `docs/` have the new Introduction, with \"Why I built dimah-s3\" and \"If you know Better Auth\", and a Comparison checked against the current UploadThing, Better Upload, and Uppy docs.\n- **Keywords.** Every package carries `dimah-s3`, and the `db()` and `share()` plugins carry `dimah-s3-plugin`, the keyword community plugins use.\n"
-    filename: 2026-12-05-new-descriptions-and-docs.md
-    v: 0.0.0
-  - content: "---\npackages:\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Starters open with a dropzone\n\nThe home page of every app from `create` (Next.js, Vite, and Hono) shows an `UploadDropzone` in place of an upload button. Drop an image or click to pick one; the dropzone shows the route's limits and the upload's progress, and `UploadToasts` reports the result.\n"
-    filename: 2026-12-05-starters-open-with-a-dropzone.md
+  - content: "---\npackages:\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Create links the repository\n\n`dimah-s3 create` ends with a second line under the docs link: the dimah-s3 repository on GitHub, where you report issues and star the project. It only prints; nothing opens or runs.\n"
+    filename: 2026-12-05-create-links-the-repository.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - 2026-12-05-new-descriptions-and-docs.md
-      - 2026-12-05-starters-open-with-a-dropzone.md
+      - 2026-12-05-create-links-the-repository.md
     id: npm:@dimah-s3/cli
     updated: true
-  - changelogIds:
-      - 2026-12-05-new-descriptions-and-docs.md
-    id: npm:@dimah-s3/core
+  - id: npm:@dimah-s3/core
     updated: true
-  - changelogIds:
-      - 2026-12-05-new-descriptions-and-docs.md
-    id: npm:@dimah-s3/db
+  - id: npm:@dimah-s3/db
     updated: true
-  - changelogIds:
-      - 2026-12-05-new-descriptions-and-docs.md
-    id: npm:@dimah-s3/react
+  - id: npm:@dimah-s3/react
     updated: true
-  - changelogIds:
-      - 2026-12-05-new-descriptions-and-docs.md
-    id: npm:@dimah-s3/server
+  - id: npm:@dimah-s3/server
     updated: true
-  - changelogIds:
-      - 2026-12-05-new-descriptions-and-docs.md
-    id: npm:@dimah-s3/share
+  - id: npm:@dimah-s3/share
     updated: true
-  - changelogIds:
-      - 2026-12-05-new-descriptions-and-docs.md
-    id: npm:@dimah-s3/ui
+  - id: npm:@dimah-s3/ui
     updated: true
 npm:packages:
   - distTag: latest
