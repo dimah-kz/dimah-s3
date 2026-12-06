@@ -24,9 +24,12 @@ export const rssRoute = "/rss.xml";
  * The identity lines. `docs/agents/positioning.md` says where each one goes
  * and lists every other copy of them.
  */
-/** The slogan: the landing H1 and the share card title, split at `" for "`. */
+/** The slogan: the line under the landing H1 and under the share card title. */
 export const siteSlogan = "The standard file backend for the bucket you own";
-/** What dimah-s3 is: the browser tab, the hero's first line, and search titles. */
+/**
+ * What dimah-s3 is: the landing H1 and the share card title (both split at
+ * `" for "`), the browser tab, and search titles.
+ */
 export const siteTagline = "The full-stack S3 framework for TypeScript";
 /** Where the architecture comes from: the badge above the landing H1. */
 export const siteHook = "The Better Auth architecture, for files";

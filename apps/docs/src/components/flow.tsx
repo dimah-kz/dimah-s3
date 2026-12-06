@@ -1,4 +1,10 @@
+"use client";
+
+import { stagger, type Variants } from "motion/react";
+import * as m from "motion/react-m";
 import { cn } from "cn";
+import { revealItem, revealViewport } from "@/components/reveal";
+import { easeSmooth } from "@/lib/motion";
 
 export type FlowKind = "hook" | "server" | "s3" | "client";
 
@@ -15,6 +21,24 @@ const KIND_LABEL: Record<FlowKind, string> = {
   client: "client",
 };
 
+/**
+ * When the flow scrolls into view, its parts enter in reading order: a box,
+ * the arrow drawing itself toward the next box, that box, and so on.
+ */
+const sequence: Variants = {
+  hidden: {},
+  shown: { transition: { delayChildren: stagger(0.12) } },
+};
+
+const draw: Variants = {
+  hidden: { pathLength: 0, opacity: 0 },
+  shown: {
+    pathLength: 1,
+    opacity: 1,
+    transition: { duration: 0.5, ease: easeSmooth },
+  },
+};
+
 function Arrow({ className }: { className?: string }) {
   return (
     <svg
@@ -26,7 +50,8 @@ function Arrow({ className }: { className?: string }) {
         className,
       )}
     >
-      <path
+      <m.path
+        variants={draw}
         d="M4 12h14M14 7l5 5-5 5"
         fill="none"
         stroke="currentColor"
@@ -52,8 +77,12 @@ export function Flow({
       <figcaption className="mb-3 text-xs font-medium text-fd-muted-foreground">
         {label}
       </figcaption>
-      <ol
+      <m.ol
         aria-label={label}
+        variants={sequence}
+        initial="hidden"
+        whileInView="shown"
+        viewport={revealViewport}
         className={cn(
           "m-0 grid list-none grid-cols-1 items-stretch gap-y-0 p-0 @sm:gap-y-3",
           wide
@@ -72,7 +101,8 @@ export function Flow({
             // A step's name can repeat; its place in the flow cannot.
             // eslint-disable-next-line @eslint-react/no-array-index-key
             <li key={`${step.name}-${index}`} className="contents">
-              <div
+              <m.div
+                variants={revealItem}
                 className={cn(
                   "flex min-h-14 min-w-0 flex-col justify-center gap-1 rounded-lg px-3.5 py-3 ring-1 ring-fd-foreground/8",
                   isHook ? "bg-fd-primary/12" : "bg-fd-card",
@@ -91,14 +121,14 @@ export function Flow({
                 <span className="text-[11px] leading-tight text-fd-muted-foreground">
                   {caption}
                 </span>
-              </div>
+              </m.div>
               {isLast ? null : (
                 <Arrow className={endOfRow ? "@sm:hidden" : undefined} />
               )}
             </li>
           );
         })}
-      </ol>
+      </m.ol>
     </figure>
   );
 }

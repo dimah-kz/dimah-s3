@@ -22,6 +22,18 @@ import {
 import { getSiteUrl } from "@/lib/site-url";
 import { DocsSponsors, showSponsors } from "@/components/docs-sponsors";
 import { documentTitle } from "@/lib/source/navigation";
+import { enter } from "@/lib/motion";
+import { cn } from "cn";
+
+/**
+ * Each page enters in order, quick enough not to hold up reading: the title,
+ * the description, the actions, then the body. A link to another page plays
+ * it again, so moving through the docs feels continuous.
+ */
+const enterPart = cn(
+  enter,
+  "motion-safe:duration-500 motion-safe:slide-in-from-bottom-2",
+);
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params;
@@ -55,18 +67,23 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
           showSponsors ? { footer: <DocsSponsors /> } : undefined
         }
       >
-        <DocsTitle>{page.data.title}</DocsTitle>
-        <DocsDescription className="mb-0">
+        <DocsTitle className={enterPart}>{page.data.title}</DocsTitle>
+        <DocsDescription className={cn(enterPart, "mb-0 motion-safe:delay-75")}>
           {page.data.description}
         </DocsDescription>
-        <div className="flex flex-row flex-wrap items-center gap-2 border-b pb-6">
+        <div
+          className={cn(
+            enterPart,
+            "flex flex-row flex-wrap items-center gap-2 border-b pb-6 motion-safe:delay-100",
+          )}
+        >
           <MarkdownCopyButton markdownUrl={markdownUrl} />
           <ViewOptionsPopover
             markdownUrl={markdownUrl}
             githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/${gitConfig.contentPath}/${page.path}`}
           />
         </div>
-        <DocsBody>
+        <DocsBody className={cn(enterPart, "motion-safe:delay-150")}>
           <MDX
             components={getMDXComponents({
               // this allows you to link to other pages with relative file paths

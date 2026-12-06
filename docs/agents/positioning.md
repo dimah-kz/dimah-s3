@@ -4,13 +4,15 @@ How dimah-s3 introduces itself. Read it before you write a tagline, a page intro
 
 ## Identity
 
-Three lines, each with one job. Do not merge them or swap their places.
+Three lines, each with one job. Do not merge them, and keep each in the places listed.
 
-| Line    | Copy                                             | Job                                       | Where                                                                    |
-| ------- | ------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------ |
-| Slogan  | The standard file backend for the bucket you own | Who we are: the promise, in our own words | Landing H1, share card title, README bold line, JSON-LD `slogan`         |
-| Tagline | The full-stack S3 framework for TypeScript       | What it is: the category, for search      | Browser and search titles, the first sentence of intros, package READMEs |
-| Hook    | The Better Auth architecture, for files          | Where it comes from: instant recognition  | The badge above the landing H1, linked to "If you know Better Auth"      |
+| Line    | Copy                                             | Job                                       | Where                                                                                                  |
+| ------- | ------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Slogan  | The standard file backend for the bucket you own | Who we are: the promise, in our own words | The line under the landing H1 and the share card title, README bold line, JSON-LD `slogan`             |
+| Tagline | The full-stack S3 framework for TypeScript       | What it is: the category, for search      | Landing H1, share card title, browser and search titles, the first sentence of intros, package READMEs |
+| Hook    | The Better Auth architecture, for files          | Where it comes from: instant recognition  | The badge above the landing H1, linked to "If you know Better Auth"                                    |
+
+The landing H1 is the tagline, so a first-time visitor learns what dimah-s3 is before the promise: a full-stack framework, not only a backend. The slogan follows as the first sentence under it and keeps "the bucket you own" in view.
 
 The slogan is ours, so it never names another project. "Better Auth for files" says the same thing faster, but it borrows another brand's identity, reads as an affiliation, and stops fitting once dimah-s3 is known on its own. The hook carries the Better Auth link instead, in a smaller voice. All three live in `apps/docs/src/lib/shared.ts` (`siteSlogan`, `siteTagline`, `siteHook`).
 
@@ -84,11 +86,12 @@ Counts that change (stars, downloads, versions) stay out of copy. The navbar sho
 
 | Place                             | Source                                                   | Notes                                                                                                   |
 | --------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Landing H1, home Open Graph title | `siteSlogan` in `apps/docs/src/lib/shared.ts`            | The H1 and the card split it at `" for "`                                                               |
+| Landing H1, home Open Graph title | `siteTagline` in `apps/docs/src/lib/shared.ts`           | The H1 and the card split it at `" for "`                                                               |
 | Browser tab and search titles     | `siteTitle` (`siteTagline`) in the same file             |                                                                                                         |
+| Line under the landing H1         | `siteSlogan` in the same file                            | Also under the home Open Graph title                                                                    |
 | Landing badge                     | `siteHook` in the same file                              |                                                                                                         |
 | Meta description, JSON-LD         | `siteDescription` in the same file                       |                                                                                                         |
-| Landing sections                  | `apps/docs/src/app/(home)/page.tsx`                      | Hero (the primary button opens the Introduction), the pull quote, demo, code, principles, start         |
+| Landing sections                  | `apps/docs/src/app/(home)/page.tsx`                      | Hero (the primary button opens the Introduction), the pull quote, file browser, principles, start       |
 | Introduction                      | `apps/docs/content/docs/(framework)/index.mdx`           | Holds "Why I built dimah-s3"                                                                            |
 | Comparison                        | `apps/docs/content/docs/(framework)/comparison.mdx`      | See [Comparison](#comparison)                                                                           |
 | Tab overviews                     | `server/index.mdx`, `react/index.mdx`, `ui/index.mdx`    | First sentence places the package among the layers                                                      |

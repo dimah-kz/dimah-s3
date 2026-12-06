@@ -15,7 +15,7 @@ export async function GitHubButton() {
       href={githubRepoUrl()}
       target="_blank"
       rel="noreferrer"
-      className="group inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-fd-border px-4 text-sm font-medium text-fd-foreground transition-colors hover:bg-fd-accent"
+      className="group inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-fd-border bg-fd-background/60 px-5 text-sm font-medium text-fd-foreground backdrop-blur-sm transition-colors hover:bg-fd-accent"
     >
       <SiGithub aria-hidden color="currentColor" className="size-4" />
       GitHub

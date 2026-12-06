@@ -51,6 +51,11 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@theme {
+  /* The site's one motion curve: a quick start that settles softly. */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -169,4 +174,23 @@
 #nd-home-layout {
   --primary: var(--framework-color);
   --primary-foreground: var(--color-fd-primary-foreground);
+}
+
+/*
+ * View transitions. The page stays clickable while one plays, and under
+ * reduced motion the browser's own crossfades are instant. Motion's
+ * `AnimateView` runs its animations from script, so its components check
+ * reduced motion themselves.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

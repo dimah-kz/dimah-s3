@@ -16,6 +16,7 @@ import { siteAuthor } from "@/lib/author";
 import { getSiteUrl, isPublicDocsDeploy } from "@/lib/site-url";
 import { Toaster } from "@dimah-s3/ui";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { MotionProvider } from "@/components/motion-provider";
 import { Analytics } from "@vercel/analytics/next";
 
 const fontSans = Geist({
@@ -67,9 +68,16 @@ export default function Layout({ children }: LayoutProps<"/">) {
   const jsonLd = siteJsonLd(siteUrl.origin);
 
   return (
+    // In-page links scroll smoothly; `data-scroll-behavior` keeps a
+    // navigation to another page instant.
     <html
       lang="en"
-      className={cn(fontSans.className, "font-sans", fontSans.variable)}
+      className={cn(
+        fontSans.className,
+        "font-sans motion-safe:scroll-smooth",
+        fontSans.variable,
+      )}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
@@ -88,7 +96,9 @@ export default function Layout({ children }: LayoutProps<"/">) {
             enabled: true,
           }}
         >
-          <TooltipProvider>{children}</TooltipProvider>
+          <MotionProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+          </MotionProvider>
           <Toaster />
         </RootProvider>
         <Analytics />
