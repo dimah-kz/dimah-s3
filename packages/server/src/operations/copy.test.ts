@@ -1,10 +1,17 @@
-import { CopyObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
+import {
+  CompleteMultipartUploadCommand,
+  CopyObjectCommand,
+  CreateMultipartUploadCommand,
+  HeadObjectCommand,
+  UploadPartCopyCommand,
+} from "@aws-sdk/client-s3";
 import {
   buildContentDisposition,
   S3_MAX_POST_OBJECT_BYTES,
+  S3_MIN_PART_SIZE,
   s3Error,
 } from "@dimah-s3/core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   memoryS3,
   mockS3,
@@ -30,7 +37,13 @@ import type {
   ResolvedRoute,
   ResolvedUpload,
 } from "@/types/resolved";
-import { copyObject, copySourceHeader, type CopyBody } from "./copy";
+import {
+  copyExpiresAt,
+  copyLimits,
+  copyObject,
+  copySourceHeader,
+  type CopyBody,
+} from "./copy";
 
 const NOW = new Date("2026-01-01T00:00:00.000Z");
 const SOURCE_KEY = "uploads/u1/report.txt";
@@ -78,6 +91,16 @@ function copyCommand(s3: MemoryS3): CopyObjectCommand | undefined {
   return s3.send.mock.calls
     .map(([command]) => command)
     .find((command) => command instanceof CopyObjectCommand);
+}
+
+/** Every command of one class that reached the memory S3, in order. */
+function commandsOf<T>(
+  s3: MemoryS3,
+  type: abstract new (...args: never[]) => T,
+) {
+  return s3.send.mock.calls
+    .map(([command]) => command)
+    .filter((command): command is T => command instanceof type);
 }
 
 function text(bytes: Uint8Array | undefined): string {
@@ -304,8 +327,10 @@ describe("copyObject checks", () => {
     expect(copyCommand(s3)).toBeUndefined();
   });
 
-  it("refuses a source over the 5 GiB CopyObject limit", async () => {
-    const { s3, config } = setup();
+  it("refuses a source over 5 GiB on a route without multipart uploads", async () => {
+    const { s3, config } = setup({
+      uploads: { upload: { multipart: { enabled: false } } },
+    });
     const size = S3_MAX_POST_OBJECT_BYTES + 1;
     s3.send.mockImplementationOnce(async (command) => {
       expect(command).toBeInstanceOf(HeadObjectCommand);
@@ -521,5 +546,192 @@ describe("copyObject hooks", () => {
       }),
     ).rejects.toMatchObject({ code: "FILE_CONTENT_MISMATCH" });
     expect(s3.objects.size).toBe(2);
+  });
+});
+
+describe("copyObject in parts", () => {
+  const MIB = 1024 * 1024;
+  const SIZE = 2 * S3_MIN_PART_SIZE + 3;
+  const BIG_KEY = "uploads/u1/video.mp4";
+  const defaults = { ...copyLimits };
+
+  beforeEach(() => {
+    // A copy over 6 MiB goes in parts of 5 MiB, two at a time.
+    Object.assign(copyLimits, {
+      singleMax: 6 * MIB,
+      partSize: S3_MIN_PART_SIZE,
+      concurrency: 2,
+    });
+  });
+  afterEach(() => {
+    Object.assign(copyLimits, defaults);
+  });
+
+  /** {@link setup} with a source of three parts: 5 MiB, 5 MiB, 3 bytes. */
+  function setupBig(routes: Parameters<typeof setup>[0] = {}) {
+    const result = setup(routes);
+    const bytes = Uint8Array.from({ length: SIZE }, (_, index) => index % 251);
+    result.s3.seed(BIG_KEY, bytes, { contentType: "video/mp4" });
+    return { ...result, bytes };
+  }
+  const big = { source: { route: "uploads", key: BIG_KEY } };
+
+  it("copies a source over the single limit in parts, in order", async () => {
+    const { s3, config, bytes } = setupBig();
+    const result = await copyObject(config, big);
+
+    expect(result).toMatchObject({ size: SIZE, type: "video/mp4" });
+    expect(result.eTag).toMatch(/-3$/);
+    expect(s3.get(result.key)?.body).toEqual(bytes);
+    expect(copyCommand(s3)).toBeUndefined();
+
+    const [created] = commandsOf(s3, CreateMultipartUploadCommand);
+    expect(created?.input).toMatchObject({
+      Key: result.key,
+      ContentType: "video/mp4",
+      ContentDisposition: buildContentDisposition("video.mp4"),
+      ACL: "private",
+      Metadata: { "dimah-upload": expect.any(String) },
+    });
+    const eTag = s3.get(BIG_KEY)?.eTag;
+    expect(
+      commandsOf(s3, UploadPartCopyCommand)
+        .map(({ input }) => input)
+        .toSorted((a, b) => (a.PartNumber ?? 0) - (b.PartNumber ?? 0)),
+    ).toEqual([
+      expect.objectContaining({
+        PartNumber: 1,
+        CopySourceRange: `bytes=0-${S3_MIN_PART_SIZE - 1}`,
+        CopySource: copySourceHeader(TEST_BUCKET, BIG_KEY),
+        CopySourceIfMatch: eTag,
+      }),
+      expect.objectContaining({
+        PartNumber: 2,
+        CopySourceRange: `bytes=${S3_MIN_PART_SIZE}-${2 * S3_MIN_PART_SIZE - 1}`,
+      }),
+      expect.objectContaining({
+        PartNumber: 3,
+        CopySourceRange: `bytes=${2 * S3_MIN_PART_SIZE}-${SIZE - 1}`,
+      }),
+    ]);
+    const [completed] = commandsOf(s3, CompleteMultipartUploadCommand);
+    expect(
+      completed?.input.MultipartUpload?.Parts?.map((part) => part.PartNumber),
+    ).toEqual([1, 2, 3]);
+    expect(s3.uploads.size).toBe(0);
+  });
+
+  it("passes the upload id to onStart and onConfirmed", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    const onStart = vi.fn<(context: UploadOnStartContext) => void>();
+    const onConfirmed = vi.fn<(context: UploadOnConfirmedContext) => void>();
+    const { config } = setupBig({
+      uploads: {
+        upload: {
+          onStart: [{ hook: onStart }],
+          onConfirmed: [{ hook: onConfirmed }],
+        },
+      },
+    });
+    await copyObject(config, big);
+
+    const started = onStart.mock.calls[0]?.[0];
+    expect(started).toMatchObject({
+      kind: "copy",
+      uploadId: expect.any(String),
+      expiresAt: copyExpiresAt(SIZE, NOW.getTime()),
+    });
+    expect(onConfirmed.mock.calls[0]?.[0].uploadId).toBe(started?.uploadId);
+  });
+
+  it("copies in one request on a route without multipart uploads", async () => {
+    const { s3, config } = setupBig({
+      uploads: { upload: { multipart: { enabled: false } } },
+    });
+    await copyObject(config, big);
+    expect(copyCommand(s3)).toBeDefined();
+    expect(commandsOf(s3, CreateMultipartUploadCommand)).toEqual([]);
+  });
+
+  it("returns CONFLICT and aborts the upload when the source changes", async () => {
+    const { s3, config } = setupBig();
+    const send = s3.send.getMockImplementation();
+    s3.send.mockImplementation(async (command, options) => {
+      if (command instanceof UploadPartCopyCommand) {
+        s3.seed(BIG_KEY, "changed", { contentType: "video/mp4" });
+      }
+      return send?.(command, options);
+    });
+    await expect(copyObject(config, big)).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+    expect(s3.uploads.size).toBe(0);
+    expect([...s3.objects.keys()]).toEqual([
+      `${TEST_BUCKET}/${SOURCE_KEY}`,
+      `${TEST_BUCKET}/${BIG_KEY}`,
+    ]);
+  });
+
+  it("aborts the upload when onStart refuses it", async () => {
+    const { s3, config } = setupBig({
+      uploads: {
+        upload: {
+          onStart: [
+            {
+              plugin: "db",
+              hook: () => {
+                throw s3Error("QUOTA_EXCEEDED", { limit: "bytes" });
+              },
+            },
+          ],
+        },
+      },
+    });
+    await expect(copyObject(config, big)).rejects.toMatchObject({
+      code: "QUOTA_EXCEEDED",
+    });
+    expect(commandsOf(s3, UploadPartCopyCommand)).toEqual([]);
+    expect(s3.uploads.size).toBe(0);
+  });
+
+  it("stops copying and aborts the upload when the caller leaves", async () => {
+    const { s3, config } = setupBig();
+    const controller = new AbortController();
+    const send = s3.send.getMockImplementation();
+    s3.send.mockImplementation(async (command, options) => {
+      if (command instanceof UploadPartCopyCommand) controller.abort();
+      return send?.(command, options);
+    });
+    await expect(
+      copyObject(config, big, { signal: controller.signal }),
+    ).rejects.toBeDefined();
+    expect(commandsOf(s3, CompleteMultipartUploadCommand)).toEqual([]);
+    expect(s3.uploads.size).toBe(0);
+  });
+
+  it("refuses a source over 5 TiB", async () => {
+    const { s3, config } = setup();
+    const size = 5 * 1024 ** 4 + 1;
+    s3.send.mockImplementationOnce(async () => ({
+      ContentLength: size,
+      ContentType: "video/mp4",
+      ETag: '"e"',
+    }));
+    await expect(copyObject(config, { source })).rejects.toMatchObject({
+      code: "FILE_TOO_LARGE",
+      params: { size },
+    });
+    expect(commandsOf(s3, CreateMultipartUploadCommand)).toEqual([]);
+  });
+});
+
+describe("copyExpiresAt", () => {
+  it("gives 15 minutes, and one more per whole GiB", () => {
+    const GIB = 1024 ** 3;
+    const minutes = (size: number) => copyExpiresAt(size, 0).getTime() / 60_000;
+    expect(minutes(5)).toBe(15);
+    expect(minutes(GIB - 1)).toBe(15);
+    expect(minutes(5 * GIB + 1)).toBe(20);
   });
 });

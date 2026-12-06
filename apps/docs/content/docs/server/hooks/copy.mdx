@@ -45,9 +45,9 @@ The [object list](/docs/ui/components/object-list#copy) offers Make a copy
 and Copy to when its source can copy.
 
 <Callout type="warn" title="Limit copies">
-  A copy stores bytes the caller never sends, so one small request can store up
-  to 5 GiB. Turn `copy` on with a [`db()` quota](/docs/db/api#quota), or an
-  `upload.guard` that limits copies.
+  A copy stores bytes the caller never sends, so one small request can store as
+  much as the route's `maxFileSize` allows. Turn `copy` on with a [`db()`
+  quota](/docs/db/api#quota), or an `upload.guard` that limits copies.
 </Callout>
 
 ## Copy lifecycle
@@ -80,7 +80,8 @@ and Copy to when its source can copy.
    key, and `upload.guard`.
 5. `onStart` runs. Then `CopyObject` writes the copy with the destination's
    metadata, object settings, ACL, and upload marker. The source's own
-   metadata is not copied.
+   metadata is not copied. A source over 5 GiB is
+   [copied in parts](#copies-over-5-gib) instead.
 6. HeadObject checks the copy, and `onConfirmed` runs. `confirmGuard` does
    not run, since the server wrote the bytes. The response is the verified
    object, as from a confirm.
@@ -95,6 +96,37 @@ and `source`, the original.
   goes into.
 - A copy that is refused after `CopyObject` is deleted and runs `onRejected`,
   under the upload [failure rules](/docs/server/hooks/upload#failure-rules).
+
+## Copies over 5 GiB
+
+`CopyObject` takes at most 5 GiB in one request. On a route with
+[`upload.multipart`](/docs/server/hooks/multipart), a larger source is copied
+in parts, up to 5 TiB. S3 still moves every byte; the server only sends the
+requests:
+
+1. `CreateMultipartUpload` opens an upload with the copy's metadata and
+   object settings, and `onStart` runs with its `uploadId`.
+2. `UploadPartCopy` copies the parts, 512 MiB or more each, four at a time.
+   Each reads its byte range of the source only while the source keeps the
+   ETag HeadObject read.
+3. `CompleteMultipartUpload` joins the parts, and the copy is checked as in
+   step 6 above. `onConfirmed` receives the `uploadId` too.
+
+Without `upload.multipart`, a source over 5 GiB returns `FILE_TOO_LARGE`, the
+same limit as an upload to that route. `multipart.guard` does not run: the
+server sends every part itself.
+
+- A failed part, a `CONFLICT`, or a caller that disconnects aborts the
+  upload, so no parts are left behind. Add the lifecycle rule from
+  [Abandoned uploads](/docs/server/hooks/multipart#abandoned-uploads) for a
+  server that stops mid-copy.
+- The confirm deadline (`expiresAt`) is 15 minutes plus a minute for each
+  whole GiB, so [purge](/docs/db/purge) leaves a long copy alone.
+- The request lasts as long as the copy. A copy of tens of GiB can outlast
+  the time limit of a serverless function: run such copies where a request
+  may take minutes.
+- The provider must support `UploadPartCopy`, as Amazon S3, Cloudflare R2,
+  and MinIO do.
 
 ## Authorize copies
 
@@ -141,14 +173,14 @@ upload: {
 
 ## Errors
 
-| Code                    | Status | When                                                                                        |
-| ----------------------- | ------ | ------------------------------------------------------------------------------------------- |
-| `FEATURE_DISABLED`      | 404    | The destination has no `upload.copy` (`feature: "copy"`), or the source route no `download` |
-| `VALIDATION_ERROR`      | 400    | The two routes use different `S3Client`s                                                    |
-| `OBJECT_NOT_FOUND`      | 404    | No object at the source key                                                                 |
-| `FILE_TYPE_NOT_ALLOWED` | 400    | The source's type is not in the destination's `fileTypes`                                   |
-| `FILE_TOO_LARGE`        | 413    | The source is over `maxFileSize`, or over 5 GiB, the most `CopyObject` takes in one request |
-| `CONFLICT`              | 409    | The source changed between HeadObject and `CopyObject`. Copy again                          |
+| Code                    | Status | When                                                                                              |
+| ----------------------- | ------ | ------------------------------------------------------------------------------------------------- |
+| `FEATURE_DISABLED`      | 404    | The destination has no `upload.copy` (`feature: "copy"`), or the source route no `download`       |
+| `VALIDATION_ERROR`      | 400    | The two routes use different `S3Client`s                                                          |
+| `OBJECT_NOT_FOUND`      | 404    | No object at the source key                                                                       |
+| `FILE_TYPE_NOT_ALLOWED` | 400    | The source's type is not in the destination's `fileTypes`                                         |
+| `FILE_TOO_LARGE`        | 413    | The source is over `maxFileSize`, over 5 GiB on a route without `upload.multipart`, or over 5 TiB |
+| `CONFLICT`              | 409    | The source changed during the copy. Copy again                                                    |
 
 ## API Reference
 

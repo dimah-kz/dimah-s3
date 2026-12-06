@@ -137,7 +137,9 @@ export type UploadConfig = {
    * this route. A copy reads its source with the source route's
    * `download.guard`, then runs this route's upload policy: `fileTypes`,
    * `maxFileSize`, `object`, `guard`, `onStart`, and `onConfirmed`, with
-   * `kind: "copy"`. Sources of up to 5 GiB. Off by default.
+   * `kind: "copy"`. Up to 5 GiB a copy is one CopyObject; with `multipart`
+   * on, a larger source is copied in parts, up to 5 TiB. S3 moves the bytes
+   * either way. Off by default.
    *
    * A copy stores bytes without uploading them, so one small request can
    * fill the bucket. Turn it on with a quota, or a `guard` that limits it.

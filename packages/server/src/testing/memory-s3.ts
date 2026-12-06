@@ -13,6 +13,7 @@ import {
   S3Client,
   S3ServiceException,
   UploadPartCommand,
+  UploadPartCopyCommand,
 } from "@aws-sdk/client-s3";
 import { sha256Base64 } from "@dimah-s3/core";
 
@@ -104,9 +105,9 @@ export type MemoryS3Options = {
 /**
  * An S3 that keeps objects and multipart uploads in memory, for tests. It
  * serves the commands dimah-s3 sends: put, head, get (with ranges and
- * preconditions), copy, delete, delete many, and every multipart call. It
- * checks SHA-256 checksums, the 2 KB metadata limit, and `If-Match` like
- * S3.
+ * preconditions), copy, delete, delete many, and every multipart call,
+ * part copies included. It checks SHA-256 checksums, the 2 KB metadata
+ * limit, and `If-Match` like S3.
  *
  * Presigned URLs are signed but never fetched: hand the presigned headers
  * or form fields to `receiveUpload` to store what the browser would send.
@@ -192,17 +193,7 @@ export function createMemoryS3(options: MemoryS3Options = {}): MemoryS3 {
    * takes the request's. `CopySourceIfMatch` is checked like `If-Match`.
    */
   function copyObject(input: CopyObjectCommand["input"]) {
-    const raw = (input.CopySource ?? "").replace(/^\//, "").split("?")[0] ?? "";
-    const slash = raw.indexOf("/");
-    const sourceBucket = slash < 0 ? raw : raw.slice(0, slash);
-    const sourceKey = slash < 0 ? "" : decodeURIComponent(raw.slice(slash + 1));
-    const source = requireObject(sourceBucket, sourceKey);
-    if (
-      input.CopySourceIfMatch !== undefined &&
-      !etagMatches(input.CopySourceIfMatch, source.eTag)
-    ) {
-      throw s3Exception("PreconditionFailed", 412);
-    }
+    const source = copySource(input);
     const replace = input.MetadataDirective === "REPLACE";
     const object: MemoryObject = {
       body: source.body.slice(),
@@ -227,6 +218,57 @@ export function createMemoryS3(options: MemoryS3Options = {}): MemoryS3 {
         ETag: object.eTag,
         LastModified: object.lastModified,
       },
+    };
+  }
+
+  /**
+   * The object `CopySource` names (`bucket/key`, the key URL-encoded),
+   * checked against `CopySourceIfMatch` like `If-Match`.
+   */
+  function copySource(input: {
+    CopySource?: string;
+    CopySourceIfMatch?: string;
+  }): MemoryObject {
+    const raw = (input.CopySource ?? "").replace(/^\//, "").split("?")[0] ?? "";
+    const slash = raw.indexOf("/");
+    const bucket = slash < 0 ? raw : raw.slice(0, slash);
+    const key = slash < 0 ? "" : decodeURIComponent(raw.slice(slash + 1));
+    const source = requireObject(bucket, key);
+    if (
+      input.CopySourceIfMatch !== undefined &&
+      !etagMatches(input.CopySourceIfMatch, source.eTag)
+    ) {
+      throw s3Exception("PreconditionFailed", 412);
+    }
+    return source;
+  }
+
+  /**
+   * UploadPartCopy: a part from `CopySourceRange` of the source, or the
+   * whole source without one. The range is `bytes=first-last` and must lie
+   * inside the source, else `InvalidRange`.
+   */
+  function uploadPartCopy(input: UploadPartCopyCommand["input"]) {
+    const upload = requireUpload(input.UploadId);
+    const source = copySource(input);
+    let body = source.body.slice();
+    if (input.CopySourceRange !== undefined) {
+      const match = /^bytes=(\d+)-(\d+)$/.exec(input.CopySourceRange);
+      const start = Number(match?.[1]);
+      const end = Number(match?.[2]);
+      if (!match || start > end || end >= source.body.length) {
+        throw s3Exception("InvalidRange", 416);
+      }
+      body = source.body.slice(start, end + 1);
+    }
+    const part: MemoryPart = {
+      body,
+      eTag: quotedMd5(body),
+      lastModified: new Date(),
+    };
+    upload.parts.set(input.PartNumber ?? 0, part);
+    return {
+      CopyPartResult: { ETag: part.eTag, LastModified: part.lastModified },
     };
   }
 
@@ -377,6 +419,9 @@ export function createMemoryS3(options: MemoryS3Options = {}): MemoryS3 {
     }
     if (command instanceof UploadPartCommand) {
       return uploadPart(command.input);
+    }
+    if (command instanceof UploadPartCopyCommand) {
+      return uploadPartCopy(command.input);
     }
     if (command instanceof ListPartsCommand) {
       return listParts(command.input);

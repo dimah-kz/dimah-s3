@@ -34,7 +34,8 @@ On these routes the React client uploads files of 50 MiB or more in parts
 runs the same checks and hooks as a single-shot confirm.
 
 Turn multipart on for files over 5 GiB: S3 takes at most that in one PUT or
-POST, so a larger single upload returns `FILE_TOO_LARGE`.
+POST, so a larger single upload returns `FILE_TOO_LARGE`. It also lets a
+[copy](/docs/server/hooks/copy#copies-over-5-gib) over 5 GiB into the route.
 
 ## Multipart lifecycle
 

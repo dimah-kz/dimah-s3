@@ -1,4 +1,9 @@
-import { CopyObjectCommand } from "@aws-sdk/client-s3";
+import {
+  CompleteMultipartUploadCommand,
+  CopyObjectCommand,
+  CreateMultipartUploadCommand,
+  UploadPartCopyCommand,
+} from "@aws-sdk/client-s3";
 import {
   defineClientPlugin,
   defineErrorCodes,
@@ -265,6 +270,49 @@ describe("createMemoryS3 and createTestClient", () => {
         }),
       ),
     ).rejects.toMatchObject({ name: "NoSuchKey" });
+  });
+
+  it("copies parts of an object as UploadPartCopy does", async () => {
+    const storage = createMemoryS3();
+    const source = storage.seed("a/big.bin", "0123456789");
+    const { UploadId } = await storage.client.send(
+      new CreateMultipartUploadCommand({
+        Bucket: "test-bucket",
+        Key: "b/big.bin",
+      }),
+    );
+    const copyPart = (PartNumber: number, CopySourceRange: string) =>
+      storage.client.send(
+        new UploadPartCopyCommand({
+          Bucket: "test-bucket",
+          Key: "b/big.bin",
+          UploadId,
+          PartNumber,
+          CopySource: "test-bucket/a/big.bin",
+          CopySourceRange,
+          CopySourceIfMatch: source.eTag,
+        }),
+      );
+
+    const first = await copyPart(1, "bytes=0-5");
+    const second = await copyPart(2, "bytes=6-9");
+    await expect(copyPart(3, "bytes=6-10")).rejects.toMatchObject({
+      name: "InvalidRange",
+    });
+    await storage.client.send(
+      new CompleteMultipartUploadCommand({
+        Bucket: "test-bucket",
+        Key: "b/big.bin",
+        UploadId,
+        MultipartUpload: {
+          Parts: [
+            { PartNumber: 1, ETag: first.CopyPartResult?.ETag },
+            { PartNumber: 2, ETag: second.CopyPartResult?.ETag },
+          ],
+        },
+      }),
+    );
+    expect(storage.get("b/big.bin")?.body).toEqual(source.body);
   });
 
   it("stores seeded objects under the default bucket", () => {

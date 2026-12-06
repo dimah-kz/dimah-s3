@@ -180,7 +180,7 @@ export type UploadGuardContext = ObjectContext &
 export type UploadOnStartContext = UploadGuardContext & {
   /** Stable id of this upload. Dedupe `onConfirmed` replays on it. */
   uploadToken: string;
-  /** Multipart only. */
+  /** Multipart uploads, and a copy in parts. */
   uploadId?: string;
   /** Presigned URL. `presignedPost` and `presignedPut` only. */
   url?: string;
@@ -213,7 +213,7 @@ export type VerifiedObject = {
 export type UploadConfirmGuardContext = ObjectContext & {
   kind: Exclude<UploadKind, "server" | "copy">;
   uploadToken: string;
-  /** Multipart only. */
+  /** Multipart uploads. In `onConfirmed`, also a copy in parts. */
   uploadId?: string;
   /** File declared at presign or init. Check `object` instead. */
   file: UploadFile;
@@ -252,7 +252,7 @@ export type UploadOnRejectedContext = ObjectContext & {
   /** The object a copy read. Set when `kind` is `"copy"`. */
   source?: CopySource;
   uploadToken: string;
-  /** Multipart only. */
+  /** Multipart uploads, and a copy in parts. */
   uploadId?: string;
   /** File declared at presign, init, `s3.put` or a copy. */
   file: UploadFile;

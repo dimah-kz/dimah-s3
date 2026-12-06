@@ -197,13 +197,13 @@ client declared.
 
 `UploadOnStartContext`: everything in `upload.guard`, plus:
 
-| Property       | Type     | Description                                                                |
-| -------------- | -------- | -------------------------------------------------------------------------- |
-| `uploadToken`  | `string` | Stable id of this upload. Dedupe `onConfirmed` replays on it               |
-| `expiresAt`    | `Date`   | Confirm deadline: the ticket expiry, or 15 minutes for `s3.put` and a copy |
-| `url`          | `string` | Presigned URL. `presignedPut` and `presignedPost` only                     |
-| `urlExpiresAt` | `Date`   | When the presigned URL expires. `presignedPut` and `presignedPost` only    |
-| `uploadId`     | `string` | Multipart only                                                             |
+| Property       | Type     | Description                                                                                                  |
+| -------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `uploadToken`  | `string` | Stable id of this upload. Dedupe `onConfirmed` replays on it                                                 |
+| `expiresAt`    | `Date`   | Confirm deadline: the ticket expiry, 15 minutes for `s3.put`, or 15 minutes plus a minute per GiB for a copy |
+| `url`          | `string` | Presigned URL. `presignedPut` and `presignedPost` only                                                       |
+| `urlExpiresAt` | `Date`   | When the presigned URL expires. `presignedPut` and `presignedPost` only                                      |
+| `uploadId`     | `string` | Multipart, and a copy in parts                                                                               |
 
 ### upload.confirmGuard
 
@@ -224,7 +224,7 @@ HeadObject and the size, type, and content checks.
 ### upload.onConfirmed
 
 `UploadOnConfirmedContext`: everything in `confirmGuard`, with `kind` that can
-be `"server"` or `"copy"`, plus:
+be `"server"` or `"copy"`, and `uploadId` on a copy in parts too, plus:
 
 | Property      | Type         | Description                                                                   |
 | ------------- | ------------ | ----------------------------------------------------------------------------- |
@@ -244,7 +244,7 @@ be `"server"` or `"copy"`, plus:
 | `error`       | `APIError`                   | Why the upload was refused. The client gets the same |
 | `file`        | `UploadFile`                 | The declared file                                    |
 | `acl`         | `"private" \| "public-read"` | ACL from the upload policy                           |
-| `uploadId`    | `string`                     | Multipart only                                       |
+| `uploadId`    | `string`                     | Multipart, and a copy in parts                       |
 | `source`      | `CopySource`                 | The original, on a copy only                         |
 
 ### VerifiedObject

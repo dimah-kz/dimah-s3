@@ -151,6 +151,17 @@ export type OpenedUploadTarget<F extends "upload" | "multipart" | "copy"> = {
 /** Content type written when the client declares none. */
 const DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
+/**
+ * Whether an upload of this kind may be larger than one request takes: a
+ * multipart upload, and a copy on a route that takes multipart uploads.
+ */
+function goesInParts(
+  kind: UploadKind,
+  upload: OpenedRoute<"upload">["upload"],
+): boolean {
+  return kind === "multipart" || (kind === "copy" && upload.multipart.enabled);
+}
+
 /** The route feature a kind of upload needs. */
 type UploadFeature<K extends UploadKind> = K extends "multipart"
   ? "multipart"
@@ -184,8 +195,10 @@ export async function openUploadTarget<K extends UploadKind>(
  *
  * 1. The ticket subject (none for `s3.put` and a copy).
  * 2. The declared file against `fileTypes`, `maxFileSize` and, for a
- *    single PUT, POST, `s3.put` or copy, S3's 5 GiB cap. A presign must
- *    send a checksum when the route requires one (`CHECKSUM_REQUIRED`).
+ *    single PUT, POST or `s3.put`, S3's 5 GiB cap. A copy has that cap
+ *    too, unless the route takes multipart uploads: a larger copy then goes
+ *    in parts. A presign must send a checksum when the route requires one
+ *    (`CHECKSUM_REQUIRED`).
  * 3. `upload.object()` and the S3 metadata, whose size is checked here.
  * 4. `upload.guard`, with the key that will be written.
  *
@@ -205,7 +218,7 @@ export async function prepareUploadTarget<K extends UploadKind>(
       ? undefined
       : await config.ticketSubject?.(routeContext);
   assertFileConstraints(route.upload, input.file);
-  if (kind !== "multipart") assertSingleUploadSize(input.file.size);
+  if (!goesInParts(kind, route.upload)) assertSingleUploadSize(input.file.size);
   if (
     (kind === "presignedPost" || kind === "presignedPut") &&
     route.upload.checksum
