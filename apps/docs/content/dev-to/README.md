@@ -17,6 +17,8 @@ Each directory name is the blog slug, as in [`../x/`](../x/README.md):
 | [aws-s3-nextjs-uploads](./aws-s3-nextjs-uploads/post.md)               | 2026-12-07            |
 | [presigned-upload-mistakes](./presigned-upload-mistakes/post.md)       | 2026-12-07            |
 | [resumable-multipart-uploads](./resumable-multipart-uploads/post.md)   | 2026-12-07            |
+| [nextjs-file-uploads-compared](./nextjs-file-uploads-compared/post.md) | 2026-12-07            |
+| [migrate-from-uploadthing](./migrate-from-uploadthing/post.md)         | 2026-12-07            |
 
 ## Add a post
 
