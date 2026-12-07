@@ -6,12 +6,12 @@ Rules for `apps/docs/content/docs/`. Every page is read twice: as HTML at `/docs
 
 Four sidebar tabs, one root folder each. Each page lives in exactly one tab.
 
-| Tab         | Folder                     | URL              | Holds                                                                                    |
-| ----------- | -------------------------- | ---------------- | ---------------------------------------------------------------------------------------- |
-| Get Started | `(framework)/` (URL group) | `/docs/*`        | Introduction, quickstart, upgrade, providers, database, share links, i18n, issue reports |
-| Server      | `server/`                  | `/docs/server/*` | `@dimah-s3/server`: setup, routes, hooks, security, plugins                              |
-| React       | `react/`                   | `/docs/react/*`  | `@dimah-s3/react`: setup, hooks, guides, custom backend                                  |
-| UI          | `ui/`                      | `/docs/ui/*`     | `@dimah-s3/ui`: installation, components, theming                                        |
+| Tab         | Folder                     | URL              | Holds                                                                                             |
+| ----------- | -------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
+| Get Started | `(framework)/` (URL group) | `/docs/*`        | Introduction, quickstart, upgrade, recipes, providers, database, share links, i18n, issue reports |
+| Server      | `server/`                  | `/docs/server/*` | `@dimah-s3/server`: setup, routes, hooks, security, plugins                                       |
+| React       | `react/`                   | `/docs/react/*`  | `@dimah-s3/react`: setup, hooks, guides, custom backend                                           |
+| UI          | `ui/`                      | `/docs/ui/*`     | `@dimah-s3/ui`: installation, components, theming                                                 |
 
 - Order pages in `meta.json`. Group with `---Label---` separators. To collapse a group, put its pages in a folder named in parentheses, so it stays out of the URL: Get Started's `(resources)/` keeps `/docs/cli`, and Server's `(concepts)/` keeps `/docs/server/routes`. A page whose URL needs its own folder joins with a `../` path in `pages`, like `../guides/outcomes` in React's `(guides)/`.
 - Moving a page into or out of a parenthesized folder keeps its URL. Any other move or rename changes the URL. Add a permanent redirect in `apps/docs/next.config.ts` (`movedPages`) and update every link to it in `content/`, `src/`, package READMEs, and `templates/*/README.md`.
@@ -121,6 +121,17 @@ Intro, a complete code example, sections by task, then `## API Reference` when t
 ### Guide
 
 A goal in the title ("Upgrade to 2.0"). Steps with `### Title [step]` (remark-steps). Each step: one action and its code. A step heading's anchor leaves out the tag: `### Mount the Toaster [step]` is `#mount-the-toaster`, and `## 1. Create the client` is `#create-the-client`.
+
+### Recipe (`(framework)/recipes/*.mdx`)
+
+A guide for one task that people and coding agents search for, such as uploads behind an auth library or a file manager.
+
+- Title: the task, with the tools a reader would search for ("Upload files with Better Auth, Clerk, or Auth.js").
+- Intro: what the reader has at the end, then the page it builds on.
+- Steps: the code for every file the task touches, with its path. Tabs only where the reader picks a library.
+- `## Check it works`: numbered checks with the result each one shows, such as a status and its error code.
+- `## Common mistakes` or `## Good to know` when there is a real trap, then `## Next steps`.
+- Add the page to `LLM_PAGE_PRIORITY` and to the recipe line of `llmDecisionSheet()` in `apps/docs/src/lib/llm-intro.ts`, and to the recipe list in `skills/dimah-s3/SKILL.md`.
 
 ## API reference tables
 

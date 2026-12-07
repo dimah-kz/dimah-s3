@@ -18,6 +18,11 @@ import { getSiteUrl, PRODUCTION_SITE_ORIGIN } from "./site-url";
 export const LLM_PAGE_PRIORITY = [
   "/docs",
   "/docs/quickstart",
+  "/docs/recipes",
+  "/docs/recipes/auth",
+  "/docs/recipes/save-to-database",
+  "/docs/recipes/file-manager",
+  "/docs/recipes/profile-picture",
   "/docs/migration-2-0",
   "/docs/comparison",
   "/docs/providers",
@@ -97,6 +102,7 @@ This documentation is dimah-s3 2.x (2.1 added \`@dimah-s3/share\`). Install: \`n
 
 - Uploads need \`DIMAH_S3_SECRET\` (at least 32 characters, the same on every instance) or \`dimahS3({ secret })\`. It signs the upload ticket that presign returns and that confirm and later multipart calls send back. A passed \`S3Client\` must set \`requestChecksumCalculation: "WHEN_REQUIRED"\`.
 - Never expose S3 credentials. The client sends a route name; the server owns keys under that route's \`keyPrefix\` (default: the route name). Default key is \`{keyPrefix}/{uuid}/{name}\`. \`keyPrefix: false\` generates \`{uuid}/{name}\`. Nested or identical prefixes across routes are rejected at init.
+- For a common task, start from its recipe, which has the code for every file it touches: uploads behind Better Auth, Clerk, or Auth.js (\`/docs/recipes/auth\`), a row per file in the app's own Prisma or Drizzle table (\`/docs/recipes/save-to-database\`), a file manager with folders on \`db()\` (\`/docs/recipes/file-manager\`), and a profile picture upload (\`/docs/recipes/profile-picture\`).
 - Prefer one feature per named route. Combine upload, download, and delete only when those callers share the key namespace.
 - Scope per-user folders with \`upload.object\` / \`guard\`. Enforce ownership with \`db()\` or a download/delete \`guard\`.
 - Trust \`onConfirmed\` (HeadObject, including multipart complete) for size and type, not the presign body. It runs at least once per upload, so dedupe on \`uploadToken\`; reject content in \`confirmGuard\`. \`fileTypes\` checks the Content-Type header and filename; \`upload.verifyContent\` adds a byte sniff.

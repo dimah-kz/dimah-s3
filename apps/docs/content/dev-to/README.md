@@ -1,36 +1,47 @@
 # dev.to
 
-Paste sources for cross-posting blog posts to dev.to, Hashnode, and Medium.
-Every copy points its canonical URL at the original on s3.dimah.dev, so the
-post reaches readers where they search while Google credits the original.
-These files are not site routes.
+Paste sources for cross-posting blog posts and docs pages to dev.to,
+Hashnode, and Medium. Every copy points its canonical URL at the original on
+s3.dimah.dev, so the post reaches readers where they search while Google
+credits the original. These files are not site routes.
 
-Each directory name is the blog slug, as in [`../x/`](../x/README.md):
+Each directory holds one copy: a blog post's directory is its slug, as in
+[`../x/`](../x/README.md), and a docs page's is its path after `docs/`, with
+`-` for `/`.
 
 - `post.md`: the editor fields (title, tags, series, and canonical URL).
 - `body.md`: the body. Paste all of it. Generated, so do not edit it by hand.
 - `cover.png`: the cover, at dev.to's 1000×420 size, rendered at 2x.
 
-| Slug                                                                   | Published on the blog |
-| ---------------------------------------------------------------------- | --------------------- |
-| [cloudflare-r2-nextjs-uploads](./cloudflare-r2-nextjs-uploads/post.md) | 2026-12-04            |
-| [aws-s3-nextjs-uploads](./aws-s3-nextjs-uploads/post.md)               | 2026-12-07            |
-| [presigned-upload-mistakes](./presigned-upload-mistakes/post.md)       | 2026-12-07            |
-| [resumable-multipart-uploads](./resumable-multipart-uploads/post.md)   | 2026-12-07            |
+| Directory                                                              | Original                             |
+| ---------------------------------------------------------------------- | ------------------------------------ |
+| [cloudflare-r2-nextjs-uploads](./cloudflare-r2-nextjs-uploads/post.md) | `/blog/cloudflare-r2-nextjs-uploads` |
+| [aws-s3-nextjs-uploads](./aws-s3-nextjs-uploads/post.md)               | `/blog/aws-s3-nextjs-uploads`        |
+| [presigned-upload-mistakes](./presigned-upload-mistakes/post.md)       | `/blog/presigned-upload-mistakes`    |
+| [resumable-multipart-uploads](./resumable-multipart-uploads/post.md)   | `/blog/resumable-multipart-uploads`  |
+| [nextjs-file-uploads-compared](./nextjs-file-uploads-compared/post.md) | `/blog/nextjs-file-uploads-compared` |
+| [migrate-from-uploadthing](./migrate-from-uploadthing/post.md)         | `/blog/migrate-from-uploadthing`     |
+| [recipes-auth](./recipes-auth/post.md)                                 | `/docs/recipes/auth`                 |
+| [recipes-save-to-database](./recipes-save-to-database/post.md)         | `/docs/recipes/save-to-database`     |
+| [recipes-file-manager](./recipes-file-manager/post.md)                 | `/docs/recipes/file-manager`         |
+| [recipes-profile-picture](./recipes-profile-picture/post.md)           | `/docs/recipes/profile-picture`      |
 
 ## Add a post
 
-1. Write the note at `../blog/{slug}.mdx`. It is the original.
-2. From `apps/docs`, generate the body and the cover:
+1. Write the original: a note at `../blog/{slug}.mdx`, or a docs page.
+2. From `apps/docs`, generate the body and the cover. Pass the blog slug, or
+   the docs page's URL path without its leading slash, which Git Bash would
+   rewrite into a Windows path:
 
    ```bash
    pnpm dlx tsx scripts/dev-to.tsx {slug}
+   pnpm dlx tsx scripts/dev-to.tsx docs/recipes/auth
    ```
 
 3. Copy a `post.md` from another directory and change its fields.
 
-Run the script again after any change to the note. Change a title or a date,
-and the cover changes too.
+Run the script again after any change to the original. Change a title or a
+blog post's date, and the cover changes too.
 
 ## Publish
 
@@ -68,10 +79,12 @@ dev.to takes neither MDX nor the site's code block meta. `scripts/dev-to.tsx`:
 - Turns a code block `title` into a bold file name above the block. `npm` and
   `dotenv` blocks become `bash`. `[!code ++]` marks go, and lines marked
   `[!code --]` are dropped.
-- Turns `<Callout>` into a blockquote and `<Cards>` into a list of links. Any
-  other component stops the script, so no raw tag reaches the editor.
+- Turns `<Callout>` into a blockquote, `<Cards>` into a list of links, and
+  each `<Tab>` into its content under its label in bold. Any other component
+  stops the script, so no raw tag reaches the editor.
 - Joins each paragraph and list item into one line, so the source's wrapping
   never becomes line breaks.
 - Makes links to the site, and to headings of the post, absolute.
-- Adds a footer: who maintains dimah-s3, a link to the original, and the
+- Adds a footer: who maintains dimah-s3, a link to the original (the blog
+  post, or the docs page where the guide stays up to date), and the
   repository card.
