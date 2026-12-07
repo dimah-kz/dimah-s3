@@ -1,3 +1,18 @@
+## @dimah-s3/core@2.9.3
+
+### Guides in the bundled docs
+
+The docs that `@dimah-s3/core` ships in `docs/` have a new `guides/` section: app-level guides with the code for every file each one touches. No API or runtime behavior changes.
+
+- **Authentication.** `guides/authentication.md` reads the session once in the instance guard with Better Auth, Clerk, or Auth.js, keeps each user's files apart, and checks ownership on download and delete.
+- **Organizations.** `guides/organizations.md` keys files under the active organization, lets members read them, and checks a permission for uploads and deletes.
+- **Profile pictures and logos.** `guides/profile-pictures.md` stores images in a public bucket with an immutable cache, replaces the old image through `previousKey`, and builds the URL with `buildPublicObjectUrl`.
+- **File manager.** `guides/file-manager.md` builds folders, search, move, and quotas with `db()` and `ObjectList`, and purges uploads that never finished.
+
+### shadcn registry without setup
+
+`@dimah-s3` is in the shadcn registry directory, so `npx shadcn@latest add @dimah-s3/<item>` works without a `registries` entry in `components.json`: the CLI finds the registry and writes the entry. `ui/installation.md` in the bundled docs drops the setup step and keeps the manual entry in its FAQ. No API or runtime behavior changes.
+
 ## @dimah-s3/core@2.9.2
 
 ### Step anchors without the step marker
