@@ -30,6 +30,12 @@ const movedPages = {
   // The Persian ArvanCloud guide and blog post; the English guide replaces both.
   "/docs/providers/arvancloud-fa": "/docs/providers/arvancloud",
   "/blog/arvancloud-s3": "/docs/providers/arvancloud",
+  // Recipes became Guides. Upload Hooks covers the own-table recipe.
+  "/docs/recipes": "/docs/guides/authentication",
+  "/docs/recipes/auth": "/docs/guides/authentication",
+  "/docs/recipes/save-to-database": "/docs/server/hooks/upload",
+  "/docs/recipes/file-manager": "/docs/guides/file-manager",
+  "/docs/recipes/profile-picture": "/docs/guides/profile-pictures",
 } as const;
 
 /**

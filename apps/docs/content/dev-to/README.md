@@ -21,10 +21,10 @@ Each directory holds one copy: a blog post's directory is its slug, as in
 | [resumable-multipart-uploads](./resumable-multipart-uploads/post.md)   | `/blog/resumable-multipart-uploads`  |
 | [nextjs-file-uploads-compared](./nextjs-file-uploads-compared/post.md) | `/blog/nextjs-file-uploads-compared` |
 | [migrate-from-uploadthing](./migrate-from-uploadthing/post.md)         | `/blog/migrate-from-uploadthing`     |
-| [recipes-auth](./recipes-auth/post.md)                                 | `/docs/recipes/auth`                 |
-| [recipes-save-to-database](./recipes-save-to-database/post.md)         | `/docs/recipes/save-to-database`     |
-| [recipes-file-manager](./recipes-file-manager/post.md)                 | `/docs/recipes/file-manager`         |
-| [recipes-profile-picture](./recipes-profile-picture/post.md)           | `/docs/recipes/profile-picture`      |
+| [guides-authentication](./guides-authentication/post.md)               | `/docs/guides/authentication`        |
+| [guides-organizations](./guides-organizations/post.md)                 | `/docs/guides/organizations`         |
+| [guides-profile-pictures](./guides-profile-pictures/post.md)           | `/docs/guides/profile-pictures`      |
+| [guides-file-manager](./guides-file-manager/post.md)                   | `/docs/guides/file-manager`          |
 
 ## Add a post
 
@@ -35,10 +35,11 @@ Each directory holds one copy: a blog post's directory is its slug, as in
 
    ```bash
    pnpm dlx tsx scripts/dev-to.tsx {slug}
-   pnpm dlx tsx scripts/dev-to.tsx docs/recipes/auth
+   pnpm dlx tsx scripts/dev-to.tsx docs/guides/authentication
    ```
 
-3. Copy a `post.md` from another directory and change its fields.
+3. Copy a `post.md` from another directory and change its fields. Its title
+   also titles the cover: run the script again after you change it.
 
 Run the script again after any change to the original. Change a title or a
 blog post's date, and the cover changes too.
