@@ -1,6 +1,6 @@
 {
   "name": "@dimah-s3/db",
-  "version": "2.9.3",
+  "version": "2.9.4",
   "description": "Database plugin for dimah-s3: ownership, folders, listings, and quotas for S3 objects, on Drizzle, Prisma, or Kysely.",
   "keywords": [
     "s3",
@@ -101,7 +101,7 @@
   },
   "peerDependencies": {
     "@aws-sdk/client-s3": "^3.0.0",
-    "@dimah-s3/server": "2.9.3",
+    "@dimah-s3/server": "2.9.4",
     "@prisma/client": "^6.0.0 || ^7.0.0",
     "drizzle-orm": ">=1.0.0-rc.5 <2.0.0",
     "kysely": "^0.29.8"
