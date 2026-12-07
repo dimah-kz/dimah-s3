@@ -14,6 +14,11 @@ const sectionLabels: Record<Section, string | null> = {
   ui: "UI",
 };
 
+/** Name of a docs path's sidebar tab: "Get Started", "Server", "React", "UI". */
+export function sectionName(path: string): string {
+  return sectionLabels[getSection(path)] ?? "Get Started";
+}
+
 /**
  * Document title of a docs page. Sidebar titles stay short ("Overview",
  * "Setup", "Upload") because the tab names the package; browser tabs and

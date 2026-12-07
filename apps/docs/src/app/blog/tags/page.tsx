@@ -11,7 +11,10 @@ import { getPosts, getTags } from "@/lib/blog";
 import { blogTagsDescription, getBlogTagImage } from "@/lib/blog-content";
 import { blogSource } from "@/lib/source";
 import { enterDelay, enterHeadline, enterPart } from "@/lib/motion";
-import { appName, shareImage } from "@/lib/shared";
+import { appName, blogRoute, shareImage } from "@/lib/shared";
+import { getSiteUrl } from "@/lib/site-url";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { JsonLd } from "@/components/json-ld";
 import { cn } from "cn";
 
 const title = "Blog Tags";
@@ -46,6 +49,12 @@ export default function Page() {
 
   return (
     <BlogShell>
+      <JsonLd
+        data={breadcrumbJsonLd(getSiteUrl().origin, [
+          { name: "Blog", url: blogRoute },
+          { name: "Tags", url: `${blogRoute}/tags` },
+        ])}
+      />
       <BlogHeader className="gap-5">
         <BlogBackLink href="/blog" className={enterPart} />
         <BlogTitle

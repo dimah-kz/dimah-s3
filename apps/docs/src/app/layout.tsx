@@ -2,16 +2,17 @@ import "./global.css";
 import { Body } from "@/app/layout.client";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { Geist } from "next/font/google";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { themeColors } from "@/lib/theme";
 import { cn } from "cn";
 import {
   appName,
-  serializeJsonLd,
   siteDescription,
-  siteJsonLd,
   siteKeywords,
   siteTitle,
 } from "@/lib/shared";
+import { siteJsonLd } from "@/lib/structured-data";
+import { JsonLd } from "@/components/json-ld";
 import { siteAuthor } from "@/lib/author";
 import { getSiteUrl, isPublicDocsDeploy } from "@/lib/site-url";
 import { Toaster } from "@dimah-s3/ui";
@@ -29,6 +30,14 @@ const indexable = isPublicDocsDeploy();
 
 /** Home and docs are prerendered. Request-time rendering fails the build. */
 export const ensureStatic = "navigation";
+
+/** Browser chrome follows the system theme, like the page does by default. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: themeColors.light },
+    { media: "(prefers-color-scheme: dark)", color: themeColors.dark },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -65,8 +74,6 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: LayoutProps<"/">) {
-  const jsonLd = siteJsonLd(siteUrl.origin);
-
   return (
     // In-page links scroll smoothly; `data-scroll-behavior` keeps a
     // navigation to another page instant.
@@ -81,14 +88,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script
-          type="application/ld+json"
-          // JSON-LD from `serializeJsonLd`, which escapes `<`.
-          // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(jsonLd),
-          }}
-        />
+        <JsonLd data={siteJsonLd(siteUrl.origin)} />
       </head>
       <Body>
         <RootProvider

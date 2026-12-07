@@ -1,4 +1,9 @@
-import { getPageImage, getPageMarkdownUrl, source } from "@/lib/source";
+import {
+  getPageBreadcrumbs,
+  getPageImage,
+  getPageMarkdownUrl,
+  source,
+} from "@/lib/source";
 import {
   DocsBody,
   DocsDescription,
@@ -13,15 +18,16 @@ import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import {
   appName,
-  docsArticleJsonLd,
   docsPageKeywords,
-  gitConfig,
-  serializeJsonLd,
+  githubContentUrl,
   shareImage,
 } from "@/lib/shared";
+import { docsPageJsonLd } from "@/lib/structured-data";
 import { getSiteUrl } from "@/lib/site-url";
 import { DocsSponsors, showSponsors } from "@/components/docs-sponsors";
-import { documentTitle } from "@/lib/source/navigation";
+import { JsonLd } from "@/components/json-ld";
+import { PageUpdated } from "@/components/page-updated";
+import { documentTitle, sectionName } from "@/lib/source/navigation";
 import { enterPart } from "@/lib/motion";
 import { cn } from "cn";
 
@@ -37,22 +43,21 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 
   const MDX = page.data.body;
   const markdownUrl = getPageMarkdownUrl(page).url;
-  const jsonLd = docsArticleJsonLd({
-    origin: getSiteUrl().origin,
-    url: page.url,
-    title: page.data.title,
-    description: page.data.description ?? "",
-  });
+  const contentFile = `docs/${page.path}`;
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        // JSON-LD from `serializeJsonLd`, which escapes `<`.
-        // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(jsonLd),
-        }}
+      <JsonLd
+        data={docsPageJsonLd({
+          origin: getSiteUrl().origin,
+          url: page.url,
+          title: page.data.title,
+          description: page.data.description,
+          image: getPageImage(page).url,
+          section: sectionName(page.path),
+          dateModified: page.data.lastModified,
+          crumbs: getPageBreadcrumbs(page),
+        })}
       />
       <DocsPage
         toc={page.data.toc}
@@ -75,7 +80,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
           <MarkdownCopyButton markdownUrl={markdownUrl} />
           <ViewOptionsPopover
             markdownUrl={markdownUrl}
-            githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/${gitConfig.contentPath}/${page.path}`}
+            githubUrl={githubContentUrl(contentFile, "view")}
           />
         </div>
         <DocsBody className={cn(enterPart, "motion-safe:delay-150")}>
@@ -86,6 +91,11 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
             })}
           />
         </DocsBody>
+        <PageUpdated
+          date={page.data.lastModified}
+          editUrl={githubContentUrl(contentFile, "edit")}
+          className="mt-4"
+        />
       </DocsPage>
     </>
   );
@@ -124,6 +134,8 @@ export async function generateMetadata(
       images: image,
       locale: "en_US",
       type: "article",
+      section: sectionName(page.path),
+      modifiedTime: page.data.lastModified?.toISOString(),
     },
     twitter: {
       card: "summary_large_image",

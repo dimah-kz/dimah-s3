@@ -12,16 +12,12 @@ import { cn } from "cn";
 import { Reveal } from "@/components/reveal";
 import { Spotlight } from "@/components/spotlight";
 import type { BlogAuthor, BlogPost, BlogTag } from "@/lib/blog";
+import { formatDate } from "@/lib/date";
 import { enter, enterDelay, enterPart } from "@/lib/motion";
 import { rssRoute } from "@/lib/shared";
 import { BlogAuthorAvatars } from "./author";
 import { BlogCover } from "./cover";
 import { BlogPanel } from "./panel";
-
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
 
 /**
  * A card's title link covers the whole card (`after:inset-0`), so the card
@@ -410,7 +406,7 @@ export function BlogDate({
 
   return (
     <time dateTime={value.toISOString()} {...props}>
-      {dateFormat.format(value)}
+      {formatDate(value)}
     </time>
   );
 }
