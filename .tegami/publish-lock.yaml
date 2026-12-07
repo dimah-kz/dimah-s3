@@ -1,12 +1,12 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n---\n\n### Step anchors without the step marker\n\nThe docs that `@dimah-s3/core` ships in `docs/`, like the pages on s3.dimah.dev, drop the step marker from heading anchors. Links between the bundled pages use the new anchors.\n\n- **Tagged steps.** `### Install [step]` is `#install`. It was `#install-step`.\n- **Numbered steps.** `## 1. Create the client` is `#create-the-client`. It was `#1-create-the-client`.\n"
-    filename: 2026-12-07-step-heading-anchors.md
+  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n---\n\n### Recipes in the bundled docs\n\nThe docs that `@dimah-s3/core` ships in `docs/` have a new `recipes/` section: complete guides for common tasks, with the code for every file each one touches. No API or runtime behavior changes.\n\n- **Auth.** `recipes/auth.md` puts uploads behind Better Auth, Clerk, or Auth.js, with one folder per user and ownership checks on download and delete.\n- **Your own table.** `recipes/save-to-database.md` writes a row per file with Prisma or Drizzle in `onConfirmed`, lists a user's files, and removes the row in `onDeleted`.\n- **File manager.** `recipes/file-manager.md` builds folders, search, move, and quotas with `db()` and `ObjectList`.\n- **Profile picture.** `recipes/profile-picture.md` uploads with `AvatarUpload`, deletes the old picture through `previousKey`, and shows it with `ObjectImage`.\n"
+    filename: 2026-12-07-recipes.md
     v: 0.0.0
 core:packages:
   - id: npm:@dimah-s3/cli
     updated: true
   - changelogIds:
-      - 2026-12-07-step-heading-anchors.md
+      - 2026-12-07-recipes.md
     id: npm:@dimah-s3/core
     updated: true
   - id: npm:@dimah-s3/db
