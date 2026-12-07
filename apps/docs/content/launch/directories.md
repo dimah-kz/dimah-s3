@@ -5,29 +5,32 @@ one-time submission.
 
 ## shadcn registry directory
 
-The official directory on ui.shadcn.com lists registry namespaces. Once
-`@dimah-s3` is listed, `npx shadcn add @dimah-s3/upload` works without editing
-`components.json`, and the registry shows up in the directory. Better Upload is
-listed already.
+Done. `@dimah-s3` is listed since
+[shadcn-ui/ui#12988](https://github.com/shadcn-ui/ui/pull/12988)
+(2026-12-07), next to Better Upload. `npx shadcn add @dimah-s3/<item>`,
+`shadcn view`, and `shadcn search @dimah-s3` work without a `components.json`
+entry, and the registry shows on https://ui.shadcn.com/docs/directory. The
+docs keep the manual `components.json` entry as an FAQ on
+[UI installation](https://s3.dimah.dev/docs/ui/installation#frequently-asked-questions).
 
-1. Fork https://github.com/shadcn-ui/ui.
-2. Add this entry to the end of the array in `apps/v4/registry/directory.json`:
+To change the description or logo, open a pull request that edits the
+`@dimah-s3` entry in `apps/v4/registry/directory.json`.
 
-   ```json
-   {
-     "name": "@dimah-s3",
-     "homepage": "https://s3.dimah.dev",
-     "url": "https://s3.dimah.dev/r/{name}.json",
-     "description": "Uploads, downloads, and deletes for your own S3-compatible bucket: dropzone, upload field, avatar upload, and a file browser, on headless React hooks.",
-     "logo": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='var(--foreground)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 13v8'/><path d='M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242'/><path d='m8 17 4-4 4 4'/></svg>"
-   }
-   ```
+[Registry Health](https://ui.shadcn.com/docs/registry/health) checks the index
+hourly, a sample of items daily, and one item a week with
+`shadcn add --dry-run`. The health score and the item count order the
+directory. Failed checks never remove the entry. To keep it ranked:
 
-3. Run `pnpm validate:registries` in the fork.
-4. Open a pull request titled `feat(registry): add @dimah-s3`.
-
-Follow the steps on https://ui.shadcn.com/docs/registry/registry-index if they
-differ from these.
+- Keep `https://s3.dimah.dev/r/registry.json` and the item files online. An
+  index that fails for 24 hours is Unavailable and sorts last.
+- Keep bot protection off `/r/*`. The CLI and the monitor fetch it without a
+  browser.
+- Do not rename or remove items. Install commands name them.
+- The weekly dry run uses the `radix-vega` style, which has no `toast`, so the
+  items that depend on `toast` fail it. Reported in
+  [shadcn-ui/ui#13055](https://github.com/shadcn-ui/ui/issues/13055). Do not
+  pin `toast` to one style's URL to pass it: the items need a Base UI style
+  either way.
 
 ## Context7
 

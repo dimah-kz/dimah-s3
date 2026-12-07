@@ -25,15 +25,16 @@ own primitives, so it works with any shadcn style.
 
 <Tab value="shadcn">
 
-Add the dimah-s3 registry to `components.json`:
-
-<include>../../_includes/ui/index.mdx#registry-config</include>
-
-Then add an item. Each component page names its item.
+Add an item. Each component page names its item.
 
 ```npm
 npx shadcn@latest add @dimah-s3/upload
 ```
+
+The CLI finds `@dimah-s3` in the
+[shadcn registry directory](https://ui.shadcn.com/docs/directory) and adds it
+to `components.json`. To add it yourself, see the
+[FAQ](#frequently-asked-questions).
 
 The source lands in `components/dimah-s3/`; import from there instead of
 `@dimah-s3/ui`.
@@ -135,3 +136,22 @@ export function Attachments() {
     description="Change the component colors without changing your app."
   />
 </Cards>
+
+## Frequently asked questions
+
+<Accordions>
+
+<Accordion title="shadcn add fails with Unknown registry">
+
+The CLI looks up `@dimah-s3` in the shadcn registry directory on
+`ui.shadcn.com`. When your network blocks that site, the lookup fails with
+`Unknown registry "@dimah-s3"`. Add the registry to `components.json`
+yourself:
+
+<include>../../_includes/ui/index.mdx#registry-config</include>
+
+It is the same entry the CLI writes when it finds the registry.
+
+</Accordion>
+
+</Accordions>
