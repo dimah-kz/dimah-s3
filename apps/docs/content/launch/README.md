@@ -11,7 +11,7 @@ feature, the docs page for it must exist.
 | -------------------------------------------------------- | ------------------------------------------------------------------ |
 | [show-hn.md](./show-hn.md)                               | Hacker News: title, URL, and the first comment                     |
 | [reddit.md](./reddit.md)                                 | r/nextjs, r/reactjs, r/webdev, r/CloudFlare                        |
-| [dev-to.md](./dev-to.md)                                 | dev.to, Hashnode, and Medium copy of the R2 guide, with canonical  |
+| [../dev-to/](../dev-to/README.md)                        | dev.to, Hashnode, and Medium copies of blog posts, with canonical  |
 | [newsletters.md](./newsletters.md)                       | This Week in React, JavaScript Weekly, React Status, Node Weekly   |
 | [directories.md](./directories.md)                       | shadcn directory, Context7, awesome lists, alternative directories |
 | [outreach.md](./outreach.md)                             | Messages to roundup authors and to people asking about uploads     |
