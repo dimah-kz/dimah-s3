@@ -1,5 +1,4 @@
 import corePackage from "../../../../packages/core/package.json";
-import { siteAuthor } from "./author";
 
 export const appName = "dimah-s3";
 export const packageVersion = corePackage.version;
@@ -104,7 +103,8 @@ export const gitConfig = {
   user: "dimah-kz",
   repo: "dimah-s3",
   branch: "main",
-  contentPath: "apps/docs/content/docs",
+  /** Where this app's `content/` folder sits in the repository. */
+  contentRoot: "apps/docs/content",
 };
 
 export const xProfileUrl = "https://x.com/dimahkzx";
@@ -123,119 +123,11 @@ export function githubRepoUrl() {
   return `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 }
 
-export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replaceAll("<", "\\u003c");
-}
-
-export function docsArticleJsonLd(input: {
-  origin: string;
-  url: string;
-  title: string;
-  description: string;
-}) {
-  const pageUrl = `${input.origin}${input.url}`;
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: input.title,
-    description: input.description,
-    url: pageUrl,
-    inLanguage: "en",
-    isPartOf: {
-      "@type": "WebSite",
-      name: appName,
-      url: input.origin,
-    },
-    author: {
-      "@type": "Organization",
-      name: appName,
-      url: input.origin,
-    },
-  };
-}
-
-export function siteJsonLd(origin: string) {
-  const repo = githubRepoUrl();
-  const orgId = `${origin}/#organization`;
-  const sameAs = [repo, xProfileUrl, ...npmPackageUrls];
-  const author = {
-    "@type": "Person",
-    name: siteAuthor.name,
-    url: siteAuthor.url,
-    sameAs: [siteAuthor.github, siteAuthor.x],
-  };
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": orgId,
-        name: appName,
-        url: origin,
-        slogan: siteSlogan,
-        sameAs,
-      },
-      {
-        "@type": "WebSite",
-        "@id": `${origin}/#website`,
-        name: appName,
-        url: origin,
-        description: siteDescription,
-        inLanguage: "en",
-        keywords: siteKeywords.join(", "),
-        publisher: { "@id": orgId },
-      },
-      {
-        "@type": "SoftwareApplication",
-        name: appName,
-        description: siteDescription,
-        url: origin,
-        applicationCategory: "DeveloperApplication",
-        applicationSubCategory: "Cloud Storage / Developer Tools",
-        operatingSystem: "Web",
-        softwareVersion: packageVersion,
-        license: "https://opensource.org/licenses/MIT",
-        isAccessibleForFree: true,
-        downloadUrl: npmPackageUrls[0],
-        keywords: siteKeywords.join(", "),
-        author,
-        publisher: { "@id": orgId },
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-        },
-        featureList: [
-          "Presigned direct uploads to an S3-compatible bucket you own",
-          "Verified upload confirmation with HeadObject and signed upload tickets",
-          "Resumable multipart uploads for large files",
-          "Private downloads through presigned URLs or a streaming file proxy",
-          "Guarded single and bulk deletes on the server",
-          "Headless React hooks for upload, download, delete, file lists, and previews",
-          "shadcn UI components: upload fields, avatar upload, file browser, and previews",
-          "Database plugin for ownership, folders, listings, and quotas with Drizzle, Prisma, or Kysely",
-          "Share links to files and folders with expiry, passwords, and download limits",
-          "Plugin SDK for server endpoints, hooks, and a typed client",
-          "Next.js, Hono, Express, Fastify, Elysia, SvelteKit, and Node.js adapters",
-          "Guides for Amazon S3, Cloudflare R2, MinIO, and ArvanCloud",
-        ],
-      },
-      {
-        "@type": "SoftwareSourceCode",
-        name: appName,
-        description: siteDescription,
-        url: origin,
-        codeRepository: repo,
-        programmingLanguage: "TypeScript",
-        runtimePlatform: "Node.js",
-        license: "https://opensource.org/licenses/MIT",
-        isAccessibleForFree: true,
-        author,
-        publisher: { "@id": orgId },
-        sameAs,
-      },
-    ],
-  };
+/**
+ * A file of `content/` on GitHub (`docs/server/(concepts)/routes.mdx`):
+ * `view` shows it, `edit` opens it in GitHub's editor.
+ */
+export function githubContentUrl(file: string, mode: "view" | "edit") {
+  const action = mode === "edit" ? "edit" : "blob";
+  return `${githubRepoUrl()}/${action}/${gitConfig.branch}/${gitConfig.contentRoot}/${file}`;
 }

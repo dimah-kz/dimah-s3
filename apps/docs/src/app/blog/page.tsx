@@ -14,6 +14,9 @@ import { enterDelay, enterHeadline } from "@/lib/motion";
 import { cn } from "cn";
 import { blogDescription, blogFeed, getBlogPosts } from "@/lib/blog-content";
 import { appName, blogImageRoute, blogRoute, shareImage } from "@/lib/shared";
+import { getSiteUrl } from "@/lib/site-url";
+import { blogJsonLd } from "@/lib/structured-data";
+import { JsonLd } from "@/components/json-ld";
 
 const blogTitle = "Blog";
 const image = shareImage(`${blogImageRoute}/image.png`, blogTitle);
@@ -57,6 +60,14 @@ export default async function Page() {
 
   return (
     <BlogShell>
+      <JsonLd
+        data={blogJsonLd({
+          origin: getSiteUrl().origin,
+          title: `${appName} Blog`,
+          description: blogDescription,
+          posts,
+        })}
+      />
       <BlogHeader className="gap-5">
         <div
           className={cn(

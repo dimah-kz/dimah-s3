@@ -18,7 +18,10 @@ import {
 } from "@/lib/blog-content";
 import { blogSource } from "@/lib/source";
 import { enterDelay, enterHeadline, enterPart } from "@/lib/motion";
-import { appName, shareImage } from "@/lib/shared";
+import { appName, blogRoute, shareImage } from "@/lib/shared";
+import { getSiteUrl } from "@/lib/site-url";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { JsonLd } from "@/components/json-ld";
 
 export default async function Page(props: PageProps<"/blog/tags/[tag]">) {
   const { tag } = await props.params;
@@ -28,6 +31,13 @@ export default async function Page(props: PageProps<"/blog/tags/[tag]">) {
 
   return (
     <BlogShell>
+      <JsonLd
+        data={breadcrumbJsonLd(getSiteUrl().origin, [
+          { name: "Blog", url: blogRoute },
+          { name: "Tags", url: `${blogRoute}/tags` },
+          { name: result.tag.name, url: result.tag.url },
+        ])}
+      />
       <BlogHeader className="gap-5">
         <BlogBackLink href="/blog" className={enterPart} />
         <BlogTitle

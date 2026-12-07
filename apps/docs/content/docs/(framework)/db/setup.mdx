@@ -484,7 +484,7 @@ export const dimahS3Db = DimahS3Db.names
 
 `migrate` creates the schema, and so does `drizzle-kit` from the
 `storageSchema` export of the generated file. With
-[share links](/docs/share#create-the-table-step) in the same schema,
+[share links](/docs/share#create-the-table) in the same schema,
 generate both into one file with
 [`runCli([dimahS3Db, dimahS3Share])`](#runcli), so `drizzle-kit` sees the
 schema once. The generated Prisma models

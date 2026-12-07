@@ -7,6 +7,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../apps/docs/content/**",
+        "../../apps/docs/package.json",
         "../../apps/docs/scripts/**",
         "../../apps/docs/source.config.ts",
         "../../apps/docs/src/components/demos/**",

@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl, isPublicDocsDeploy } from "@/lib/site-url";
 
-/** `/robots.txt` — allow crawlers on the public docs; keep other previews out. */
+/**
+ * `/robots.txt` — allow crawlers on the public docs, except the search API;
+ * keep other previews out.
+ */
 export default function robots(): MetadataRoute.Robots {
   if (!isPublicDocsDeploy()) {
     return {
@@ -18,6 +21,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: "/api/",
     },
     sitemap: `${origin}/sitemap.xml`,
     host: origin,

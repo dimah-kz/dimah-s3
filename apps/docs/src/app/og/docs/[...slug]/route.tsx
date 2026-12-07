@@ -36,10 +36,13 @@ async function renderDocsImage(slug: string[]) {
   }
 
   const path = sidebarPath(page.url);
+  // A lucide name from frontmatter; an element (frontmatter in code) has none.
+  const icon =
+    typeof page.data.icon === "string" ? page.data.icon : iconName(path);
 
   return renderImage(
     <OgCard
-      art={<IconTile icon={lucideIcon(page.data.icon ?? iconName(path))} />}
+      art={<IconTile icon={lucideIcon(icon)} />}
       description={plain(page.data.description)}
       eyebrow={eyebrow(path, page.data.title)}
       path={page.url}
@@ -84,7 +87,7 @@ function eyebrow(path: PageTree.Node[], title: string) {
 }
 
 /** Icon name of the nearest node on the path that has one. */
-function iconName(path: PageTree.Node[]) {
+function iconName(path: PageTree.Node[]): string | undefined {
   for (const node of path.toReversed()) {
     const icon =
       node.type === "page"
@@ -92,7 +95,7 @@ function iconName(path: PageTree.Node[]) {
         : node.type === "folder"
           ? source.getNodeMeta(node)?.data.icon
           : undefined;
-    if (icon) return icon;
+    if (typeof icon === "string" && icon) return icon;
   }
 }
 

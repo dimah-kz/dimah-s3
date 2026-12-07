@@ -17,6 +17,11 @@ import { blogFeed, getBlogPageImage, readingTime } from "@/lib/blog-content";
 import { blogAuthors, blogSource } from "@/lib/source";
 import { enterPart } from "@/lib/motion";
 import { appName, docsPageKeywords, shareImage } from "@/lib/shared";
+import { getSiteUrl } from "@/lib/site-url";
+import { blogPostJsonLd } from "@/lib/structured-data";
+import { isLaterDay } from "@/lib/date";
+import { JsonLd } from "@/components/json-ld";
+import { PageUpdated } from "@/components/page-updated";
 import { cn } from "cn";
 
 /**
@@ -32,10 +37,24 @@ export default async function Page(props: PageProps<"/blog/[slug]">) {
   if (!page || !found) notFound();
 
   const { post, newer, older } = found;
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
+  const updated = updatedAfter(page.data.lastModified, post.date);
 
   return (
-    <BlogPage toc={page.data.toc}>
+    <BlogPage toc={toc}>
+      <JsonLd
+        data={blogPostJsonLd({
+          origin: getSiteUrl().origin,
+          url: page.url,
+          title: post.title,
+          description: post.description,
+          image: getBlogPageImage(page).url,
+          datePublished: post.date,
+          dateModified: updated,
+          authors: post.authors,
+          tags: post.tags.map((tag) => tag.name),
+        })}
+      />
       <BlogHeader className="gap-6 border-b pt-4 pb-8">
         <BlogBackLink href="/blog" className={enterPart} />
         <div
@@ -57,6 +76,7 @@ export default async function Page(props: PageProps<"/blog/[slug]">) {
       <BlogBody className={cn(enterPart, "motion-safe:delay-150")}>
         <MDX components={getMDXComponents()} />
       </BlogBody>
+      <PageUpdated date={updated} />
       <BlogPostNav newer={newer} older={older} />
     </BlogPage>
   );
@@ -77,7 +97,7 @@ export async function generateMetadata(
   if (!page) notFound();
 
   const image = shareImage(getBlogPageImage(page).url, page.data.title);
-  const authors = page.data.authors ?? [];
+  const [post] = getPosts([page], blogAuthors);
 
   return {
     alternates: {
@@ -90,14 +110,19 @@ export async function generateMetadata(
     description: page.data.description,
     keywords: ["blog", ...docsPageKeywords(page.data.title)],
     openGraph: {
-      authors,
+      // `article:author` takes profile URLs.
+      authors: post?.authors.flatMap((author) =>
+        author.url ? [author.url] : [],
+      ),
       description: page.data.description,
       images: image,
       locale: "en_US",
-      publishedTime:
-        page.data.date instanceof Date
-          ? page.data.date.toISOString()
-          : page.data.date,
+      publishedTime: post?.date?.toISOString(),
+      modifiedTime: updatedAfter(
+        page.data.lastModified,
+        post?.date,
+      )?.toISOString(),
+      tags: post?.tags.map((tag) => tag.name),
       siteName: appName,
       title: page.data.title,
       type: "article",
@@ -113,4 +138,14 @@ export async function generateMetadata(
       title: page.data.title,
     },
   };
+}
+
+/**
+ * The date of the last commit to a post, when it falls on a later day than
+ * the post's date: the commit that publishes a post is not an update.
+ */
+function updatedAfter(lastModified?: Date, published?: Date) {
+  if (!lastModified) return;
+  if (published && !isLaterDay(lastModified, published)) return;
+  return lastModified;
 }

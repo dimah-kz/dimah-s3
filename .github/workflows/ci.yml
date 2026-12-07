@@ -124,10 +124,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Docs and examples run postinstall codegen (fumadocs-mdx).
       - uses: ./.github/actions/setup
-        with:
-          ignore-scripts: "false"
 
       # Packages, apps, examples, and tooling. Workspace dependencies build
       # first so apps check against the published `dist` types.

@@ -120,7 +120,7 @@ Intro, a complete code example, sections by task, then `## API Reference` when t
 
 ### Guide
 
-A goal in the title ("Upgrade to 2.0"). Steps with `### Title [step]` (remark-steps). Each step: one action and its code. A step heading's anchor ends in `-step`: `### Mount the Toaster [step]` is `#mount-the-toaster-step`.
+A goal in the title ("Upgrade to 2.0"). Steps with `### Title [step]` (remark-steps). Each step: one action and its code. A step heading's anchor leaves out the tag: `### Mount the Toaster [step]` is `#mount-the-toaster`, and `## 1. Create the client` is `#create-the-client`.
 
 ## API reference tables
 
@@ -159,7 +159,7 @@ Available everywhere (see `apps/docs/src/components/mdx.tsx`): `Callout`, `Cards
 
 - Link pages with absolute paths (`/docs/server/routes#upload`). The script turns them into relative file links, and a link to a path that is not a docs page into a site URL.
 - A new MDX component that only renders in the browser needs a Markdown form in `src/lib/llm-markdown.ts`, or the twin and the bundled copy show the raw tag.
-- Node runs the script, so `src/lib/llm-markdown.ts` and `src/lib/error-code-catalog.ts` stay free of JSX and of the `@/` alias. Put data that both a component and the script need in a `.ts` module like those.
+- Node runs the script, so `src/lib/collections.ts` (the fumadocs-mdx collections) and the modules it imports, `src/lib/llm-markdown.ts`, and `src/lib/error-code-catalog.ts` stay free of JSX and of the `@/` alias. Put data that both a component and the script need in a `.ts` module like those.
 - `check:dist` fails when `docs/` outgrows `DOCS_MAX_BYTES`.
 
 ## Before you finish

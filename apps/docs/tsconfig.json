@@ -4,8 +4,7 @@
     "allowImportingTsExtensions": true,
     "noUncheckedIndexedAccess": false,
     "paths": {
-      "@/*": ["./src/*"],
-      "collections/*": ["./.source/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": [

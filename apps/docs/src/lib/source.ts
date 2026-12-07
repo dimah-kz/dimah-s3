@@ -1,9 +1,11 @@
-import { blogPosts, docs } from "collections/server";
+import { findPath } from "fumadocs-core/page-tree";
+import type * as PageTree from "fumadocs-core/page-tree";
 import { type InferPageType, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
-import { toFumadocsSource } from "fumadocs-mdx/runtime/server";
 import type { BlogAuthor } from "@/lib/blog";
+import { blogPosts, docs } from "./collections";
 import { blogRoute, docsImageRoute, docsRoute } from "./shared";
+import type { Crumb } from "./structured-data";
 import { getSiteUrl } from "./site-url";
 import { absolutizeMarkdownUrls, LLM_PAGE_PRIORITY } from "./llm-intro";
 import { inlineMdxComponents } from "./llm-markdown";
@@ -17,7 +19,7 @@ export const source = loader({
 
 export const blogSource = loader({
   baseUrl: blogRoute,
-  source: toFumadocsSource(blogPosts, []),
+  source: blogPosts.toFumadocsSource(),
 });
 
 export const blogAuthors: Record<string, BlogAuthor> = {
@@ -37,6 +39,48 @@ export function getPageImage(page: InferPageType<typeof source>) {
     segments,
     url: `${docsImageRoute}/${segments.join("/")}`,
   };
+}
+
+/**
+ * The trail to a docs page, for its `BreadcrumbList`: Docs, the sidebar tab,
+ * each folder that has its own page, then the page. Folders without a page
+ * ("Concepts", "Hooks") have no URL to link, so they are left out.
+ */
+export function getPageBreadcrumbs(
+  page: InferPageType<typeof source>,
+): Crumb[] {
+  const crumbs: Crumb[] = [{ name: "Docs", url: docsRoute }];
+  const add = (name: unknown, url: string | undefined) => {
+    if (typeof name !== "string" || !url) return;
+    if (crumbs.some((crumb) => crumb.url === url)) return;
+    crumbs.push({ name, url });
+  };
+
+  const path =
+    findPath(
+      source.getPageTree().children,
+      (node) => node.type === "page" && node.url === page.url,
+    ) ?? [];
+  for (const node of path) {
+    if (node.type === "folder") add(node.name, folderPageUrl(node));
+  }
+  add(page.data.title, page.url);
+
+  return crumbs;
+}
+
+/**
+ * URL of a folder's own page, its `index.mdx`. Folders whose `meta.json`
+ * lists `index` keep it among their children rather than in `index`.
+ */
+function folderPageUrl(folder: PageTree.Folder): string | undefined {
+  if (folder.index) return folder.index.url;
+
+  for (const child of folder.children) {
+    if (child.type !== "page") continue;
+    const file = source.getNodePage(child)?.path;
+    if (file === "index.mdx" || file?.endsWith("/index.mdx")) return child.url;
+  }
 }
 
 /** Markdown twin of a docs page (`/docs/page.md`), per llmstxt.org. */
