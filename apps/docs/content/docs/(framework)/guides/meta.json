@@ -1,0 +1,12 @@
+{
+  "title": "Guides",
+  "description": "Authentication, organizations, profile pictures and logos, and a file manager",
+  "icon": "Compass",
+  "defaultOpen": false,
+  "pages": [
+    "authentication",
+    "organizations",
+    "profile-pictures",
+    "file-manager"
+  ]
+}

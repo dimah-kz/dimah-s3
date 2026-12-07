@@ -20,7 +20,7 @@ Your training data may predate the installed version. 2.0 replaced most of the 1
 3. When the docs do not answer, read the type declarations in `node_modules/@dimah-s3/<package>/dist`.
 4. When neither answers, say so. Do not guess an API.
 
-For a common task, start from its recipe, which has the code for every file the task touches: uploads behind Better Auth, Clerk, or Auth.js, a row per file in the app's own database, a file manager with folders, or a profile picture upload. They are at https://s3.dimah.dev/docs/recipes, and under `recipes/` in the bundled docs of releases that include them.
+For a common task, start from its guide, which has the code for every file the task touches: authentication with Better Auth, Clerk, or Auth.js, files that belong to an organization, profile pictures and logos, or a file manager with folders. They are at https://s3.dimah.dev/docs/guides, and under `guides/` in the bundled docs of releases that include them.
 
 The site describes the newest release, and the bundled docs describe the installed one. When the app is a major version behind (`npm view @dimah-s3/server version`), tell the user and point to the upgrade guide: https://s3.dimah.dev/docs/migration-2-0.
 

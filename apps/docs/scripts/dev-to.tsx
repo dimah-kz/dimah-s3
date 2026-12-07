@@ -11,16 +11,17 @@ import { PRODUCTION_SITE_ORIGIN } from "../src/lib/site-url";
  *
  * - `body.md`, the Markdown to paste: see `toDevTo()`.
  * - `cover.png`, the share card at dev.to's 1000×420 cover size, rendered at
- *   2x. The card lays out at the share card's 1200px width (1200×504) and
+ *   2x, titled with the `title` of the directory's `post.md` when it has one.
+ *   The card lays out at the share card's 1200px width (1200×504) and
  *   renders at 5/3 the pixel density.
  *
  * Pass a blog slug, or a docs page's URL path without the leading slash, so
  * Git Bash does not rewrite it into a Windows path. A docs page's folder is
- * its path after `docs/`, with `-` for `/`: `docs/recipes/auth` is
- * `recipes-auth`.
+ * its path after `docs/`, with `-` for `/`: `docs/guides/authentication`
+ * is `guides-authentication`.
  *
  *     pnpm dlx tsx scripts/dev-to.tsx cloudflare-r2-nextjs-uploads
- *     pnpm dlx tsx scripts/dev-to.tsx docs/recipes/auth
+ *     pnpm dlx tsx scripts/dev-to.tsx docs/guides/authentication
  */
 const size = { width: 2000, height: 840 };
 const devicePixelRatio = size.width / 1200;
@@ -55,6 +56,8 @@ async function main() {
   const canonical = `${PRODUCTION_SITE_ORIGIN}${page.path}`;
   const output = join(root, "content", "dev-to", page.slug);
   await mkdir(output, { recursive: true });
+  // The dev.to title, when `post.md` sets one, also titles the cover.
+  const coverTitle = (await postTitle(output)) ?? title;
 
   await writeFile(
     join(output, "body.md"),
@@ -67,7 +70,7 @@ async function main() {
       eyebrow={page.kind === "blog" ? "Blog" : "Docs"}
       meta={page.kind === "blog" ? await byline(source) : undefined}
       path={page.path}
-      title={title}
+      title={coverTitle}
     />,
     { ...size, devicePixelRatio },
   );
@@ -95,7 +98,7 @@ function blogPage(slug: string): Page {
   };
 }
 
-/** The docs page at a URL path, such as `docs/recipes/auth`. */
+/** The docs page at a URL path, such as `docs/guides/authentication`. */
 async function docsPage(target: string): Promise<Page> {
   const path = `/${target.replaceAll(/^\/+|\/+$/g, "")}`;
   const docs = join(root, "content", "docs");
@@ -123,6 +126,18 @@ function docsUrl(file: string) {
     .filter((segment) => !/^\(.*\)$/.test(segment));
   if (segments.at(-1) === "index") segments.pop();
   return ["/docs", ...segments].join("/");
+}
+
+/** The `title` of `post.md` in a kit directory, when the file exists. */
+async function postTitle(directory: string) {
+  try {
+    return frontmatter(
+      await readFile(join(directory, "post.md"), "utf8"),
+      "title",
+    );
+  } catch {
+    return undefined;
+  }
 }
 
 /** A blog post's first author and date, for the end of the card's footer. */
