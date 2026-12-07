@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { Byline } from "../src/components/og/byline";
 import { OgCard } from "../src/components/og/og-card";
@@ -7,14 +7,20 @@ import { blogAuthors } from "../src/lib/blog-authors";
 import { PRODUCTION_SITE_ORIGIN } from "../src/lib/site-url";
 
 /**
- * The dev.to copy of a blog post, in `content/dev-to/{slug}/`:
+ * The dev.to copy of a blog post or a docs page, in `content/dev-to/{slug}/`:
  *
  * - `body.md`, the Markdown to paste: see `toDevTo()`.
- * - `cover.png`, the blog card at dev.to's 1000×420 cover size, rendered at
+ * - `cover.png`, the share card at dev.to's 1000×420 cover size, rendered at
  *   2x. The card lays out at the share card's 1200px width (1200×504) and
  *   renders at 5/3 the pixel density.
  *
+ * Pass a blog slug, or a docs page's URL path without the leading slash, so
+ * Git Bash does not rewrite it into a Windows path. A docs page's folder is
+ * its path after `docs/`, with `-` for `/`: `docs/recipes/auth` is
+ * `recipes-auth`.
+ *
  *     pnpm dlx tsx scripts/dev-to.tsx cloudflare-r2-nextjs-uploads
+ *     pnpm dlx tsx scripts/dev-to.tsx docs/recipes/auth
  */
 const size = { width: 2000, height: 840 };
 const devicePixelRatio = size.width / 1200;
@@ -24,53 +30,43 @@ const repository = "dimah-kz/dimah-s3";
 const root = process.cwd();
 
 async function main() {
-  const slug = process.argv[2];
+  const target = process.argv[2];
 
-  if (!slug) {
-    throw new Error("Pass a blog slug: pnpm dlx tsx scripts/dev-to.tsx {slug}");
+  if (!target) {
+    throw new Error(
+      "Pass a blog slug or a docs path: pnpm dlx tsx scripts/dev-to.tsx {slug | docs/…}",
+    );
   }
 
   if (size.width * 21 !== size.height * 50) {
     throw new Error("dev.to covers use a 1000:420 frame");
   }
 
-  const source = await readFile(
-    join(root, "content", "blog", `${slug}.mdx`),
-    "utf8",
-  );
+  const page = /^\/?docs\//.test(target)
+    ? await docsPage(target)
+    : blogPage(target);
+  const source = await readFile(page.file, "utf8");
   const title = frontmatter(source, "title");
 
   if (!title) {
-    throw new Error(`Missing title in content/blog/${slug}.mdx`);
+    throw new Error(`Missing title in ${page.file}`);
   }
 
-  const path = `/blog/${slug}`;
-  const canonical = `${PRODUCTION_SITE_ORIGIN}${path}`;
-  const output = join(root, "content", "dev-to", slug);
+  const canonical = `${PRODUCTION_SITE_ORIGIN}${page.path}`;
+  const output = join(root, "content", "dev-to", page.slug);
   await mkdir(output, { recursive: true });
 
-  await writeFile(join(output, "body.md"), toDevTo(source, canonical));
-
-  const authorId = frontmatterList(source, "authors")[0];
-  const author = authorId
-    ? (blogAuthors[authorId] ?? { name: authorId })
-    : undefined;
-  const date = frontmatter(source, "date");
+  await writeFile(
+    join(output, "body.md"),
+    toDevTo(source, canonical, page.kind),
+  );
 
   // Takumi sizes the canvas in device pixels and lays out in CSS pixels.
   const image = await renderImage(
     <OgCard
-      eyebrow="Blog"
-      meta={
-        author ? (
-          <Byline
-            avatar={await avatar(author.image)}
-            date={date ? new Date(date) : undefined}
-            name={author.name}
-          />
-        ) : undefined
-      }
-      path={path}
+      eyebrow={page.kind === "blog" ? "Blog" : "Docs"}
+      meta={page.kind === "blog" ? await byline(source) : undefined}
+      path={page.path}
       title={title}
     />,
     { ...size, devicePixelRatio },
@@ -78,6 +74,74 @@ async function main() {
   await writeFile(join(output, "cover.png"), image);
 
   console.log(`${join(output, "body.md")}\n${join(output, "cover.png")}`);
+}
+
+type Page = {
+  kind: "blog" | "docs";
+  /** The MDX source. */
+  file: string;
+  /** URL path on the site, such as `/blog/direct-uploads`. */
+  path: string;
+  /** Folder under `content/dev-to/`. */
+  slug: string;
+};
+
+function blogPage(slug: string): Page {
+  return {
+    kind: "blog",
+    file: join(root, "content", "blog", `${slug}.mdx`),
+    path: `/blog/${slug}`,
+    slug,
+  };
+}
+
+/** The docs page at a URL path, such as `docs/recipes/auth`. */
+async function docsPage(target: string): Promise<Page> {
+  const path = `/${target.replaceAll(/^\/+|\/+$/g, "")}`;
+  const docs = join(root, "content", "docs");
+  const files = await readdir(docs, { recursive: true });
+  const file = files.find((entry) => docsUrl(entry) === path);
+
+  if (!file) {
+    throw new Error(`No docs page at ${path}`);
+  }
+
+  return {
+    kind: "docs",
+    file: join(docs, file),
+    path,
+    slug: path.slice("/docs/".length).replaceAll("/", "-"),
+  };
+}
+
+/** A docs file's URL. Folders in parentheses and `index` stay out of it. */
+function docsUrl(file: string) {
+  if (!file.endsWith(".mdx")) return undefined;
+  const segments = file
+    .slice(0, -".mdx".length)
+    .split(/[\\/]/)
+    .filter((segment) => !/^\(.*\)$/.test(segment));
+  if (segments.at(-1) === "index") segments.pop();
+  return ["/docs", ...segments].join("/");
+}
+
+/** A blog post's first author and date, for the end of the card's footer. */
+async function byline(source: string) {
+  const authorId = frontmatterList(source, "authors")[0];
+  const author = authorId
+    ? (blogAuthors[authorId] ?? { name: authorId })
+    : undefined;
+  const date = frontmatter(source, "date");
+
+  if (!author) return undefined;
+
+  return (
+    <Byline
+      avatar={await avatar(author.image)}
+      date={date ? new Date(date) : undefined}
+      name={author.name}
+    />
+  );
 }
 
 /**
@@ -89,15 +153,16 @@ async function main() {
  *   and `dotenv` blocks become `bash`. `[!code ++]` marks go, and lines
  *   marked `[!code --]` are dropped.
  * - `### Step [step]` loses its tag.
- * - `<Callout>` becomes a blockquote, and `<Cards>` a list of links. Any other
- *   component throws, so nothing reaches the editor as a raw tag.
+ * - `<Callout>` becomes a blockquote, `<Cards>` a list of links, and each
+ *   `<Tab>` its content under its label in bold. Any other component throws,
+ *   so nothing reaches the editor as a raw tag.
  * - Paragraphs and list items join into one line each, so no editor turns the
  *   source's wrapping into line breaks.
  * - Links to the site and to headings of the post become absolute.
  * - A footer says who maintains dimah-s3, links the original, and embeds the
  *   repository card.
  */
-function toDevTo(mdx: string, original: string) {
+function toDevTo(mdx: string, original: string, kind: Page["kind"]) {
   const lines = withoutFrontmatter(mdx).split(/\r?\n/);
   const body: string[] = [];
   let fence: string | undefined;
@@ -128,8 +193,16 @@ function toDevTo(mdx: string, original: string) {
     }
 
     if (/^import\s.+\sfrom\s/.test(line)) continue;
+    if (/^<\/Tabs?>$/.test(line.trim())) continue;
 
     const component = /^<([A-Z]\w*)/.exec(line.trim())?.[1];
+    if (component === "Tabs") continue;
+    if (component === "Tab") {
+      const label = /value="([^"]+)"/.exec(line)?.[1];
+      if (!label) throw new Error(`<Tab> without a value: ${line.trim()}`);
+      body.push(`**${label}**`);
+      continue;
+    }
     if (component === "Cards" || component === "Callout") {
       const end = lines.findIndex(
         (entry, at) => at >= index && entry.includes(`</${component}>`),
@@ -157,11 +230,19 @@ function toDevTo(mdx: string, original: string) {
 
 ---
 
-I maintain dimah-s3, the open-source (MIT) library this post uses. This post first appeared on the [dimah-s3 blog](${original}).
+${footers[kind](original)}
 
 {% github ${repository} %}
 `;
 }
+
+/** Who maintains dimah-s3, and where the original lives. */
+const footers: Record<Page["kind"], (original: string) => string> = {
+  blog: (original) =>
+    `I maintain dimah-s3, the open-source (MIT) library this post uses. This post first appeared on the [dimah-s3 blog](${original}).`,
+  docs: (original) =>
+    `I maintain dimah-s3, the open-source (MIT) library this guide uses. This guide is a page of the [dimah-s3 docs](${original}), where it stays up to date.`,
+};
 
 /** A `[!code …]` mark at the end of a code line, in any comment style. */
 const codeMarker =
@@ -209,8 +290,9 @@ function attributes(source: string) {
 }
 
 /**
- * Joins a paragraph's or a list item's wrapped lines into one. Code blocks,
- * headings, tables, quotes, and tags stay as they are.
+ * Joins a paragraph's or a list item's wrapped lines into one, and keeps one
+ * blank line between blocks. Code blocks, headings, tables, quotes, and tags
+ * stay as they are.
  */
 function joinWrappedLines(lines: string[]) {
   const joined: string[] = [];
@@ -223,6 +305,8 @@ function joinWrappedLines(lines: string[]) {
       continue;
     }
     const previous = joined.at(-1);
+    // One blank line between blocks, as Prettier leaves it.
+    if (!inCode && line.trim() === "" && previous?.trim() === "") continue;
     if (
       !inCode &&
       previous !== undefined &&
