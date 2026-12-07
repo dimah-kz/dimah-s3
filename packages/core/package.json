@@ -1,6 +1,6 @@
 {
   "name": "@dimah-s3/core",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "description": "The typed protocol, fetch client, client plugins, and error catalog of dimah-s3, the full-stack S3 framework for TypeScript. Ships the docs of its version for coding agents.",
   "keywords": [
     "s3",
