@@ -37,11 +37,11 @@ export default async function Page(props: PageProps<"/blog/[slug]">) {
   if (!page || !found) notFound();
 
   const { post, newer, older } = found;
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
   const updated = updatedAfter(page.data.lastModified, post.date);
 
   return (
-    <BlogPage toc={page.data.toc}>
+    <BlogPage toc={toc}>
       <JsonLd
         data={blogPostJsonLd({
           origin: getSiteUrl().origin,

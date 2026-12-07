@@ -17,7 +17,6 @@ import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { llms, loader } from "fumadocs-core/source";
 import { register as registerMdx } from "fumadocs-mdx/node";
-import { postInstall } from "fumadocs-mdx/next";
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const coreRoot = resolve(appRoot, "../../packages/core");
@@ -27,13 +26,13 @@ const outDir = join(coreRoot, "docs");
 const ORIGIN = "https://s3.dimah.dev";
 const DOCS_ROUTE = "/docs";
 
-// The MDX config, the demos, and `.source` are all relative to the app.
+// The MDX config, the content, and the demos are all relative to the app.
 process.chdir(appRoot);
-await postInstall();
+// Compiles the macro collections and their content files.
 registerMdx();
 registerHooks("./node-hooks.mjs", import.meta.url);
 
-const { docs } = await import("../.source/server.ts");
+const { docs } = await import("../src/lib/collections.ts");
 const { inlineMdxComponents } = await import("../src/lib/llm-markdown.ts");
 
 const source = loader({ baseUrl: DOCS_ROUTE, source: docs.toFumadocsSource() });

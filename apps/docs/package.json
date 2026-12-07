@@ -5,9 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "next build",
-    "check-types": "fumadocs-mdx && next typegen && tsc --noEmit",
+    "check-types": "next typegen && tsc --noEmit",
     "dev": "next dev",
-    "postinstall": "fumadocs-mdx",
     "lint": "eslint --cache --cache-strategy content --max-warnings 0",
     "start": "next start"
   },
@@ -19,9 +18,9 @@
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "fumadocs-core": "16.19.11",
-    "fumadocs-mdx": "15.6.6",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@^16.19.11",
+    "fumadocs-core": "16.20.0",
+    "fumadocs-mdx": "16.0.0",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@^16.20.0",
     "lucide": "^1.88.0",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
@@ -48,6 +47,7 @@
     "@workspace/typescript-config": "workspace:*",
     "eslint": "catalog:",
     "postcss": "^8.5.34",
+    "rolldown": "^1.4.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:"
   },

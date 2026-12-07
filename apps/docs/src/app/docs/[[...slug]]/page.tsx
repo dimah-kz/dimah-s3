@@ -41,7 +41,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
   const markdownUrl = getPageMarkdownUrl(page).url;
   const contentFile = `docs/${page.path}`;
 
@@ -60,7 +60,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
         })}
       />
       <DocsPage
-        toc={page.data.toc}
+        toc={toc}
         full={page.data.full}
         tableOfContent={showSponsors ? { footer: <DocsSponsors /> } : undefined}
         tableOfContentPopover={

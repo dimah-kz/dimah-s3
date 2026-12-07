@@ -1,10 +1,9 @@
-import { blogPosts, docs } from "collections/server";
 import { findPath } from "fumadocs-core/page-tree";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { type InferPageType, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
-import { toFumadocsSource } from "fumadocs-mdx/runtime/server";
 import type { BlogAuthor } from "@/lib/blog";
+import { blogPosts, docs } from "./collections";
 import { blogRoute, docsImageRoute, docsRoute } from "./shared";
 import type { Crumb } from "./structured-data";
 import { getSiteUrl } from "./site-url";
@@ -20,7 +19,7 @@ export const source = loader({
 
 export const blogSource = loader({
   baseUrl: blogRoute,
-  source: toFumadocsSource(blogPosts, []),
+  source: blogPosts.toFumadocsSource(),
 });
 
 export const blogAuthors: Record<string, BlogAuthor> = {

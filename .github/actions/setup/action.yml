@@ -13,7 +13,7 @@ inputs:
   ignore-scripts:
     description: >
       Skip dependency lifecycle scripts. Set "false" when a job needs native
-      addons (better-sqlite3, sharp) or postinstall codegen (fumadocs-mdx).
+      addons (better-sqlite3, sharp).
     required: false
     default: "true"
   install-filter:

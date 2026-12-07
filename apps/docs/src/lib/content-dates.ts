@@ -2,33 +2,47 @@ import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
+import type { z } from "zod";
 
 /*
- * `source.config.ts` imports this module, and fumadocs-mdx runs it in Node,
- * so it stays free of JSX and of the `@/` alias.
+ * `collections.ts` imports this module, and the package-docs export script
+ * runs that in Node, so it stays free of JSX and of the `@/` alias.
  */
 
 const run = promisify(execFile);
 
-/**
- * The `lastModified` option of a fumadocs-mdx collection: the date of the
- * last commit that changed each file under `dir`, read from git once.
- *
- * Unlike `lastModified: true`, it leaves out dates a shallow clone cannot
- * know. Vercel clones a few commits deep unless `VERCEL_DEEP_CLONE` is
- * `true`, and the oldest commit of a shallow clone lists every file as
- * added. A file whose newest commit is that boundary gets no date, so a page
- * never shows the date of an unrelated commit as its last update.
- *
- * A file that git does not track yet, or a build without git, has no date.
- */
-export function gitLastModified(dir: string) {
-  let dates: Promise<Map<string, Date>> | undefined;
+/** The folder of every collection, from the app root. */
+const CONTENT_DIR = "content";
 
-  return async (filePath: string): Promise<Date | undefined> => {
-    dates ??= readGitDates(path.resolve(dir));
-    return (await dates).get(fileKey(path.resolve(filePath)));
-  };
+let contentDates: Promise<Map<string, Date>> | undefined;
+
+/**
+ * A collection schema that adds `page.data.lastModified`: the date of the
+ * last commit that changed the file, read from git once. The schema runs
+ * where the collection is imported, on the file's path from the app root.
+ *
+ * Unlike the collection option `lastModified: true`, it leaves out dates a
+ * shallow clone cannot know, and it reads when a commit landed (`%cI`), not
+ * when it was written. Vercel clones a few commits deep unless
+ * `VERCEL_DEEP_CLONE` is `true`, and the oldest commit of a shallow clone
+ * lists every file as added. A file whose newest commit is that boundary
+ * gets no date, so a page never shows the date of an unrelated commit as its
+ * last update.
+ *
+ * A file that git does not track yet, or a process without git (a deployed
+ * function), has no date. Prerendered pages keep the date of the build.
+ */
+export function withLastModified<Schema extends z.ZodObject>(schema: Schema) {
+  return ({ path: file }: { path: string }) =>
+    schema.transform(async (data) => ({
+      ...data,
+      lastModified: await lastModifiedOf(file),
+    }));
+}
+
+async function lastModifiedOf(file: string): Promise<Date | undefined> {
+  contentDates ??= readGitDates(path.resolve(CONTENT_DIR));
+  return (await contentDates).get(fileKey(path.resolve(file)));
 }
 
 /** Last commit date of each file under `dir`, by `fileKey`. */

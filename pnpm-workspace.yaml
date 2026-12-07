@@ -20,7 +20,7 @@ catalog:
   eslint-plugin-jsx-a11y-x: ^0.2.1
   eslint-plugin-react-hooks: ^7.1.1
   eslint-plugin-regexp: ^3.3.3
-  eslint-plugin-turbo: ^2.11.13
+  eslint-plugin-turbo: ^2.11.14
   eslint-plugin-unicorn: ^80.0.0
   globals: ^17.15.0
   typescript-eslint: ^8.74.0
@@ -29,7 +29,7 @@ catalog:
   prettier-plugin-tailwindcss: ^0.8.1
   sherif: ^1.13.0
   tegami: ^1.5.0
-  turbo: ^2.11.13
+  turbo: ^2.11.14
   tsc-alias: ^1.9.12
   tsdown: ^0.23.8
   vitest: ^5.1.2
@@ -52,6 +52,15 @@ allowBuilds:
   unrs-resolver: true
 
 minimumReleaseAge: 1440
+# Exact versions only, so later releases still wait out the age. Drop an
+# entry once that version is a day old.
+minimumReleaseAgeExclude:
+  # Released 2026-12-07 with the macro API that the docs collections use.
+  # fumadocs-mdx 16.0.0 imports `getFolderParams`, new in fumadocs-core
+  # 16.20.0; the UI package ships with the same version.
+  - fumadocs-mdx@16.0.0
+  - fumadocs-core@16.20.0
+  - "@fumadocs/base-ui@16.20.0"
 
 engineStrict: true
 linkWorkspacePackages: true
