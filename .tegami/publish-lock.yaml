@@ -1,19 +1,19 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/server\":\n    type: patch\n---\n\n### Copies work on Cloudflare R2\n\n`s3.api.copy` and `POST /copy` no longer fail with `INTERNAL_ERROR` on providers without object tags, such as Cloudflare R2. `CopyObject` sends `x-amz-tagging-directive: REPLACE` only when the destination route sets `tagging` or the source object has tags, so a copy still never keeps the source's tags.\n\n- **`createMemoryS3`.** HeadObject and GetObject return `TagCount` for a tagged object, and `seed` takes `tagging`.\n"
-    filename: 2026-12-06-copies-on-r2.md
+  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n---\n\n### Step anchors without the step marker\n\nThe docs that `@dimah-s3/core` ships in `docs/`, like the pages on s3.dimah.dev, drop the step marker from heading anchors. Links between the bundled pages use the new anchors.\n\n- **Tagged steps.** `### Install [step]` is `#install`. It was `#install-step`.\n- **Numbered steps.** `## 1. Create the client` is `#create-the-client`. It was `#1-create-the-client`.\n"
+    filename: 2026-12-07-step-heading-anchors.md
     v: 0.0.0
 core:packages:
   - id: npm:@dimah-s3/cli
     updated: true
-  - id: npm:@dimah-s3/core
+  - changelogIds:
+      - 2026-12-07-step-heading-anchors.md
+    id: npm:@dimah-s3/core
     updated: true
   - id: npm:@dimah-s3/db
     updated: true
   - id: npm:@dimah-s3/react
     updated: true
-  - changelogIds:
-      - 2026-12-06-copies-on-r2.md
-    id: npm:@dimah-s3/server
+  - id: npm:@dimah-s3/server
     updated: true
   - id: npm:@dimah-s3/share
     updated: true
