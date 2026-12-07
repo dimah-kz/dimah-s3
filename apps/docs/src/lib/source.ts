@@ -2,7 +2,6 @@ import { findPath } from "fumadocs-core/page-tree";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { type InferPageType, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
-import type { BlogAuthor } from "@/lib/blog";
 import { blogPosts, docs } from "./collections";
 import { blogRoute, docsImageRoute, docsRoute } from "./shared";
 import type { Crumb } from "./structured-data";
@@ -22,15 +21,7 @@ export const blogSource = loader({
   source: blogPosts.toFumadocsSource(),
 });
 
-export const blogAuthors: Record<string, BlogAuthor> = {
-  dimah: {
-    name: "dimah",
-    title: "Creator of dimah-s3",
-    url: "https://github.com/dimah-kz",
-    image: "/dimah-avatar.png",
-    x: "dimahkzx",
-  },
-};
+export { blogAuthors } from "./blog-authors";
 
 export function getPageImage(page: InferPageType<typeof source>) {
   const segments = [...page.slugs, "image.png"];

@@ -1,40 +1,27 @@
-Cloudflare R2 is S3-compatible object storage with no egress fees, which makes
-it a good home for user uploads. The hard part is getting the file there.
+Cloudflare R2 is S3-compatible object storage with no egress fees, which makes it a good home for user uploads. The hard part is getting the file there.
 
-Sending the file through your Next.js server works until it doesn't. On Vercel,
-a function accepts at most 4.5 MB in its request body, and every byte you pass
-through costs function time. The usual fix is a presigned URL: your server
-signs a short-lived URL, and the browser uploads straight to R2.
+Sending the file through your Next.js server works until it doesn't. On Vercel, a function accepts at most 4.5 MB in its request body, and every byte you pass through costs function time. The usual fix is a presigned URL: your server signs a short-lived URL, and the browser uploads straight to R2.
 
-This guide builds that in a Next.js App Router app with dimah-s3. At the end you
-have a dropzone that uploads images to R2, a server that picks the object key,
-and a callback that runs only after R2 has the file.
+This guide builds that in a Next.js App Router app with dimah-s3. At the end you have a dropzone that uploads images to R2, a server that picks the object key, and a callback that runs only after R2 has the file.
 
 ## How it works
 
 1. The browser asks your server to upload `photo.png` on the `avatar` route.
-2. Your server runs your checks, picks the object key, and signs a PUT URL for
-   R2.
+2. Your server runs your checks, picks the object key, and signs a PUT URL for R2.
 3. The browser uploads the file straight to R2.
-4. Your server reads the stored object with `HeadObject` and runs `onConfirmed`
-   with the size and type R2 reports.
+4. Your server reads the stored object with `HeadObject` and runs `onConfirmed` with the size and type R2 reports.
 
-Your R2 keys stay on the server the whole time. The browser only ever names a
-route.
+Your R2 keys stay on the server the whole time. The browser only ever names a route.
 
 ## Create the bucket and a token
 
-In the Cloudflare dashboard, open **R2 Object Storage** and create a bucket.
-Then create an R2 API token with **Object Read & Write** permission on that
-bucket. Copy the access key ID and the secret access key. Cloudflare shows the
-secret only once.
+In the Cloudflare dashboard, open **R2 Object Storage** and create a bucket. Then create an R2 API token with **Object Read & Write** permission on that bucket. Copy the access key ID and the secret access key. Cloudflare shows the secret only once.
 
 Your S3 endpoint is `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
 
 ## Allow your app in bucket CORS
 
-The browser talks to R2 directly, so R2 must allow your app's origin. Add a CORS
-policy in the bucket's **Settings**:
+The browser talks to R2 directly, so R2 must allow your app's origin. Add a CORS policy in the bucket's **Settings**:
 
 ```json
 [
@@ -48,8 +35,7 @@ policy in the bucket's **Settings**:
 ]
 ```
 
-Without it, the browser blocks the upload with a CORS error, even though the
-URL is signed correctly.
+Without it, the browser blocks the upload with a CORS error, even though the URL is signed correctly.
 
 ## Install the packages
 
@@ -109,14 +95,11 @@ export const s3 = dimahS3({
 });
 ```
 
-The route name, `avatar`, is all the browser can send. It cannot choose the
-key, the bucket, or a bigger size limit.
+The route name, `avatar`, is all the browser can send. It cannot choose the key, the bucket, or a bigger size limit.
 
-R2 has no presigned POST, so uploads use a presigned PUT. That is the default:
-leave `upload.method` unset.
+R2 has no presigned POST, so uploads use a presigned PUT. That is the default: leave `upload.method` unset.
 
-`DIMAH_S3_SECRET` must be at least 32 characters and the same on every server
-instance. See [Upload tickets](https://s3.dimah.dev/docs/server/upload-tickets).
+`DIMAH_S3_SECRET` must be at least 32 characters and the same on every server instance. See [Upload tickets](https://s3.dimah.dev/docs/server/upload-tickets).
 
 ## Mount the route handler
 
@@ -176,8 +159,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <S3Provider>{children}</S3Provider> {}
-        <Toaster /> {}
+        <S3Provider>{children}</S3Provider>
+        <Toaster />
       </body>
     </html>
   );
@@ -213,38 +196,32 @@ export function AvatarUpload() {
 }
 ```
 
-Render `<AvatarUpload />` on a page and drop an image. The server signs the
-upload, the browser sends the file to R2, and your terminal logs the size R2
-stored.
+Render `<AvatarUpload />` on a page and drop an image. The server signs the upload, the browser sends the file to R2, and your terminal logs the size R2 stored.
 
 ## Before you ship
 
-- **Check who uploads.** Add a [guard](https://s3.dimah.dev/docs/server/hooks/global-guard) that
-  reads your session and throws `s3Error("UNAUTHORIZED")` when there is none.
-- **Save the key.** Store `key` in your database in
-  [`onConfirmed`](https://s3.dimah.dev/docs/server/hooks/upload). It runs at least once per upload,
-  so make the write safe to repeat.
-- **Large files.** `upload: { multipart: true }` sends big files in parts that
-  upload in parallel and resume after a reload. See
-  [Multipart Hooks](https://s3.dimah.dev/docs/server/hooks/multipart).
-- **Public files.** R2 ignores object ACLs. Connect a custom domain to the
-  bucket and build URLs from it, as the
-  [R2 guide](https://s3.dimah.dev/docs/providers/cloudflare-r2#public-files) shows. The `r2.dev` URL
-  is rate-limited, so keep it for testing.
-- **Private files.** Add `download: true` to the route and use
-  [`useDownload`](https://s3.dimah.dev/docs/react/hooks/download) for short-lived signed links.
+- **Check who uploads.** Add a [guard](https://s3.dimah.dev/docs/server/hooks/global-guard) that reads your session and throws `s3Error("UNAUTHORIZED")` when there is none.
+- **Save the key.** Store `key` in your database in [`onConfirmed`](https://s3.dimah.dev/docs/server/hooks/upload). It runs at least once per upload, so make the write safe to repeat.
+- **Large files.** `upload: { multipart: true }` sends big files in parts that upload in parallel and resume after a reload. See [Multipart Hooks](https://s3.dimah.dev/docs/server/hooks/multipart).
+- **Public files.** R2 ignores object ACLs. Connect a custom domain to the bucket and build URLs from it, as the [R2 guide](https://s3.dimah.dev/docs/providers/cloudflare-r2#public-files) shows. The `r2.dev` URL is rate-limited, so keep it for testing.
+- **Private files.** Add `download: true` to the route and use [`useDownload`](https://s3.dimah.dev/docs/react/hooks/download) for short-lived signed links.
 
 ## Or start from a template
 
-The CLI creates a Next.js app with all of this in place. Fill in `.env` with
-your R2 values and run it.
+The CLI creates a Next.js app with all of this in place. Fill in `.env` with your R2 values and run it.
 
 ```bash
 npx @dimah-s3/cli create my-app
 ```
 
+More in the docs:
+
+- [Cloudflare R2](https://s3.dimah.dev/docs/providers/cloudflare-r2): R2 settings, CORS, and public URLs in the docs.
+- [Quickstart](https://s3.dimah.dev/docs/quickstart): The same setup for Hono, Express, and SvelteKit.
+- [Comparison](https://s3.dimah.dev/docs/comparison): Choose between dimah-s3, Better Upload, UploadThing, and Uppy.
+
 ---
 
-I maintain dimah-s3, the open-source (MIT) library this guide uses. This guide first appeared on the [dimah-s3 blog](https://s3.dimah.dev/blog/cloudflare-r2-nextjs-uploads).
+I maintain dimah-s3, the open-source (MIT) library this post uses. This post first appeared on the [dimah-s3 blog](https://s3.dimah.dev/blog/cloudflare-r2-nextjs-uploads).
 
 {% github dimah-kz/dimah-s3 %}

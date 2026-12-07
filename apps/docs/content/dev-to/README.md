@@ -1,0 +1,77 @@
+# dev.to
+
+Paste sources for cross-posting blog posts to dev.to, Hashnode, and Medium.
+Every copy points its canonical URL at the original on s3.dimah.dev, so the
+post reaches readers where they search while Google credits the original.
+These files are not site routes.
+
+Each directory name is the blog slug, as in [`../x/`](../x/README.md):
+
+- `post.md`: the editor fields (title, tags, series, and canonical URL).
+- `body.md`: the body. Paste all of it. Generated, so do not edit it by hand.
+- `cover.png`: the cover, at dev.to's 1000×420 size, rendered at 2x.
+
+| Slug                                                                   | Published on the blog |
+| ---------------------------------------------------------------------- | --------------------- |
+| [cloudflare-r2-nextjs-uploads](./cloudflare-r2-nextjs-uploads/post.md) | 2026-12-04            |
+| [aws-s3-nextjs-uploads](./aws-s3-nextjs-uploads/post.md)               | 2026-12-07            |
+| [presigned-upload-mistakes](./presigned-upload-mistakes/post.md)       | 2026-12-07            |
+| [resumable-multipart-uploads](./resumable-multipart-uploads/post.md)   | 2026-12-07            |
+
+## Add a post
+
+1. Write the note at `../blog/{slug}.mdx`. It is the original.
+2. From `apps/docs`, generate the body and the cover:
+
+   ```bash
+   pnpm dlx tsx scripts/dev-to.tsx {slug}
+   ```
+
+3. Copy a `post.md` from another directory and change its fields.
+
+Run the script again after any change to the note. Change a title or a date,
+and the cover changes too.
+
+## Publish
+
+Merge first: the site deploys from `main`, and the canonical URL must answer
+before dev.to links to it. Then post on dev.to the same day or the next.
+
+1. Open https://dev.to/new.
+2. Upload `cover.png` as the cover image, and set the title and tags from
+   `post.md`.
+3. Paste all of `body.md`.
+4. Open **Post options** (the settings button next to **Publish**). Set the
+   canonical URL, and pick the series from `post.md`, or type it the first
+   time.
+5. Preview, check the code blocks and the repository card at the end, then
+   publish.
+
+dev.to keeps no link to this folder. When a note changes after you post,
+regenerate `body.md` and paste it into the live post too.
+
+## Hashnode
+
+Paste `body.md` without its last line: the `{% github %}` embed is dev.to only.
+In the post settings, set the canonical URL as the original article's URL.
+
+## Medium
+
+Use **Import a story** with the canonical URL. Medium sets the canonical link
+itself.
+
+## What the script converts
+
+dev.to takes neither MDX nor the site's code block meta. `scripts/dev-to.tsx`:
+
+- Drops the frontmatter and imports. The title is its own field.
+- Turns a code block `title` into a bold file name above the block. `npm` and
+  `dotenv` blocks become `bash`. `[!code ++]` marks go, and lines marked
+  `[!code --]` are dropped.
+- Turns `<Callout>` into a blockquote and `<Cards>` into a list of links. Any
+  other component stops the script, so no raw tag reaches the editor.
+- Joins each paragraph and list item into one line, so the source's wrapping
+  never becomes line breaks.
+- Makes links to the site, and to headings of the post, absolute.
+- Adds a footer: who maintains dimah-s3, a link to the original, and the
+  repository card.

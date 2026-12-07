@@ -1,0 +1,298 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { extname, join } from "node:path";
+import { Byline } from "../src/components/og/byline";
+import { OgCard } from "../src/components/og/og-card";
+import { renderImage } from "../src/components/og/render-image";
+import { blogAuthors } from "../src/lib/blog-authors";
+import { PRODUCTION_SITE_ORIGIN } from "../src/lib/site-url";
+
+/**
+ * The dev.to copy of a blog post, in `content/dev-to/{slug}/`:
+ *
+ * - `body.md`, the Markdown to paste: see `toDevTo()`.
+ * - `cover.png`, the blog card at dev.to's 1000×420 cover size, rendered at
+ *   2x. The card lays out at the share card's 1200px width (1200×504) and
+ *   renders at 5/3 the pixel density.
+ *
+ *     pnpm dlx tsx scripts/dev-to.tsx cloudflare-r2-nextjs-uploads
+ */
+const size = { width: 2000, height: 840 };
+const devicePixelRatio = size.width / 1200;
+const repository = "dimah-kz/dimah-s3";
+
+// Run from `apps/docs`: the card's fonts load from `src/assets/og`.
+const root = process.cwd();
+
+async function main() {
+  const slug = process.argv[2];
+
+  if (!slug) {
+    throw new Error("Pass a blog slug: pnpm dlx tsx scripts/dev-to.tsx {slug}");
+  }
+
+  if (size.width * 21 !== size.height * 50) {
+    throw new Error("dev.to covers use a 1000:420 frame");
+  }
+
+  const source = await readFile(
+    join(root, "content", "blog", `${slug}.mdx`),
+    "utf8",
+  );
+  const title = frontmatter(source, "title");
+
+  if (!title) {
+    throw new Error(`Missing title in content/blog/${slug}.mdx`);
+  }
+
+  const path = `/blog/${slug}`;
+  const canonical = `${PRODUCTION_SITE_ORIGIN}${path}`;
+  const output = join(root, "content", "dev-to", slug);
+  await mkdir(output, { recursive: true });
+
+  await writeFile(join(output, "body.md"), toDevTo(source, canonical));
+
+  const authorId = frontmatterList(source, "authors")[0];
+  const author = authorId
+    ? (blogAuthors[authorId] ?? { name: authorId })
+    : undefined;
+  const date = frontmatter(source, "date");
+
+  // Takumi sizes the canvas in device pixels and lays out in CSS pixels.
+  const image = await renderImage(
+    <OgCard
+      eyebrow="Blog"
+      meta={
+        author ? (
+          <Byline
+            avatar={await avatar(author.image)}
+            date={date ? new Date(date) : undefined}
+            name={author.name}
+          />
+        ) : undefined
+      }
+      path={path}
+      title={title}
+    />,
+    { ...size, devicePixelRatio },
+  );
+  await writeFile(join(output, "cover.png"), image);
+
+  console.log(`${join(output, "body.md")}\n${join(output, "cover.png")}`);
+}
+
+/**
+ * The post as dev.to Markdown. dev.to takes neither MDX nor the site's code
+ * block meta, so:
+ *
+ * - Frontmatter and imports go. The title is its own field in the editor.
+ * - A code block's `title` becomes a bold file name above the block. `npm`
+ *   and `dotenv` blocks become `bash`. `[!code ++]` marks go, and lines
+ *   marked `[!code --]` are dropped.
+ * - `### Step [step]` loses its tag.
+ * - `<Callout>` becomes a blockquote, and `<Cards>` a list of links. Any other
+ *   component throws, so nothing reaches the editor as a raw tag.
+ * - Paragraphs and list items join into one line each, so no editor turns the
+ *   source's wrapping into line breaks.
+ * - Links to the site and to headings of the post become absolute.
+ * - A footer says who maintains dimah-s3, links the original, and embeds the
+ *   repository card.
+ */
+function toDevTo(mdx: string, original: string) {
+  const lines = withoutFrontmatter(mdx).split(/\r?\n/);
+  const body: string[] = [];
+  let fence: string | undefined;
+
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index] ?? "";
+
+    if (fence !== undefined) {
+      if (line.trim() === fence) {
+        body.push(line);
+        fence = undefined;
+        continue;
+      }
+      const marker = codeMarker.exec(line);
+      if (marker?.[1]?.includes("--")) continue;
+      body.push(marker ? line.slice(0, marker.index).trimEnd() : line);
+      continue;
+    }
+
+    const open = /^(\s*)(`{3,})([\w-]*)((?:\s.*)?)$/.exec(line);
+    if (open) {
+      const [, indent = "", ticks = "", lang = "", meta = ""] = open;
+      const file = /title="([^"]+)"/.exec(meta)?.[1];
+      if (file) body.push(`${indent}**\`${file}\`**`, "");
+      body.push(`${indent}${ticks}${fenceLanguages[lang] ?? lang}`);
+      fence = ticks;
+      continue;
+    }
+
+    if (/^import\s.+\sfrom\s/.test(line)) continue;
+
+    const component = /^<([A-Z]\w*)/.exec(line.trim())?.[1];
+    if (component === "Cards" || component === "Callout") {
+      const end = lines.findIndex(
+        (entry, at) => at >= index && entry.includes(`</${component}>`),
+      );
+      if (end === -1) throw new Error(`Unclosed <${component}>`);
+      const block = lines.slice(index, end + 1).join("\n");
+      body.push(...(component === "Cards" ? cards(block) : callout(block)));
+      index = end;
+      continue;
+    }
+    if (component) {
+      throw new Error(`<${component}> has no dev.to form: ${line.trim()}`);
+    }
+
+    body.push(line.replace(/ \[step\]$/, ""));
+  }
+
+  const markdown = joinWrappedLines(body)
+    .join("\n")
+    .replaceAll(/\]\(\/(?!\/)/g, `](${PRODUCTION_SITE_ORIGIN}/`)
+    .replaceAll("](#", `](${original}#`)
+    .trim();
+
+  return `${markdown}
+
+---
+
+I maintain dimah-s3, the open-source (MIT) library this post uses. This post first appeared on the [dimah-s3 blog](${original}).
+
+{% github ${repository} %}
+`;
+}
+
+/** A `[!code …]` mark at the end of a code line, in any comment style. */
+const codeMarker =
+  /\s*(?:\/\/|\/\*|\{\/\*|#)\s*\[!code ([^\]]+)\](?:\s*\*\/\}?)?\s*$/;
+
+/** Fence languages dev.to's highlighter lacks, and what to use instead. */
+const fenceLanguages: Record<string, string> = {
+  npm: "bash",
+  dotenv: "bash",
+};
+
+/** `<Cards>` as a list of absolute links, each with its description. */
+function cards(block: string) {
+  const items = [...block.matchAll(/<Card\s([\s\S]*?)\/>/g)].map((match) => {
+    const props = attributes(match[1] ?? "");
+    const link = `[${props.title}](${props.href})`;
+    return props.description ? `- ${link}: ${props.description}` : `- ${link}`;
+  });
+  return ["More in the docs:", "", ...items];
+}
+
+/** `<Callout>` as a blockquote: its title in bold, then its text. */
+function callout(block: string) {
+  const open = /^\s*<Callout\b([^>]*)>/.exec(block);
+  const props = attributes(open?.[1] ?? "");
+  const text = block
+    .slice(open?.[0].length ?? 0, block.lastIndexOf("</Callout>"))
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replaceAll(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const lead = props.title ? `**${props.title}** ` : "";
+  return text.flatMap((paragraph, at) => [
+    ...(at === 0 ? [] : [">"]),
+    `> ${at === 0 ? lead : ""}${paragraph}`,
+  ]);
+}
+
+function attributes(source: string) {
+  return Object.fromEntries(
+    [...source.matchAll(/(\w+)="([^"]*)"/g)].map(([, name, value]) => [
+      name,
+      value,
+    ]),
+  ) as Record<string, string | undefined>;
+}
+
+/**
+ * Joins a paragraph's or a list item's wrapped lines into one. Code blocks,
+ * headings, tables, quotes, and tags stay as they are.
+ */
+function joinWrappedLines(lines: string[]) {
+  const joined: string[] = [];
+  let inCode = false;
+
+  for (const line of lines) {
+    if (/^\s*`{3}/.test(line)) {
+      inCode = !inCode;
+      joined.push(line);
+      continue;
+    }
+    const previous = joined.at(-1);
+    if (
+      !inCode &&
+      previous !== undefined &&
+      continues(line) &&
+      takesMore(previous)
+    ) {
+      joined[joined.length - 1] = `${previous} ${line.trim()}`;
+      continue;
+    }
+    joined.push(line);
+  }
+
+  return joined;
+}
+
+/** A line that starts no block of its own. */
+function continues(line: string) {
+  const text = line.trim();
+  return text !== "" && !blockStart.test(text);
+}
+
+/** A line that a following text line extends. */
+function takesMore(line: string) {
+  const text = line.trim();
+  return text !== "" && !closedBlock.test(text);
+}
+
+const blockStart = /^(?:#{1,6}\s|[-*+]\s|\d+\.\s|[<>|]|`{3}|\{%|---$|\*\*`)/;
+const closedBlock = /^(?:#{1,6}\s|[<|]|`{3}|\{%|---$|\*\*`[^`]*`\*\*$)/;
+
+function withoutFrontmatter(markdown: string) {
+  return markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
+}
+
+function frontmatter(markdown: string, key: string) {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(markdown);
+  const line = block?.[1]
+    ?.split(/\r?\n/)
+    .find((entry) => entry.startsWith(`${key}:`));
+
+  return line
+    ?.slice(key.length + 1)
+    .trim()
+    .replaceAll(/^["']|["']$/g, "");
+}
+
+/** A `[a, b]` frontmatter list. */
+function frontmatterList(markdown: string, key: string) {
+  const value = frontmatter(markdown, key) ?? "";
+  return value
+    .replaceAll(/^\[|\]$/g, "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+const imageTypes: Record<string, string> = {
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
+
+/** A `public/` image as a data URI. Takumi renders bytes, not site URLs. */
+async function avatar(src?: string) {
+  const type = src?.startsWith("/") && imageTypes[extname(src).toLowerCase()];
+  if (!src || !type) return undefined;
+
+  const bytes = await readFile(join(root, "public", src));
+  return `data:${type};base64,${bytes.toString("base64")}`;
+}
+
+await main();
