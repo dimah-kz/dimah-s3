@@ -1,4 +1,6 @@
-In a team app, some files belong to a person, such as an avatar, and some to the organization, such as its logo or shared documents. Give each route one owner, and key its objects under that owner. This guide builds on [Authentication](https://s3.dimah.dev/docs/guides/authentication) and uses Better Auth's [organization plugin](https://www.better-auth.com/docs/plugins/organization).
+In a team app, some files belong to a person, such as an avatar, and some to the organization, such as its logo or shared documents. Give each route one owner. This guide builds on [Authentication](https://s3.dimah.dev/docs/guides/authentication) and uses Better Auth's [organization plugin](https://www.better-auth.com/docs/plugins/organization).
+
+We recommend the [`db()`](https://s3.dimah.dev/docs/db) plugin for organization files. It records the owner of every file and checks it on every call, so your routes carry no ownership code, and it adds a file list and a quota per organization. [Without db()](https://s3.dimah.dev/docs/guides/organizations#without-db) shows the alternative.
 
 ### Add the organization to locals
 
@@ -35,6 +37,40 @@ export const s3 = dimahS3({
 
 With Clerk, `auth()` returns the active organization as `orgId`.
 
+### Give each route an owner
+
+Create the plugin's tables and client as in [Database Setup](https://s3.dimah.dev/docs/db/setup). Then resolve the caller's scope from the route: the organization for its routes, the user for the rest.
+
+**`lib/s3.ts`**
+
+```ts
+import { db } from "@dimah-s3/db";
+import { dimahS3Db } from "@/lib/dimah-s3-db";
+
+// Files on these routes belong to the active organization.
+const organizationRoutes = new Set(["documents", "logo"]);
+
+export const s3 = dimahS3({
+  // client, bucket, guard, routes
+  plugins: [
+    db({
+      client: dimahS3Db,
+      resolveScope: ({ route, locals }) => {
+        if (route && organizationRoutes.has(route)) {
+          return locals.organizationId ? `org:${locals.organizationId}` : null;
+        }
+        return locals.userId ? `user:${locals.userId}` : null;
+      },
+    }),
+  ],
+});
+```
+
+- Each file's row keeps the scope that uploaded it. A caller from another organization gets `404 OBJECT_NOT_FOUND`, so download and delete need no check of yours.
+- A user who switches organizations reaches the new organization's files, and no longer the old one's.
+- Cap each organization's storage with [`quota`](https://s3.dimah.dev/docs/db/api#quota), which receives the resolved scope.
+- Folder calls name no route, so they resolve to the user here. For one folder tree per organization, return the organization's scope for every call, as in [File manager](https://s3.dimah.dev/docs/guides/file-manager).
+
 ### Allow writes by permission
 
 Members read the organization's files. Uploads and deletes need a permission, checked in a route guard that every organization route shares:
@@ -68,14 +104,38 @@ export const organizationGuard: Guard<RouteGuardContext> = async ({
 
 ### Add an organization route
 
-Key the route's objects under the organization, and check that folder on download and delete:
-
 **`lib/s3.ts`**
 
 ```ts
 import { route } from "@dimah-s3/server";
 import { organizationGuard } from "@/lib/s3-guards";
 
+export const s3 = dimahS3({
+  // client, bucket, guard, plugins
+  routes: {
+    documents: route({
+      guard: organizationGuard,
+      upload: {
+        maxFileSize: 50 * 1024 * 1024, // 50 MB
+        // documents/{organizationId}/{uuid}/{name}
+        object: ({ locals }) => ({ keyFolder: locals.organizationId }),
+      },
+      download: true,
+      delete: true,
+    }),
+  },
+});
+```
+
+`db()` checks ownership by scope, so `download: true` and `delete: true` are safe here. `keyFolder` only keeps the bucket organized by organization.
+
+## Without db()
+
+Without the plugin, nothing records who owns a key. Key the route's objects under the organization, as above, and check that folder on download and delete:
+
+**`lib/s3.ts`**
+
+```ts
 // Keys of the documents route: documents/{organizationId}/{uuid}/{name}
 function assertOrganizationKey(key: string, organizationId?: string) {
   if (!organizationId || !key.startsWith(`documents/${organizationId}/`)) {
@@ -83,59 +143,30 @@ function assertOrganizationKey(key: string, organizationId?: string) {
   }
 }
 
-export const s3 = dimahS3({
-  // client, bucket, guard
-  routes: {
-    documents: route({
-      guard: organizationGuard,
-      upload: {
-        maxFileSize: 50 * 1024 * 1024, // 50 MB
-        object: ({ locals }) => ({ keyFolder: locals.organizationId }),
-      },
-      download: {
-        guard: ({ key, locals }) =>
-          assertOrganizationKey(key, locals.organizationId),
-      },
-      delete: {
-        guard: ({ key, locals }) =>
-          assertOrganizationKey(key, locals.organizationId),
-      },
-    }),
+documents: route({
+  guard: organizationGuard,
+  upload: {
+    maxFileSize: 50 * 1024 * 1024,
+    object: ({ locals }) => ({ keyFolder: locals.organizationId }),
   },
-});
+  download: {
+    guard: ({ key, locals }) =>
+      assertOrganizationKey(key, locals.organizationId),
+  },
+  delete: {
+    guard: ({ key, locals }) =>
+      assertOrganizationKey(key, locals.organizationId),
+  },
+}),
 ```
 
-A user who switches organizations reaches the new organization's files, and no longer the old one's.
-
-## With db()
-
-With the [`db()`](https://s3.dimah.dev/docs/db) plugin, ownership comes from the scope, and the prefix checks are no longer needed. Return the organization's scope for its routes, and the user's for the rest:
-
-**`lib/s3.ts`**
-
-```ts
-import { db } from "@dimah-s3/db";
-
-const organizationRoutes = new Set(["documents", "logo"]);
-
-db({
-  client: dimahS3Db,
-  resolveScope: ({ route, locals }) => {
-    if (route && organizationRoutes.has(route)) {
-      return locals.organizationId ? `org:${locals.organizationId}` : null;
-    }
-    return locals.userId ? `user:${locals.userId}` : null;
-  },
-});
-```
-
-Folder calls name no route, so they resolve to the user here. For one folder tree per organization, return the organization's scope for every call, as in [File manager](https://s3.dimah.dev/docs/guides/file-manager).
+The server writes every key under the uploader's organization, so the prefix check is an ownership check. You give up the file list, folders, and quotas that `db()` adds.
 
 ## Check it works
 
 1. As a member without the permission, upload to `documents`. The server answers `403` with the code `FORBIDDEN`.
-2. As an admin, upload a file. Its key starts with `documents/{organizationId}/`, and every member can download it.
-3. Switch to another organization, and download that key. The server answers `403`.
+2. As an admin, upload a file. Its key starts with `documents/{organizationId}/`, its row has the scope `org:{organizationId}`, and every member can download it.
+3. Switch to another organization, and download that key. The server answers `404` with the code `OBJECT_NOT_FOUND`.
 
 ## Next steps
 
@@ -143,7 +174,7 @@ More in the docs:
 
 - [Profile pictures and logos](https://s3.dimah.dev/docs/guides/profile-pictures): A user's avatar and an organization's logo, on a public bucket.
 - [File manager](https://s3.dimah.dev/docs/guides/file-manager): Folders, search, move, and quotas on the db() plugin.
-- [Guards and Locals](https://s3.dimah.dev/docs/server/hooks/global-guard): Guard order, operations, and typed locals.
+- [Database](https://s3.dimah.dev/docs/db): What the db() plugin records, and how it checks ownership.
 
 ---
 

@@ -7,7 +7,7 @@
     "index",
     "quickstart",
     "comparison",
-    "migration-2-0",
+    "guides",
     "---Storage---",
     "providers",
     "---Features---",
@@ -15,7 +15,7 @@
     "share",
     "i18n",
     "---Reference---",
-    "guides",
+    "migration-2-0",
     "(resources)"
   ]
 }
