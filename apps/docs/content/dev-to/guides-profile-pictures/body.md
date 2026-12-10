@@ -1,4 +1,4 @@
-Avatars and logos are public: anyone who sees the page sees the image. Serve them from a public bucket with a long cache, give every upload a new key, and delete the image it replaces. This guide builds on [Authentication](https://s3.dimah.dev/docs/guides/authentication), and the examples use Prisma.
+Avatars and logos are public: anyone who sees the page sees the image. Serve them from a public bucket with a long cache, give every upload a new key, keep that key on the user, and delete the image it replaces. This guide builds on [Authentication](https://s3.dimah.dev/docs/guides/authentication), whose `db()` plugin checks who may delete each image. The examples use Prisma.
 
 ### Create a public bucket
 
@@ -25,7 +25,7 @@ Give your user table a nullable `avatarKey` column: `avatarKey String?` in Prism
 **`lib/s3.ts`**
 
 ```ts
-import { route, s3Error } from "@dimah-s3/server";
+import { route } from "@dimah-s3/server";
 import { prisma } from "@/lib/prisma";
 
 const imageUpload = {
@@ -39,7 +39,7 @@ const imageUpload = {
 const immutable = "public, max-age=31536000, immutable";
 
 export const s3 = dimahS3({
-  // client, bucket, guard
+  // client, bucket, guard, plugins
   routes: {
     avatar: route({
       bucket: process.env.S3_PUBLIC_BUCKET!,
@@ -64,11 +64,6 @@ export const s3 = dimahS3({
       },
       download: true,
       delete: {
-        guard: ({ key, locals }) => {
-          if (!key.startsWith(`avatar/${locals.userId}/`)) {
-            throw s3Error("FORBIDDEN");
-          }
-        },
         onDeleted: async ({ locals }) => {
           await prisma.user.update({
             where: { id: locals.userId! },
@@ -82,9 +77,10 @@ export const s3 = dimahS3({
 ```
 
 - `bucket` sends this route's objects to the public bucket. The other routes keep the instance bucket.
-- `previousKey` names the image the upload replaces. The server deletes it after every `onConfirmed` hook has succeeded, so a failed save keeps the old image.
+- `previousKey` names the image the upload replaces. The server deletes it after every `onConfirmed` hook has succeeded, so a failed save keeps the old image. `db()` marks its row deleted too.
 - `verifyContent` deletes a file whose first bytes are not the image its type claims, with `FILE_CONTENT_MISMATCH`.
 - `onConfirmed` runs at least once per upload. Saving the same key twice is harmless.
+- `db()` lets only the user who uploaded an image delete it, so `delete` needs no guard of yours. A [storage quota](https://s3.dimah.dev/docs/guides/storage-quotas) counts each picture against its owner.
 
 ### Build the image URL
 
@@ -183,13 +179,37 @@ logo: route({
 }),
 ```
 
-Pass `shape="square"` to `AvatarUpload` for a logo.
+Pass `shape="square"` to `AvatarUpload` for a logo. The `resolveScope` from Organizations already gives the `logo` route the organization's scope.
+
+## Without db()
+
+Without the plugin, nothing records who uploaded an image. Check the key's folder before a delete:
+
+**`lib/s3.ts`**
+
+```ts
+import { s3Error } from "@dimah-s3/server";
+
+delete: {
+  guard: ({ key, locals }) => {
+    if (!key.startsWith(`avatar/${locals.userId}/`)) {
+      throw s3Error("FORBIDDEN");
+    }
+  },
+  onDeleted: async ({ locals }) => {
+    // as above
+  },
+},
+```
+
+The rest of the route stays as it is: the key lives on the user, and only `onConfirmed` writes it.
 
 ## Check it works
 
 1. Pick a picture. It shows on the button, and `publicUrl(avatarKey)` opens it on your public domain.
 2. Pick another one. Under `avatar/{your id}/` in the public bucket, only the new object is left.
 3. Rename a text file to `photo.png` and pick it. The upload fails with `FILE_CONTENT_MISMATCH`, and the old picture stays.
+4. Signed in as another user, delete your picture's key with [`useDelete`](https://s3.dimah.dev/docs/react/hooks/delete). The server answers `404` with the code `OBJECT_NOT_FOUND` (`403 FORBIDDEN` without `db()`).
 
 dimah-s3 stores each image as uploaded. For thumbnails or other sizes, put an image service or `next/image` in front of the public domain.
 

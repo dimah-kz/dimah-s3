@@ -39,7 +39,7 @@ With Clerk, `auth()` returns the active organization as `orgId`.
 
 ### Give each route an owner
 
-Create the plugin's tables and client as in [Database Setup](https://s3.dimah.dev/docs/db/setup). Then resolve the caller's scope from the route: the organization for its routes, the user for the rest.
+[Authentication](https://s3.dimah.dev/docs/guides/authentication#give-each-file-an-owner) scoped every file to its user. Resolve the scope from the route instead: the organization for its routes, the user for the rest.
 
 **`lib/s3.ts`**
 
@@ -160,7 +160,7 @@ documents: route({
 }),
 ```
 
-The server writes every key under the uploader's organization, so the prefix check is an ownership check. You give up the file list, folders, and quotas that `db()` adds.
+The server writes every key under the uploader's organization, so the prefix check is an ownership check. You give up the file list, folders, and quotas that `db()` adds, unless you keep your own [file records](https://s3.dimah.dev/docs/guides/file-records) with an `organizationId` column.
 
 ## Check it works
 

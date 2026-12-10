@@ -22,9 +22,13 @@ Each directory holds one copy: a blog post's directory is its slug, as in
 | [nextjs-file-uploads-compared](./nextjs-file-uploads-compared/post.md) | `/blog/nextjs-file-uploads-compared` |
 | [migrate-from-uploadthing](./migrate-from-uploadthing/post.md)         | `/blog/migrate-from-uploadthing`     |
 | [guides-authentication](./guides-authentication/post.md)               | `/docs/guides/authentication`        |
+| [guides-file-records](./guides-file-records/post.md)                   | `/docs/guides/file-records`          |
+| [guides-attachments](./guides-attachments/post.md)                     | `/docs/guides/attachments`           |
 | [guides-organizations](./guides-organizations/post.md)                 | `/docs/guides/organizations`         |
 | [guides-profile-pictures](./guides-profile-pictures/post.md)           | `/docs/guides/profile-pictures`      |
+| [guides-storage-quotas](./guides-storage-quotas/post.md)               | `/docs/guides/storage-quotas`        |
 | [guides-file-manager](./guides-file-manager/post.md)                   | `/docs/guides/file-manager`          |
+| [guides-cleanup](./guides-cleanup/post.md)                             | `/docs/guides/cleanup`               |
 
 ## Add a post
 
@@ -61,6 +65,13 @@ before dev.to links to it. Then post on dev.to the same day or the next.
 
 dev.to keeps no link to this folder. When a note changes after you post,
 regenerate `body.md` and paste it into the live post too.
+
+### Guides
+
+Post the guides in their sidebar order, a few days apart: authentication, file
+records, attachments, organizations, profile pictures, storage quotas, file
+manager, cleanup. Every guide builds on Authentication, and the series keeps
+them in that order on dev.to.
 
 ## Hashnode
 
