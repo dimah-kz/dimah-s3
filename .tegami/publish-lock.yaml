@@ -1,17 +1,17 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n---\n\n### Organizations guide starts from db()\n\n`guides/organizations.md` in the bundled docs recommends the `db()` plugin for organization files. An owner scope per route replaces the key-prefix checks, which move to a \"Without db()\" section. No API or runtime behavior changes.\n"
-    filename: 2026-12-07-organizations-guide-db.md
+  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n---\n\n### Four new guides, and every guide starts from db()\n\nThe bundled docs in `guides/` gain four app guides, and every guide uses the `db()` plugin first, then a \"Without db()\" section with key prefixes or the app's own table. No API or runtime behavior changes.\n\n- **New guides.** `file-records.md` (a database row per upload), `attachments.md` (files a form links to a record, with a server check of every submitted key), `storage-quotas.md` (caps per user or plan), and `cleanup.md` (purge, multipart lifecycle rules, and deleting an owner's files).\n- **Authentication.** `guides/authentication.md` registers `db()` to give each file an owner, and shows a rate limit in the instance guard.\n- **Profile pictures and file manager.** `guides/profile-pictures.md` drops its own delete guard under `db()`. `guides/file-manager.md` adds a \"Without db()\" section, and its purge step moves to `cleanup.md`.\n- **Database setup.** `db/setup.md` and `db/index.md` resolve the scope from the `locals` the instance guard sets. `getSession` stays the option for an app without one.\n"
+    filename: 2026-12-10-guides-plugin-first.md
     v: 0.0.0
 core:packages:
   - id: npm:@dimah-s3/cli
     updated: true
   - changelogIds:
-      - 2026-12-07-organizations-guide-db.md
+      - 2026-12-10-guides-plugin-first.md
     id: npm:@dimah-s3/core
     updated: true
-  - id: npm:@dimah-s3/react
-    updated: true
   - id: npm:@dimah-s3/db
+    updated: true
+  - id: npm:@dimah-s3/react
     updated: true
   - id: npm:@dimah-s3/server
     updated: true
@@ -25,9 +25,9 @@ npm:packages:
   - distTag: latest
     id: npm:@dimah-s3/core
   - distTag: latest
-    id: npm:@dimah-s3/react
-  - distTag: latest
     id: npm:@dimah-s3/db
+  - distTag: latest
+    id: npm:@dimah-s3/react
   - distTag: latest
     id: npm:@dimah-s3/server
   - distTag: latest
