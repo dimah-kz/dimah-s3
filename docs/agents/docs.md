@@ -124,14 +124,21 @@ A goal in the title ("Upgrade to 2.0"). Steps with `### Title [step]` (remark-st
 
 ### App guide (`(framework)/guides/*.mdx`)
 
-One app-level concern, solved the way a production app solves it: authentication, organizations, public images, a file manager. Write what holds in any app, not one app's code.
+One app-level concern, solved the way a production app solves it: authentication, file records, attachments, organizations, public images, quotas, a file manager, cleanup. Write what holds in any app, not one app's code.
+
+Each guide gives two paths, in this order:
+
+1. **The plugin path first.** When a first-party plugin (`db()`, `share()`) solves the concern, the steps use it, and the intro says so in one sentence ("We recommend the `db()` plugin…"). When it fits only some apps, the intro says which, and a short `## With db()` section comes before the steps.
+2. **The standard path.** A `## Without db()` section (an H2, not Tabs: the dev.to copy prints every tab) gets the same result with what any app has: key prefixes, or the app's own table. Keep it short and link to [File records](/docs/guides/file-records) for the table itself. When the plugin would remove only a line or two, the steps stay plugin-free, and a `## With db()` section says what changes.
 
 - Title: a short noun phrase ("Authentication"). The description names the tools a reader searches for (Better Auth, Clerk, Auth.js).
-- Intro: the problem in one or two sentences, then the page it builds on.
+- Intro: the problem, then the pattern any app uses for it, in one or two sentences with no dimah-s3 names, then the page it builds on. That pattern is what a reader without dimah-s3 takes away from the dev.to copy.
+- Build on Authentication: its instance guard puts the user in `locals`, and its `db()` scopes each file to that user. A later guide changes those as fragments, and does not set them up again.
 - Steps: the code for every file the reader writes, with its path. Show a later step as a fragment of the same file (`// client, bucket, guard`). Tabs only where the reader picks a library.
-- Sections after the steps for variants the reader may need, such as "With db()".
+- Sections after the steps for variants the reader may need.
 - `## Check it works`: numbered checks with the result each one shows, such as a status and its error code. Then `## Next steps`.
-- Add the page to `LLM_PAGE_PRIORITY` and to the guide line of `llmDecisionSheet()` in `apps/docs/src/lib/llm-intro.ts`, and to the guide list in `skills/dimah-s3/SKILL.md`.
+- Add the page to the Guides `meta.json`, to `LLM_PAGE_PRIORITY` and the guide line of `llmDecisionSheet()` in `apps/docs/src/lib/llm-intro.ts`, and to the guide list in `skills/dimah-s3/SKILL.md`.
+- Each guide has a dev.to copy in `apps/docs/content/dev-to/guides-{page}/`. Run `scripts/dev-to.tsx` again after any change to the page (see that folder's README).
 
 ## API reference tables
 

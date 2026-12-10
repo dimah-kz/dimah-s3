@@ -117,28 +117,40 @@ follow FumaDB's versions.
 
 ### Register the plugin [step]
 
-Pass `db()` in `plugins`. `getSession` loads the caller, and
+Pass `db()` in `plugins`. The instance guard reads the caller into `locals`,
+as in [Authentication](/docs/guides/authentication), and
 [`resolveScope`](#scope) returns their owner scope, or `null` to reject the
 call with `UNAUTHORIZED` (`401`):
 
 ```ts title="lib/s3.ts"
 import { S3Client } from "@aws-sdk/client-s3";
 import { db } from "@dimah-s3/db";
-import { dimahS3, route } from "@dimah-s3/server";
-import { getSession } from "@/lib/auth"; // your auth
+import { dimahS3, route, s3Error } from "@dimah-s3/server";
+import { getUserId } from "@/lib/session"; // your auth
 import { dimahS3Db } from "@/lib/dimah-s3-db";
+
+declare module "@dimah-s3/server" {
+  interface DimahS3Locals {
+    userId?: string;
+  }
+}
 
 const awsS3 = new S3Client({ requestChecksumCalculation: "WHEN_REQUIRED" });
 
 export const s3 = dimahS3({
   client: awsS3,
   bucket: process.env.S3_BUCKET!,
+  guard: async ({ request, locals }) => {
+    if (locals.userId) return;
+    const userId = await getUserId(request.headers);
+    if (!userId) throw s3Error("UNAUTHORIZED");
+    return { locals: { userId } };
+  },
   plugins: [
     db({
       client: dimahS3Db,
-      getSession: (request) => getSession(request),
-      resolveScope: ({ session }) =>
-        session ? `user:${session.userId}` : null,
+      resolveScope: ({ locals }) =>
+        locals.userId ? `user:${locals.userId}` : null,
     }),
   ],
   routes: {
@@ -153,6 +165,8 @@ export const s3 = dimahS3({
 
 - Every route is tracked unless it sets `plugins: { db: false }`
   ([route options](#route-options)).
+- Without an instance guard, pass `getSession`: it loads the session once
+  per `Request`, and `resolveScope` reads it as `session`.
 - The plugin does not enable download or delete. Turn them on in the
   **same** route as upload when the same callers read and remove the objects
   ([combining operations](/docs/server/routes#combining-operations)).
@@ -209,8 +223,8 @@ as `user:123` or `org:acme`.
   separate scopes for separate trees.
 - To share objects between users, resolve them to the same scope, such as
   `org:acme`.
-- `getSession` runs at most once per `Request`, and `resolveScope` once per
-  call and [operation](#scopeoperation).
+- `resolveScope` runs once per call and [operation](#scopeoperation), and
+  `getSession`, when you pass it, at most once per `Request`.
 
 ## Authorize
 
@@ -223,8 +237,8 @@ const inArchive = (path?: string | null) =>
 
 db({
   client: dimahS3Db,
-  getSession,
-  resolveScope: ({ session }) => (session ? `user:${session.userId}` : null),
+  resolveScope: ({ locals }) =>
+    locals.userId ? `user:${locals.userId}` : null,
   // `archive/` is read-only: nothing in it changes, and nothing moves in.
   authorize: ({ operation, folder, destination }) => {
     if (["list", "read", "download"].includes(operation)) return true;

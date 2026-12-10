@@ -19,9 +19,13 @@ export const LLM_PAGE_PRIORITY = [
   "/docs",
   "/docs/quickstart",
   "/docs/guides/authentication",
+  "/docs/guides/file-records",
+  "/docs/guides/attachments",
   "/docs/guides/organizations",
   "/docs/guides/profile-pictures",
+  "/docs/guides/storage-quotas",
   "/docs/guides/file-manager",
+  "/docs/guides/cleanup",
   "/docs/migration-2-0",
   "/docs/comparison",
   "/docs/providers",
@@ -101,7 +105,7 @@ This documentation is dimah-s3 2.x (2.1 added \`@dimah-s3/share\`). Install: \`n
 
 - Uploads need \`DIMAH_S3_SECRET\` (at least 32 characters, the same on every instance) or \`dimahS3({ secret })\`. It signs the upload ticket that presign returns and that confirm and later multipart calls send back. A passed \`S3Client\` must set \`requestChecksumCalculation: "WHEN_REQUIRED"\`.
 - Never expose S3 credentials. The client sends a route name; the server owns keys under that route's \`keyPrefix\` (default: the route name). Default key is \`{keyPrefix}/{uuid}/{name}\`. \`keyPrefix: false\` generates \`{uuid}/{name}\`. Nested or identical prefixes across routes are rejected at init.
-- For a common task, start from its guide, which has the code for every file it touches: auth with Better Auth, Clerk, or Auth.js (\`/docs/guides/authentication\`), files that belong to an organization (\`/docs/guides/organizations\`), profile pictures and logos on a public bucket (\`/docs/guides/profile-pictures\`), and a file manager with folders on \`db()\` (\`/docs/guides/file-manager\`).
+- For a common task, start from its guide, which has the code for every file it touches, with the \`db()\` plugin first and a \`Without db()\` section for an app that keeps its own table: auth with Better Auth, Clerk, or Auth.js and ownership (\`/docs/guides/authentication\`), a database row per upload (\`/docs/guides/file-records\`), files a form attaches to a record, with the server check of each submitted key (\`/docs/guides/attachments\`), files that belong to an organization (\`/docs/guides/organizations\`), profile pictures and logos on a public bucket (\`/docs/guides/profile-pictures\`), storage caps per user or plan (\`/docs/guides/storage-quotas\`), a file manager with folders (\`/docs/guides/file-manager\`), and purge and account deletion (\`/docs/guides/cleanup\`).
 - Prefer one feature per named route. Combine upload, download, and delete only when those callers share the key namespace.
 - Scope per-user folders with \`upload.object\` / \`guard\`. Enforce ownership with \`db()\` or a download/delete \`guard\`.
 - Trust \`onConfirmed\` (HeadObject, including multipart complete) for size and type, not the presign body. It runs at least once per upload, so dedupe on \`uploadToken\`; reject content in \`confirmGuard\`. \`fileTypes\` checks the Content-Type header and filename; \`upload.verifyContent\` adds a byte sniff.

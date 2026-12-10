@@ -1,12 +1,16 @@
 {
   "title": "Guides",
-  "description": "Authentication, organizations, profile pictures and logos, and a file manager",
+  "description": "Authentication, file records, attachments, organizations, profile pictures, quotas, a file manager, and cleanup",
   "icon": "Compass",
   "defaultOpen": false,
   "pages": [
     "authentication",
+    "file-records",
+    "attachments",
     "organizations",
     "profile-pictures",
-    "file-manager"
+    "storage-quotas",
+    "file-manager",
+    "cleanup"
   ]
 }

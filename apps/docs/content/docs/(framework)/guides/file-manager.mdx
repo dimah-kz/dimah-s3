@@ -4,33 +4,19 @@ description: A file browser for each user or organization, with folders, search,
 ---
 
 A file manager needs a record of every file: who owns it, which folder holds
-it, and how much the owner stores. The [`db()`](/docs/db) plugin keeps one row
-per object in your database, checks ownership on every call, and serves the
-listings that [`ObjectList`](/docs/ui/components/object-list) renders. This
-guide builds on [Authentication](/docs/guides/authentication).
+it, and how much the owner stores. Folders live in that record, not in the
+storage keys, so a rename or a move never copies bytes. The
+[`db()`](/docs/db) plugin keeps these rows, checks ownership on every call, and
+serves the listings that [`ObjectList`](/docs/ui/components/object-list)
+renders. This guide builds on [Authentication](/docs/guides/authentication),
+which registered `db()`.
 [`examples/with-db`](https://github.com/dimah-kz/dimah-s3/tree/main/examples/with-db)
 is a complete app.
 
-### Create the tables and the database client [step]
-
-Follow the first three steps of [Database Setup](/docs/db/setup): install
-`@dimah-s3/db`, create its tables with Drizzle, Prisma, or Kysely, and wrap
-your connection in a client. You then have `dimahS3Db`:
-
-```ts title="lib/dimah-s3-db.ts"
-import { DimahS3Db } from "@dimah-s3/db";
-import { prismaAdapter } from "@dimah-s3/db/adapters/prisma";
-import { prisma } from "@/lib/prisma";
-
-export const dimahS3Db = DimahS3Db.client(
-  prismaAdapter({ prisma, provider: "postgresql" }),
-);
-```
-
-### Register db() [step]
+### Add a quota [step]
 
 `resolveScope` names the owner of the caller's files, from the `locals` your
-instance guard set. A `null` scope rejects the call with `401 UNAUTHORIZED`:
+instance guard set. Add a `quota` to the same `db()`:
 
 ```ts title="lib/s3.ts"
 import { db } from "@dimah-s3/db";
@@ -38,7 +24,7 @@ import { dimahS3, route } from "@dimah-s3/server";
 import { dimahS3Db } from "@/lib/dimah-s3-db";
 
 export const s3 = dimahS3({
-  // client, bucket, guard
+  // client, bucket, guard, ticketSubject
   plugins: [
     db({
       client: dimahS3Db,
@@ -64,7 +50,8 @@ export const s3 = dimahS3({
   `org:{organizationId}` instead, with the organization from
   [Organizations](/docs/guides/organizations).
 - The quota is checked at upload, and again at confirm with the size S3
-  stored. Over it, the upload fails with `403 QUOTA_EXCEEDED`.
+  stored. Over it, the upload fails with `403 QUOTA_EXCEEDED`. For a quota per
+  plan, see [Storage quotas](/docs/guides/storage-quotas).
 
 ### Add the client plugin [step]
 
@@ -149,32 +136,10 @@ Files dropped on the list upload into the open folder. **New folder**,
 **Rename**, and **Move to…** change rows in your database; the S3 keys never
 change. Search covers the open folder and the folders below it.
 
-### Clean up unfinished uploads [step]
-
-An upload that starts and never confirms leaves a `pending` row, and maybe an
-object. Run [`purgeStale`](/docs/db/purge) from a scheduled job, such as a
-daily cron:
-
-```ts title="scripts/purge-uploads.ts"
-import { s3 } from "@/lib/s3";
-
-// Each pass cleans up to 100 expired uploads.
-for (;;) {
-  const { purged, more } = await s3.db.purgeStale();
-  if (!more || purged === 0) break;
-}
-
-// Deleted rows are kept for audit. Drop the ones older than 30 days.
-await s3.db.pruneDeleted({ olderThan: Date.now() - 30 * 24 * 60 * 60 * 1000 });
-```
-
-## Check it works
-
-1. Create a folder, open it, and drop two files. Both land in the folder, and
-   the usage line counts them.
-2. Drag one file to the root and rename it. Its key in the bucket does not
-   change.
-3. Signed in as another user, the list is empty.
+An upload that starts and never confirms leaves a `pending` row, which counts
+against the quota until it expires. Schedule the purge job from
+[Cleanup](/docs/guides/cleanup#purge-unfinished-uploads) to remove those rows
+and their objects.
 
 ## Share files and folders
 
@@ -184,6 +149,38 @@ you revoke it. Add its table and the [visitor page](/docs/share/visitor-page),
 then add **Share** to each row's menu with
 [`ShareLinkDialog`](/docs/ui/components/share-link-dialog), as
 `examples/with-db` does.
+
+## Without db()
+
+`ObjectList` renders any source, not only `db()`. Pass
+[`useObjectList`](/docs/react/hooks/object-list) a `query` that reads a page of
+your own [file records](/docs/guides/file-records):
+
+```tsx title="components/file-manager.tsx"
+const list = useObjectList({
+  query: ({ cursor, sort, search, signal }) =>
+    fetchFiles({ cursor, sort, search, signal }), // your endpoint
+  getId: (file) => file.id,
+  getFile: (file) => ({
+    name: file.name,
+    objectKey: file.key,
+    size: file.size,
+  }),
+});
+```
+
+Folders, moves, renames, and the quota are then yours to build: a `folderId`
+column, endpoints that change it, and the checks in
+[Storage quotas](/docs/guides/storage-quotas#without-db). That is most of what
+`db()` does, which is why this guide uses it.
+
+## Check it works
+
+1. Create a folder, open it, and drop two files. Both land in the folder, and
+   the usage line counts them.
+2. Drag one file to the root and rename it. Its key in the bucket does not
+   change.
+3. Signed in as another user, the list is empty.
 
 ## Next steps
 
@@ -202,5 +199,10 @@ then add **Share** to each row's menu with
     title="Share links"
     href="/docs/share"
     description="Links to files and folders, with expiry and passwords."
+  />
+  <Card
+    title="Cleanup"
+    href="/docs/guides/cleanup"
+    description="Purge unfinished uploads, and delete files when an account goes."
   />
 </Cards>
