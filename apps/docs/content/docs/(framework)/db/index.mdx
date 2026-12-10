@@ -13,13 +13,12 @@ import { db } from "@dimah-s3/db";
 import { dimahS3 } from "@dimah-s3/server";
 
 export const s3 = dimahS3({
-  // client, bucket, routes…
+  // client, bucket, routes, and a guard that sets locals.userId
   plugins: [
     db({
       client: dimahS3Db, // DimahS3Db.client(adapter), see Setup
-      getSession,
-      resolveScope: ({ session }) =>
-        session ? `user:${session.userId}` : null,
+      resolveScope: ({ locals }) =>
+        locals.userId ? `user:${locals.userId}` : null,
     }),
   ],
 });

@@ -45,7 +45,8 @@ export function AttachmentForm({
 ```
 
 - `maxFiles` on the field caps the keys it holds across calls. `maxFiles` on the hook caps the files of one call.
-- Read the keys on the server with `formData.getAll("attachments")`.
+- Read the keys on the server with `formData.getAll("attachments")`, and check
+  each one before you save it: see [Attachments](/docs/guides/attachments).
 - Pass `value` and `onValueChange` to control the field from a form library, as below.
 
 ## React Hook Form
@@ -230,10 +231,12 @@ type FormValues = { attachments: UploadResult[] };
 4. Call both `form.reset()` and `upload.reset()` when the form resets.
 5. Render progress, previews, and status from `upload.files`, not from form state.
 
-<Callout title="Check the count on the server">
-  `maxFiles` is a client-side limit. Server routes enforce each file's type and
-  size, but not how many keys a form submits. Check the count in the endpoint
-  that receives the form.
+<Callout title="Check the keys on the server">
+  The keys come from the browser. `maxFiles` is a client-side limit, and a route
+  checks each file's type and size, not who submits its key. In the endpoint
+  that receives the form, check the count, and that each key is a confirmed
+  upload of the caller that no other record holds. See
+  [Attachments](/docs/guides/attachments#link-the-files-on-submit).
 </Callout>
 
 ## Frequently asked questions

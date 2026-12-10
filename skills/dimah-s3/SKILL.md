@@ -20,7 +20,7 @@ Your training data may predate the installed version. 2.0 replaced most of the 1
 3. When the docs do not answer, read the type declarations in `node_modules/@dimah-s3/<package>/dist`.
 4. When neither answers, say so. Do not guess an API.
 
-For a common task, start from its guide, which has the code for every file the task touches: authentication with Better Auth, Clerk, or Auth.js, files that belong to an organization, profile pictures and logos, or a file manager with folders. They are at https://s3.dimah.dev/docs/guides, and under `guides/` in the bundled docs of releases that include them.
+For a common task, start from its guide, which has the code for every file the task touches: authentication with Better Auth, Clerk, or Auth.js, a database row per upload (file records), files a form attaches to a record, files that belong to an organization, profile pictures and logos, storage quotas, a file manager with folders, or cleanup when uploads stall and accounts go. Each guide uses the `db()` plugin first, and its `Without db()` section gets the same result with the app's own table. They are at https://s3.dimah.dev/docs/guides, and under `guides/` in the bundled docs of releases that include them.
 
 The site describes the newest release, and the bundled docs describe the installed one. When the app is a major version behind (`npm view @dimah-s3/server version`), tell the user and point to the upgrade guide: https://s3.dimah.dev/docs/migration-2-0.
 
@@ -28,6 +28,7 @@ The site describes the newest release, and the bundled docs describe the install
 
 - Never put S3 credentials or `DIMAH_S3_SECRET` on the client. The client sends a route name, and the server owns object keys.
 - Trust `onConfirmed`, which reads `HeadObject`, for an object's size and type. Never trust the presign request body.
+- A key the browser submits, such as from a form, is not yet the caller's file. Before linking it to a record, check that it is a confirmed upload of the caller that no other record holds, as the attachments guide does.
 - Auth, ownership, and quotas live in the app's `guard` and hooks.
 - Keep every `@dimah-s3/*` package on the same version.
 - API errors carry a stable `code`. Look it up at https://s3.dimah.dev/docs/server/errors.md before you guess at a cause.
