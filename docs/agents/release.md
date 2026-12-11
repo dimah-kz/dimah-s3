@@ -14,7 +14,7 @@ All `@dimah-s3/*` published packages version **together** (`group: dimah-s3` wit
 
 ### Docs deploys
 
-`s3.dimah.dev` deploys from `main` in the `dimah-s3-docs-v2` Vercel project and is the canonical origin. `v1.s3.dimah.dev` and `v2.s3.dimah.dev` redirect there (`alternateHosts` in `apps/docs/next.config.ts`). The app treats `VERCEL_ENV=production` or `VERCEL_GIT_COMMIT_REF=main` as `https://s3.dimah.dev`.
+`s3.dimah.dev` deploys from `main` in the `dimah-s3` Vercel project of the `dimahaas-projects` team and is the canonical origin. `v1.s3.dimah.dev` and `v2.s3.dimah.dev` redirect there (`alternateHosts` in `apps/docs/next.config.ts`). The app treats `VERCEL_ENV=production` or `VERCEL_GIT_COMMIT_REF=main` as `https://s3.dimah.dev`. The `dimah-s3` project in the old `dimahkz` team (formerly `dimah-s3-docs-v2`) is disconnected from Git and serves nothing.
 
 ### A prerelease line
 
