@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import {
   BlogCards,
   BlogDescription,
-  BlogFeaturedCard,
   BlogHeader,
   BlogRssLink,
   BlogShell,
@@ -51,12 +50,11 @@ export const metadata: Metadata = {
 
 /**
  * The blog's landing enters like the site's: the title rises out of a soft
- * blur, then the description and the tags, and the newest post rises in under
- * them. Older posts reveal as they scroll into view.
+ * blur, then the description and the tags. The posts reveal as they scroll
+ * into view, and the newest one wears a "Latest" badge.
  */
 export default async function Page() {
   const posts = await getBlogPosts();
-  const [latest, ...older] = posts;
 
   return (
     <BlogShell>
@@ -83,8 +81,7 @@ export default async function Page() {
         </BlogDescription>
         <BlogTagFilter tags={getTags(posts)} className="pt-1" />
       </BlogHeader>
-      {latest ? <BlogFeaturedCard post={latest} /> : null}
-      {older.length > 0 ? <BlogCards posts={older} /> : null}
+      <BlogCards posts={posts} latest={posts[0]?.url} />
     </BlogShell>
   );
 }

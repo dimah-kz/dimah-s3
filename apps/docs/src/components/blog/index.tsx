@@ -13,7 +13,7 @@ import { Reveal } from "@/components/reveal";
 import { Spotlight } from "@/components/spotlight";
 import type { BlogAuthor, BlogPost, BlogTag } from "@/lib/blog";
 import { formatDate } from "@/lib/date";
-import { enter, enterDelay, enterPart } from "@/lib/motion";
+import { enterDelay, enterPart } from "@/lib/motion";
 import { rssRoute } from "@/lib/shared";
 import { BlogAuthorAvatars } from "./author";
 import { BlogCover } from "./cover";
@@ -57,50 +57,15 @@ export function BlogShell({ className, children }: ComponentProps<"div">) {
 }
 
 /**
- * The newest post, wide, with a large cover. It rises in under the header as
- * the page opens, and its cover's icon follows.
+ * Posts as cards, newest first. `latest` is the URL of the newest post of the
+ * blog, which wears a "Latest" badge wherever its card appears.
  */
-export function BlogFeaturedCard({ post }: { post: BlogPost }) {
-  return (
-    <article
-      className={cn(
-        enter,
-        cardHover,
-        "group relative grid overflow-hidden rounded-3xl border bg-background has-focus-visible:ring-2 has-focus-visible:ring-fd-ring motion-safe:animation-duration-1000 motion-safe:slide-in-from-bottom-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]",
-      )}
-      style={enterDelay(250)}
-    >
-      <BlogCover
-        post={post}
-        size="featured"
-        className="max-md:border-b md:aspect-auto md:h-full md:min-h-80 md:border-e"
-      />
-      <div className="flex flex-col p-6 sm:p-8 lg:p-10">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-fd-primary">Latest</span>
-          <BlogTags tags={post.tags} className="relative z-10" />
-        </div>
-        <h2 className="mt-4 text-2xl leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-3xl">
-          <Link href={post.url} className={stretchedLink}>
-            {post.title}
-          </Link>
-        </h2>
-        {post.description ? (
-          <p className="mt-3 line-clamp-4 text-base leading-7 text-pretty text-fd-muted-foreground">
-            {post.description}
-          </p>
-        ) : null}
-        <BlogByline post={post} size="lg" className="mt-auto pt-8" />
-      </div>
-    </article>
-  );
-}
-
 export function BlogCards({
   posts,
+  latest,
   className,
   ...props
-}: ComponentProps<"div"> & { posts: BlogPost[] }) {
+}: ComponentProps<"div"> & { posts: BlogPost[]; latest?: string }) {
   return (
     <div
       {...props}
@@ -110,37 +75,58 @@ export function BlogCards({
           follow one another. */}
       {posts.map((post, index) => (
         <Reveal key={post.url} delay={(index % 3) * 0.1} className="grid">
-          <BlogCard post={post} />
+          <BlogCard post={post} latest={post.url === latest} />
         </Reveal>
       ))}
     </div>
   );
 }
 
-export function BlogCard({ post }: { post: BlogPost }) {
+/** A post's card: its cover when it has an `image`, then text. */
+export function BlogCard({
+  post,
+  latest = false,
+}: {
+  post: BlogPost;
+  latest?: boolean;
+}) {
   return (
     <article
       className={cn(
         cardHover,
-        "group relative flex flex-col overflow-hidden rounded-2xl border bg-background has-focus-visible:ring-2 has-focus-visible:ring-fd-ring",
+        // About square on a three-column row, with room for a longer title.
+        "group relative flex min-h-88 flex-col overflow-hidden rounded-2xl border bg-background has-focus-visible:ring-2 has-focus-visible:ring-fd-ring",
       )}
     >
       <BlogCover post={post} className="border-b" />
-      <div className="flex flex-1 flex-col p-5">
-        <BlogTags tags={post.tags} className="relative z-10 mb-3" />
-        <h2 className="text-lg leading-snug font-semibold tracking-tight text-balance">
+      <div className="flex flex-1 flex-col p-7">
+        <div className="mb-5 flex flex-wrap items-center gap-1.5">
+          {latest ? <LatestBadge /> : null}
+          <BlogTags tags={post.tags} className="relative z-10" />
+        </div>
+        <h2 className="text-xl leading-snug font-semibold tracking-tight text-balance">
           <Link href={post.url} className={stretchedLink}>
             {post.title}
           </Link>
         </h2>
         {post.description ? (
-          <p className="mt-2 line-clamp-3 text-sm leading-6 text-fd-muted-foreground">
+          <p className="mt-3 line-clamp-3 text-sm leading-6 text-fd-muted-foreground">
             {post.description}
           </p>
         ) : null}
-        <BlogByline post={post} className="mt-auto pt-6" />
+        <BlogByline post={post} className="mt-auto pt-8" />
       </div>
     </article>
+  );
+}
+
+/** Marks the newest post's card. */
+function LatestBadge() {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-fd-primary/30 bg-fd-primary/10 px-2.5 py-0.5 text-xs font-medium text-fd-primary">
+      <span aria-hidden className="size-1.5 rounded-full bg-fd-primary" />
+      Latest
+    </span>
   );
 }
 
