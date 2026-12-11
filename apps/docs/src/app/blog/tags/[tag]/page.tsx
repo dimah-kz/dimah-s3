@@ -55,7 +55,7 @@ export default async function Page(props: PageProps<"/blog/tags/[tag]">) {
           className="pt-1"
         />
       </BlogHeader>
-      <BlogCards posts={result.posts} />
+      <BlogCards posts={result.posts} latest={posts[0]?.url} />
     </BlogShell>
   );
 }
