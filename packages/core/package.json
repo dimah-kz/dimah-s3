@@ -52,7 +52,7 @@
   },
   "dependencies": {
     "@better-fetch/fetch": "catalog:",
-    "@noble/hashes": "^2.4.0",
+    "@noble/hashes": "^2.5.0",
     "better-call": "catalog:",
     "zod": "catalog:"
   },
