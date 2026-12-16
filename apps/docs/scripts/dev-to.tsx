@@ -15,6 +15,14 @@ import { PRODUCTION_SITE_ORIGIN } from "../src/lib/site-url";
  *   The card lays out at the share card's 1200px width (1200×504) and
  *   renders at 5/3 the pixel density.
  *
+ * The AWS Builder Center copy too, in `content/aws-builder-center/{slug}/`,
+ * when that directory has a `post.md` (only posts about AWS have one):
+ *
+ * - `body.md`: the same Markdown, with a link to the repository instead of
+ *   dev.to's `{% github %}` embed. See `toBuilderCenter()`.
+ * - `cover.png`: the card at 16:9, 1920×1080, titled with the `title` of the
+ *   directory's `post.md`. It lays out at 1200×675 and renders at 1.6x.
+ *
  * Pass a blog slug, or a docs page's URL path without the leading slash, so
  * Git Bash does not rewrite it into a Windows path. A docs page's folder is
  * its path after `docs/`, with `-` for `/`: `docs/guides/authentication`
@@ -23,8 +31,12 @@ import { PRODUCTION_SITE_ORIGIN } from "../src/lib/site-url";
  *     pnpm dlx tsx scripts/dev-to.tsx cloudflare-r2-nextjs-uploads
  *     pnpm dlx tsx scripts/dev-to.tsx docs/guides/authentication
  */
-const size = { width: 2000, height: 840 };
-const devicePixelRatio = size.width / 1200;
+const covers = {
+  devTo: { width: 2000, height: 840 },
+  builderCenter: { width: 1920, height: 1080 },
+};
+/** Every card lays out at the share card's width. */
+const layoutWidth = 1200;
 const repository = "dimah-kz/dimah-s3";
 
 // Run from `apps/docs`: the card's fonts load from `src/assets/og`.
@@ -39,8 +51,11 @@ async function main() {
     );
   }
 
-  if (size.width * 21 !== size.height * 50) {
+  if (covers.devTo.width * 21 !== covers.devTo.height * 50) {
     throw new Error("dev.to covers use a 1000:420 frame");
+  }
+  if (covers.builderCenter.width * 9 !== covers.builderCenter.height * 16) {
+    throw new Error("AWS Builder Center covers use a 16:9 frame");
   }
 
   const page = /^\/?docs\//.test(target)
@@ -54,29 +69,49 @@ async function main() {
   }
 
   const canonical = `${PRODUCTION_SITE_ORIGIN}${page.path}`;
-  const output = join(root, "content", "dev-to", page.slug);
-  await mkdir(output, { recursive: true });
-  // The dev.to title, when `post.md` sets one, also titles the cover.
-  const coverTitle = (await postTitle(output)) ?? title;
+  const markdown = toMarkdown(source, canonical);
+  const meta = page.kind === "blog" ? await byline(source) : undefined;
+  const written: string[] = [];
 
-  await writeFile(
-    join(output, "body.md"),
-    toDevTo(source, canonical, page.kind),
-  );
+  /**
+   * Writes `body.md` and `cover.png` into a platform's directory. The title
+   * in the directory's `post.md`, when it sets one, also titles the cover.
+   */
+  const writeCopy = async (
+    directory: string,
+    body: string,
+    size: { width: number; height: number },
+  ) => {
+    const fields = await postFields(directory);
+    await writeFile(join(directory, "body.md"), body);
+    // Takumi sizes the canvas in device pixels and lays out in CSS pixels.
+    const image = await renderImage(
+      <OgCard
+        eyebrow={page.kind === "blog" ? "Blog" : "Docs"}
+        meta={meta}
+        path={page.path}
+        title={(fields && frontmatter(fields, "title")) ?? title}
+      />,
+      { ...size, devicePixelRatio: size.width / layoutWidth },
+    );
+    await writeFile(join(directory, "cover.png"), image);
+    written.push(join(directory, "body.md"), join(directory, "cover.png"));
+  };
 
-  // Takumi sizes the canvas in device pixels and lays out in CSS pixels.
-  const image = await renderImage(
-    <OgCard
-      eyebrow={page.kind === "blog" ? "Blog" : "Docs"}
-      meta={page.kind === "blog" ? await byline(source) : undefined}
-      path={page.path}
-      title={coverTitle}
-    />,
-    { ...size, devicePixelRatio },
-  );
-  await writeFile(join(output, "cover.png"), image);
+  const devTo = join(root, "content", "dev-to", page.slug);
+  await mkdir(devTo, { recursive: true });
+  await writeCopy(devTo, toDevTo(markdown, canonical, page.kind), covers.devTo);
 
-  console.log(`${join(output, "body.md")}\n${join(output, "cover.png")}`);
+  const builderCenter = join(root, "content", "aws-builder-center", page.slug);
+  if ((await postFields(builderCenter)) !== undefined) {
+    await writeCopy(
+      builderCenter,
+      toBuilderCenter(markdown, canonical, page.kind),
+      covers.builderCenter,
+    );
+  }
+
+  console.log(written.join("\n"));
 }
 
 type Page = {
@@ -128,13 +163,10 @@ function docsUrl(file: string) {
   return ["/docs", ...segments].join("/");
 }
 
-/** The `title` of `post.md` in a kit directory, when the file exists. */
-async function postTitle(directory: string) {
+/** The `post.md` of a platform's directory, when the file exists. */
+async function postFields(directory: string) {
   try {
-    return frontmatter(
-      await readFile(join(directory, "post.md"), "utf8"),
-      "title",
-    );
+    return await readFile(join(directory, "post.md"), "utf8");
   } catch {
     return undefined;
   }
@@ -160,8 +192,8 @@ async function byline(source: string) {
 }
 
 /**
- * The post as dev.to Markdown. dev.to takes neither MDX nor the site's code
- * block meta, so:
+ * The post as plain Markdown, for any editor that takes it. Editors take
+ * neither MDX nor the site's code block meta, so:
  *
  * - Frontmatter and imports go. The title is its own field in the editor.
  * - A code block's `title` becomes a bold file name above the block. `npm`
@@ -174,10 +206,10 @@ async function byline(source: string) {
  * - Paragraphs and list items join into one line each, so no editor turns the
  *   source's wrapping into line breaks.
  * - Links to the site and to headings of the post become absolute.
- * - A footer says who maintains dimah-s3, links the original, and embeds the
- *   repository card.
+ *
+ * `toDevTo()` and `toBuilderCenter()` add each platform's footer.
  */
-function toDevTo(mdx: string, original: string, kind: Page["kind"]) {
+function toMarkdown(mdx: string, original: string) {
   const lines = withoutFrontmatter(mdx).split(/\r?\n/);
   const body: string[] = [];
   let fence: string | undefined;
@@ -229,18 +261,24 @@ function toDevTo(mdx: string, original: string, kind: Page["kind"]) {
       continue;
     }
     if (component) {
-      throw new Error(`<${component}> has no dev.to form: ${line.trim()}`);
+      throw new Error(`<${component}> has no Markdown form: ${line.trim()}`);
     }
 
     body.push(line.replace(/ \[step\]$/, ""));
   }
 
-  const markdown = joinWrappedLines(body)
+  return joinWrappedLines(body)
     .join("\n")
     .replaceAll(/\]\(\/(?!\/)/g, `](${PRODUCTION_SITE_ORIGIN}/`)
     .replaceAll("](#", `](${original}#`)
     .trim();
+}
 
+/**
+ * The dev.to copy: the footer says who maintains dimah-s3, links the
+ * original, and embeds the repository card.
+ */
+function toDevTo(markdown: string, original: string, kind: Page["kind"]) {
   return `${markdown}
 
 ---
@@ -249,6 +287,43 @@ ${footers[kind](original)}
 
 {% github ${repository} %}
 `;
+}
+
+/**
+ * The AWS Builder Center copy: the same footer, with a plain link to the
+ * repository, since `{% github %}` is dev.to only.
+ *
+ * The editor converts Markdown when it is pasted as plain text, and it saves
+ * a bare URL that holds `_` escaped, so the link goes dead. Such a URL stops
+ * the script: write it as `[label](url)`.
+ */
+function toBuilderCenter(
+  markdown: string,
+  original: string,
+  kind: Page["kind"],
+) {
+  const bare = bareUrls(markdown).filter((url) => url.includes("_"));
+  if (bare.length > 0) {
+    throw new Error(
+      `AWS Builder Center breaks bare URLs with "_". Link them as [label](url): ${bare.join(", ")}`,
+    );
+  }
+
+  return `${markdown}
+
+---
+
+${footers[kind](original)} The code is on [GitHub](https://github.com/${repository}).
+`;
+}
+
+/** URLs written as text, outside code and `[label](url)` links. */
+function bareUrls(markdown: string) {
+  const prose = markdown
+    .replaceAll(/^([ \t]*)(`{3,})[\w-]*\n[\s\S]*?^\1\2[ \t]*$/gm, "")
+    .replaceAll(/`[^`\n]*`/g, "")
+    .replaceAll(/\[[^\]\n]*\]\([^)\s]+\)/g, "");
+  return prose.match(/https?:\/\/[^\s)>\]<"]+/g) ?? [];
 }
 
 /** Who maintains dimah-s3, and where the original lives. */
