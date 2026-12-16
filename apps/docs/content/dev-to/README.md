@@ -5,6 +5,10 @@ Hashnode, and Medium. Every copy points its canonical URL at the original on
 s3.dimah.dev, so the post reaches readers where they search while Google
 credits the original. These files are not site routes.
 
+The AWS Builder Center copies of posts about S3 live in
+[`../aws-builder-center/`](../aws-builder-center/README.md). The same script
+writes them.
+
 Each directory holds one copy: a blog post's directory is its slug, as in
 [`../x/`](../x/README.md), and a docs page's is its path after `docs/`, with
 `-` for `/`.

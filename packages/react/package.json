@@ -62,7 +62,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "react-dropzone": "^20.2.1"
+    "react-dropzone": "^20.2.3"
   },
   "devDependencies": {
     "@dimah-s3/core": "workspace:*",
@@ -75,7 +75,7 @@
     "@workspace/vitest-config": "workspace:*",
     "eslint": "catalog:",
     "fuma-translate": "^1.0.2",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tsc-alias": "catalog:",
