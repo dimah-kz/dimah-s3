@@ -59,6 +59,11 @@ minimumReleaseAgeExclude:
   # packages publish beside it, so one versioned pattern covers them.
   - typescript@7.1.2
   - "@typescript/typescript-*@7.1.2"
+  # Released 2026-12-18. The docs app pins this Fumadocs release.
+  # Drop once those versions are a day old.
+  - fumadocs-core@17.0.2
+  - fumadocs-mdx@16.1.5
+  - fumadocs-ui@17.0.2
 
 engineStrict: true
 linkWorkspacePackages: true
