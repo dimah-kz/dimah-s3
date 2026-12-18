@@ -69,7 +69,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/client-s3": "^3.1192.0",
     "@dimah-s3/db": "workspace:*",
     "@dimah-s3/react": "workspace:*",
     "@dimah-s3/server": "workspace:*",

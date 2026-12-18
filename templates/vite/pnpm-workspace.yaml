@@ -8,3 +8,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@dimah-s3/*"
   - react-dropzone
+  # TypeScript 7.1.2, released 2026-12-17. Drop once that version is a day old.
+  - typescript@7.1.2
+  - "@typescript/typescript-*@7.1.2"

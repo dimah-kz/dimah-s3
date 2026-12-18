@@ -1,9 +1,11 @@
 import {
   defineClientPlugin,
   pluginPath,
+  type S3ClientPlugin,
   type S3RequestOptions,
 } from "@dimah-s3/core";
 import { AUDIT_ERROR_CODES } from "./error-codes";
+import type { AuditEvent } from "./store";
 // Type only: the server plugin never reaches the browser bundle.
 import type { audit } from "./index";
 
@@ -19,7 +21,17 @@ export type { AuditEvent, AuditEventType } from "./store";
  * const { events } = await api.audit.listEvents({ route: "invoices" });
  * ```
  */
-export function auditClient() {
+export function auditClient(): S3ClientPlugin<
+  "audit",
+  {
+    listEvents: (
+      query?: { route?: string; limit?: number },
+      options?: S3RequestOptions,
+    ) => Promise<{ events: AuditEvent[] }>;
+  },
+  ReturnType<typeof audit>,
+  typeof AUDIT_ERROR_CODES
+> {
   return defineClientPlugin({
     id: "audit",
     // Types `$fetch` by the server plugin's endpoints.

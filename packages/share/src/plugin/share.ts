@@ -1,8 +1,8 @@
 import type { DbPluginContext } from "@dimah-s3/db";
-import { definePlugin } from "@dimah-s3/server/plugins";
+import { definePlugin, type DimahS3Plugin } from "@dimah-s3/server/plugins";
 import { createShareStore } from "@/store/create-share-store";
 import type { ShareOptions } from "@/types/options";
-import { createShareEndpoints } from "./endpoints";
+import { createShareEndpoints, type ShareEndpoints } from "./endpoints";
 import { createOwnerOperations } from "./owner";
 import { createPublicLinks, type ShareLinks } from "./public-links";
 import type { ShareBindings, ShareRuntime } from "./runtime";
@@ -76,7 +76,9 @@ export type SharePluginContext = {
  * });
  * ```
  */
-export function share(options: ShareOptions) {
+export function share(
+  options: ShareOptions,
+): DimahS3Plugin<"share", SharePluginContext, ShareEndpoints> {
   const policy = resolvePolicy(options);
   const store = createShareStore(options.client);
   let bindings: ShareBindings | undefined;

@@ -8,19 +8,19 @@ packages:
   # rewrite deps to `catalog:` and prefer-workspace would link @dimah-s3/*.
 
 catalog:
-  typescript: 7.0.2
+  typescript: 7.1.2
   eslint: ^10.17.0
   "@eslint/js": ^10.0.1
   "@eslint-react/eslint-plugin": ^5.30.9
   "@stylistic/eslint-plugin": ^6.1.0
-  "@next/eslint-plugin-next": ^16.5.1
+  "@next/eslint-plugin-next": ^16.5.3
   "@vitest/eslint-plugin": ^1.6.28
   eslint-config-prettier: ^10.2.0
-  eslint-plugin-import-x: ^4.20.2
+  eslint-plugin-import-x: ^4.20.3
   eslint-plugin-jsx-a11y-x: ^0.2.1
   eslint-plugin-react-hooks: ^7.1.1
   eslint-plugin-regexp: ^3.3.3
-  eslint-plugin-turbo: ^2.11.14
+  eslint-plugin-turbo: ^2.11.17
   eslint-plugin-unicorn: ^81.0.2
   globals: ^17.15.0
   typescript-eslint: ^8.76.0
@@ -28,8 +28,8 @@ catalog:
   prettier-plugin-packagejson: ^3.1.0
   prettier-plugin-tailwindcss: ^0.8.1
   sherif: ^1.13.0
-  tegami: ^1.5.0
-  turbo: ^2.11.14
+  tegami: ^1.5.1
+  turbo: ^2.11.17
   tsc-alias: ^1.9.12
   tsdown: ^0.23.10
   vitest: ^5.1.2
@@ -38,7 +38,7 @@ catalog:
   "@types/node": ^26.6.12
   "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
-  next: 16.5.1
+  next: 16.5.3
   zod: ^4.6.7
   better-call: 1.4.9
   "@better-fetch/fetch": 1.3.3
@@ -55,12 +55,10 @@ minimumReleaseAge: 1440
 # Exact versions only, so later releases still wait out the age. Drop an
 # entry once that version is a day old.
 minimumReleaseAgeExclude:
-  # Released 2026-12-07 with the macro API that the docs collections use.
-  # fumadocs-mdx 16.0.0 imports `getFolderParams`, new in fumadocs-core
-  # 16.20.0; the UI package ships with the same version.
-  - fumadocs-mdx@16.0.0
-  - fumadocs-core@16.20.0
-  - "@fumadocs/base-ui@16.20.0"
+  # Released 2026-12-17. The catalog pins this compiler. Platform
+  # packages publish beside it, so one versioned pattern covers them.
+  - typescript@7.1.2
+  - "@typescript/typescript-*@7.1.2"
 
 engineStrict: true
 linkWorkspacePackages: true

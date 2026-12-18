@@ -15,7 +15,7 @@ Framework twin: `nextjs` ↔ `with-nextjs`. Keep shared app source in sync (`pnp
 
 Do **not** treat these as library packages. They are outside the pnpm workspace. Starters must install cleanly with concrete npm ranges only (no `catalog:`, `workspace:*`, or `@workspace/*`).
 
-Each starter ships a `pnpm-workspace.yaml` with pnpm settings only: `allowBuilds`, and `minimumReleaseAgeExclude` on `@dimah-s3/*` and `react-dropzone` (a same-day dependency of `@dimah-s3/react`). `create` removes the file when the app uses another package manager. Starter lockfiles are ignored by the root `.gitignore` and excluded from the CLI snapshot, so `create` writes a fresh lockfile, which the app commits: a starter's own `.gitignore` never lists one. Each starter's `AGENTS.md` ships with the app.
+Each starter ships a `pnpm-workspace.yaml` with pnpm settings only: `allowBuilds`, and `minimumReleaseAgeExclude` on `@dimah-s3/*` and `react-dropzone` (a same-day dependency of `@dimah-s3/react`). The Vite and Hono starters also exclude `typescript@7.1.2` and its platform packages until that release is a day old. `create` removes the file when the app uses another package manager. Starter lockfiles are ignored by the root `.gitignore` and excluded from the CLI snapshot, so `create` writes a fresh lockfile, which the app commits: a starter's own `.gitignore` never lists one. Each starter's `AGENTS.md` ships with the app.
 
 ## Maintenance (repo root)
 

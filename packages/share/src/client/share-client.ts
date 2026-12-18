@@ -1,6 +1,7 @@
 import {
   defineClientPlugin,
   pluginPath,
+  type S3ClientPlugin,
   type S3RequestOptions,
 } from "@dimah-s3/core";
 // Type only: the server plugin never reaches the browser bundle.
@@ -37,7 +38,11 @@ function call(options: S3RequestOptions | undefined) {
  * `unlockLink`, `listShared`, `downloadShared`) take the link `token`
  * instead, so a public page can call them without a session.
  */
-export function shareClient() {
+export function shareClient(): S3ClientPlugin<
+  "share",
+  ShareClientActions,
+  ReturnType<typeof share>
+> {
   return defineClientPlugin({
     id: "share",
     // Types `$fetch` by the endpoints `share()` mounts, so a response that
