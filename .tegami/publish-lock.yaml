@@ -1,19 +1,21 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@dimah-s3/core\":\n    type: patch\n---\n\n### Four new guides, and every guide starts from db()\n\nThe bundled docs in `guides/` gain four app guides, and every guide uses the `db()` plugin first, then a \"Without db()\" section with key prefixes or the app's own table. No API or runtime behavior changes.\n\n- **New guides.** `file-records.md` (a database row per upload), `attachments.md` (files a form links to a record, with a server check of every submitted key), `storage-quotas.md` (caps per user or plan), and `cleanup.md` (purge, multipart lifecycle rules, and deleting an owner's files).\n- **Authentication.** `guides/authentication.md` registers `db()` to give each file an owner, and shows a rate limit in the instance guard.\n- **Profile pictures and file manager.** `guides/profile-pictures.md` drops its own delete guard under `db()`. `guides/file-manager.md` adds a \"Without db()\" section, and its purge step moves to `cleanup.md`.\n- **Database setup.** `db/setup.md` and `db/index.md` resolve the scope from the `locals` the instance guard sets. `getSession` stays the option for an app without one.\n"
-    filename: 2026-12-10-guides-plugin-first.md
+  - content: "---\npackages:\n  \"@dimah-s3/server\":\n    type: patch\n  \"@dimah-s3/cli\":\n    type: patch\n---\n\n### Current dependencies\n\n`@dimah-s3/server` and the starters that `@dimah-s3/cli` scaffolds move to the latest patch and minor releases of their dependencies.\n\n- **`@dimah-s3/server`** depends on `@aws-sdk/s3-presigned-post` and `@aws-sdk/s3-request-presigner` `^3.1192.0`.\n- **`@dimah-s3/cli`** scaffolds the Next.js, Vite, and Hono starters with `@aws-sdk/client-s3` `^3.1192.0` and `lucide-react` `^1.94.0`, the Vite and Hono starters with `@hono/node-server` `^2.1.13`, `typescript` `^7.1.2`, and `vite` `^8.4.4`, and the Next.js starter with `next` `^16.5.3`. The Next.js starter keeps `typescript` at `^6.0.2` so `lint` runs: `eslint-config-next` does not accept TypeScript 7 yet.\n"
+    filename: 2026-12-18-dependency-updates.md
     v: 0.0.0
 core:packages:
-  - id: npm:@dimah-s3/cli
-    updated: true
   - changelogIds:
-      - 2026-12-10-guides-plugin-first.md
-    id: npm:@dimah-s3/core
+      - 2026-12-18-dependency-updates.md
+    id: npm:@dimah-s3/cli
+    updated: true
+  - id: npm:@dimah-s3/core
     updated: true
   - id: npm:@dimah-s3/db
     updated: true
   - id: npm:@dimah-s3/react
     updated: true
-  - id: npm:@dimah-s3/server
+  - changelogIds:
+      - 2026-12-18-dependency-updates.md
+    id: npm:@dimah-s3/server
     updated: true
   - id: npm:@dimah-s3/share
     updated: true
