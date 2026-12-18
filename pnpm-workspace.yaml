@@ -55,10 +55,31 @@ minimumReleaseAge: 1440
 # Exact versions only, so later releases still wait out the age. Drop an
 # entry once that version is a day old.
 minimumReleaseAgeExclude:
-  # Released 2026-12-17. The catalog pins this compiler. Platform
-  # packages publish beside it, so one versioned pattern covers them.
+  # Released 2026-12-17. The catalog pins this compiler. Each platform
+  # package is listed on its own: pnpm before 12.26 rejects a versioned
+  # name pattern, and that is the pnpm the docs deploy runs.
   - typescript@7.1.2
-  - "@typescript/typescript-*@7.1.2"
+  - "@typescript/typescript-aix-ppc64@7.1.2"
+  - "@typescript/typescript-android-arm64@7.1.2"
+  - "@typescript/typescript-darwin-arm64@7.1.2"
+  - "@typescript/typescript-darwin-x64@7.1.2"
+  - "@typescript/typescript-freebsd-arm64@7.1.2"
+  - "@typescript/typescript-freebsd-x64@7.1.2"
+  - "@typescript/typescript-linux-arm@7.1.2"
+  - "@typescript/typescript-linux-arm64@7.1.2"
+  - "@typescript/typescript-linux-loong64@7.1.2"
+  - "@typescript/typescript-linux-mips64el@7.1.2"
+  - "@typescript/typescript-linux-ppc64@7.1.2"
+  - "@typescript/typescript-linux-riscv64@7.1.2"
+  - "@typescript/typescript-linux-s390x@7.1.2"
+  - "@typescript/typescript-linux-x64@7.1.2"
+  - "@typescript/typescript-netbsd-arm64@7.1.2"
+  - "@typescript/typescript-netbsd-x64@7.1.2"
+  - "@typescript/typescript-openbsd-arm64@7.1.2"
+  - "@typescript/typescript-openbsd-x64@7.1.2"
+  - "@typescript/typescript-sunos-x64@7.1.2"
+  - "@typescript/typescript-win32-arm64@7.1.2"
+  - "@typescript/typescript-win32-x64@7.1.2"
   # Released 2026-12-18. The docs app pins this Fumadocs release.
   # Drop once those versions are a day old.
   - fumadocs-core@17.0.2
