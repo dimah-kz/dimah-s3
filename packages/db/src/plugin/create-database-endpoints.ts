@@ -1,5 +1,10 @@
-import { matchesSearchText, pluginPath, s3Error } from "@dimah-s3/core";
-import { createS3Endpoint } from "@dimah-s3/server/plugins";
+import {
+  matchesSearchText,
+  pluginPath,
+  type PluginPath,
+  s3Error,
+} from "@dimah-s3/core";
+import { createS3Endpoint, type S3Endpoint } from "@dimah-s3/server/plugins";
 import { childFolderPath } from "@/folder-path";
 import { formatStandardIssue, validateStandardSchema } from "@/standard-schema";
 import type { DbStore } from "@/store/create-db-store";
@@ -28,6 +33,54 @@ import { toDbClientFolder } from "./to-db-client-object";
 /** Largest JSON size of stored attributes when `maxBytes` is not set. */
 export const DEFAULT_ATTRIBUTES_MAX_BYTES = 16_384;
 
+/**
+ * The endpoints `db()` mounts, keyed by their `dbClient()` method names.
+ * Written out so declaration emit names {@link S3Endpoint} instead of a
+ * private `better-call` path. The first two type arguments are the same
+ * slots as `db()` and do not appear in these endpoint results.
+ */
+export type DbEndpoints<_TSession, _TAttributes, TClientAttributes> = {
+  /** One page of the caller's objects. `folderId` omitted lists every folder. */
+  listObjects: S3Endpoint<
+    PluginPath<"db", "objects">,
+    { method: "GET"; query: typeof dbListQuerySchema },
+    DbClientListObjectsResponse<TClientAttributes>
+  >;
+  /** One object of the caller's scope. */
+  getObject: S3Endpoint<
+    PluginPath<"db", "object">,
+    { method: "GET"; query: typeof dbObjectQuerySchema },
+    { object: DbClientObject<TClientAttributes> }
+  >;
+  /** Renames, moves, or sets the attributes of an active object. */
+  updateObject: S3Endpoint<
+    PluginPath<"db", "object">,
+    { method: "PATCH"; body: typeof dbUpdateObjectBodySchema },
+    { object: DbClientObject<TClientAttributes> }
+  >;
+  /** Creates one folder inside a parent that already exists. */
+  createFolder: S3Endpoint<
+    PluginPath<"db", "folder">,
+    { method: "POST"; body: typeof dbCreateFolderBodySchema },
+    { folder: DbClientFolder }
+  >;
+  /** Renames a folder, moves it, or both. */
+  updateFolder: S3Endpoint<
+    PluginPath<"db", "folder">,
+    { method: "PATCH"; body: typeof dbUpdateFolderBodySchema },
+    { folder: DbClientFolder }
+  >;
+  /**
+   * Removes an empty folder. With `recursive`, the folders below it go too,
+   * as long as none of them holds an object.
+   */
+  deleteFolder: S3Endpoint<
+    PluginPath<"db", "folder">,
+    { method: "DELETE"; query: typeof dbDeleteFolderQuerySchema },
+    { id: string }
+  >;
+};
+
 export type CreateDatabaseEndpointsOptions<
   TSession,
   TAttributes,
@@ -55,11 +108,6 @@ export type CreateDatabaseEndpointsOptions<
     | "onFolderDeleted"
   >;
 };
-
-/** The endpoints `db()` mounts, keyed by their `dbClient()` method names. */
-export type DbEndpoints<TSession, TAttributes, TClientAttributes> = ReturnType<
-  typeof createDatabaseEndpoints<TSession, TAttributes, TClientAttributes>
->;
 
 const utf8 = new TextEncoder();
 
@@ -148,7 +196,7 @@ export function createDatabaseEndpoints<
     TAttributes,
     TClientAttributes
   >,
-) {
+): DbEndpoints<TSession, TAttributes, TClientAttributes> {
   const { access, quota, resolveScope, toClientObject, hooks = {} } = options;
   const { objects, folders } = options.store;
 

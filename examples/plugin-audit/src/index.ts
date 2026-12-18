@@ -1,13 +1,15 @@
-import { pluginPath, s3Error } from "@dimah-s3/core";
+import { pluginPath, s3Error, type PluginPath } from "@dimah-s3/core";
 import type { S3ServerCallOptions } from "@dimah-s3/server";
 import {
   createS3Endpoint,
   definePlugin,
+  type DimahS3Plugin,
   type PluginInitEnv,
+  type S3Endpoint,
 } from "@dimah-s3/server/plugins";
 import * as z from "zod";
 import { AUDIT_ERROR_CODES } from "./error-codes";
-import { memoryAuditStore, type AuditStore } from "./store";
+import { memoryAuditStore, type AuditEvent, type AuditStore } from "./store";
 
 export { AUDIT_ERROR_CODES } from "./error-codes";
 export {
@@ -62,7 +64,27 @@ const DEFAULT_LIMIT = 50;
  * });
  * ```
  */
-export function audit(options: AuditOptions = {}) {
+export function audit(options: AuditOptions = {}): DimahS3Plugin<
+  "audit",
+  {
+    events: (query?: {
+      route?: string;
+      limit?: number;
+    }) => Promise<AuditEvent[]>;
+    note: (
+      input: { route: string; key: string; message: string },
+      call?: S3ServerCallOptions,
+    ) => Promise<AuditEvent>;
+  },
+  {
+    listEvents: S3Endpoint<
+      PluginPath<"audit", "events">,
+      { method: "GET"; query: typeof listQuerySchema },
+      { events: AuditEvent[] }
+    >;
+  },
+  typeof AUDIT_ERROR_CODES
+> {
   const store = options.store ?? memoryAuditStore();
   let env: PluginInitEnv<"audit"> | undefined;
 

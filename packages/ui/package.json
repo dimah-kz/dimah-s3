@@ -95,7 +95,7 @@
     "cn": "^0.5.2",
     "eslint": "catalog:",
     "jsdom": "^31.3.0",
-    "lucide-react": "^1.91.0",
+    "lucide-react": "^1.94.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "shadcn": "^4.24.1",
