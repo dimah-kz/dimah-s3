@@ -183,6 +183,68 @@
   --primary-foreground: var(--color-fd-primary-foreground);
 }
 
+/* Catch the same light on the edge facing the center of the hero. */
+.hero-rim {
+  position: relative;
+  --halo-color: color-mix(in oklab, var(--framework-color) 45%, #ffe1aa);
+}
+
+.dark .hero-rim {
+  --halo-color: var(--framework-color);
+}
+
+.hero-rim::before,
+.hero-rim::after {
+  content: "";
+  position: absolute;
+  inset: -1px 5% auto;
+  pointer-events: none;
+}
+
+.hero-rim::before {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--framework-color) var(--rim-x, 50%),
+    transparent
+  );
+  opacity: 0.8;
+}
+
+.hero-rim::after {
+  height: 1.5rem;
+  transform: translateY(-50%);
+  background: radial-gradient(
+    ellipse closest-side at var(--rim-x, 50%) 50%,
+    var(--halo-color),
+    transparent
+  );
+  opacity: 0.12;
+}
+
+/* Trace the card's own curve, fading along both edges from the corner. */
+.hero-demo-rim::before,
+.hero-demo-rim::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--framework-color);
+  border-radius: inherit;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    ellipse 7rem 3rem at top left,
+    #000 4%,
+    #0005 32%,
+    transparent
+  );
+}
+
+/* In the stacked layout the light is centered above both corners. */
+.hero-demo-rim::after {
+  scale: -1 1;
+}
+
 /*
  * View transitions. The page stays clickable while one plays, and under
  * reduced motion the browser's own crossfades are instant. Motion's
