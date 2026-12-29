@@ -8,6 +8,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility demo-dots {
+  background-image: radial-gradient(currentColor 0.8px, transparent 1px);
+  background-size: 14px 14px;
+}
+
 @theme inline {
   --spacing-page: 1436px;
   --font-heading: var(--font-sans);

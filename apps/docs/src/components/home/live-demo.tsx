@@ -201,7 +201,7 @@ function DemoFiles() {
         <UploadDropzone className="relative items-center gap-0 overflow-hidden rounded-xl border border-dashed border-fd-foreground/25 bg-fd-background/70 p-0 pb-6 lg:pb-10">
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(currentColor_0.8px,transparent_1px)] mask-[radial-gradient(ellipse_at_center,black,transparent_72%)] bg-size-[14px_14px] text-fd-foreground/15"
+            className="pointer-events-none absolute inset-x-0 top-0 h-48 demo-dots mask-[radial-gradient(ellipse_at_center,black,transparent_72%)] text-fd-foreground/15"
           />
           <UploadDropzoneTrigger
             data-landing-cta="Browse files"
