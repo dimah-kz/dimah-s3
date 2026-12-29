@@ -81,7 +81,7 @@ export function HeroDemo() {
   return (
     <section
       aria-labelledby="live-demo-title"
-      className="mx-auto w-full max-w-lg min-w-0 overflow-hidden rounded-2xl border border-fd-foreground/10 bg-card shadow-[0_12px_42px_-20px_rgb(0_0_0/0.24),0_2px_6px_rgb(0_0_0/0.04)] lg:me-0 dark:bg-fd-card dark:shadow-[0_16px_48px_-20px_rgb(0_0_0/0.6)]"
+      className="hero-demo-rim relative mx-auto w-full max-w-lg min-w-0 rounded-2xl border border-fd-foreground/10 bg-card shadow-[0_12px_42px_-20px_rgb(0_0_0/0.24),0_2px_6px_rgb(0_0_0/0.04)] md:landscape:after:hidden lg:landscape:me-0 dark:bg-fd-card dark:shadow-[0_16px_48px_-20px_rgb(0_0_0/0.6)]"
     >
       <div className="flex items-center justify-between border-b border-fd-border py-3 ps-5 pe-3.5 sm:ps-6 sm:pe-4">
         <h2

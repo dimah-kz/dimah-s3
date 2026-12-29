@@ -1,7 +1,6 @@
 "use client";
 
 import { startTransition, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { LoaderCircle, Play } from "lucide-react";
 import { useReducedMotion, type Transition } from "motion/react";
 import { AnimateView } from "motion/react-animate-view";
@@ -36,48 +35,6 @@ const sample = {
 };
 /** Newest first; older files leave the list. */
 const MAX_SHOWN = 4;
-
-/** The center photo is also the file visitors can try. */
-function FileStack() {
-  return (
-    <span
-      aria-hidden
-      className="relative mb-3 flex h-20 w-55 scale-85 items-center justify-center sm:mb-5 sm:h-24 sm:scale-100"
-    >
-      <span className="absolute left-4 flex h-20 w-16 translate-y-1 -rotate-15 flex-col gap-1 rounded-lg border border-black/10 bg-white p-2 shadow-lg motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-x-2 motion-safe:group-hover:-rotate-20">
-        <span className="mb-1 w-fit rounded-sm bg-red-500 px-1 text-[10px] font-bold text-white">
-          PDF
-        </span>
-        <span className="h-1 w-3/4 rounded-full bg-neutral-400" />
-        <span className="h-1 rounded-full bg-neutral-200" />
-        <span className="h-1 rounded-full bg-neutral-200" />
-        <span className="h-1 w-2/3 rounded-full bg-neutral-200" />
-      </span>
-      <span className="absolute right-2 grid size-20 translate-y-1 rotate-15 place-items-center overflow-hidden rounded-xl border-[3px] border-white/90 bg-neutral-800 shadow-lg motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-2 motion-safe:group-hover:rotate-20">
-        <Image
-          src="/demo/uploads/aurora/Aurora.jpg"
-          alt=""
-          width={80}
-          height={80}
-          draggable={false}
-          className="absolute size-full object-cover"
-        />
-        <span className="relative ms-3 grid size-7 place-items-center rounded-full bg-black/35 ring-1 ring-white/60 backdrop-blur-xs">
-          <Play className="ms-0.5 size-3.5 fill-white text-white" />
-        </span>
-      </span>
-      <Image
-        src={sample.src}
-        alt=""
-        width={108}
-        height={88}
-        draggable={false}
-        loading="eager"
-        className="relative h-22 w-27 -translate-y-1 rounded-xl border-4 border-white bg-white object-cover shadow-[0_6px_18px_rgb(0_0_0/0.24)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-2"
-      />
-    </span>
-  );
-}
 
 /*
  * The list changes inside transitions, so each card animates with Motion's
@@ -198,37 +155,15 @@ function DemoFiles() {
     <div className="flex w-full flex-col *:data-[slot=upload-status]:mt-3">
       {/* Uploaded files leave the status and move to the list below. */}
       <Upload upload={upload} hideUploaded>
-        <UploadDropzone className="relative items-center gap-0 overflow-hidden rounded-xl border border-dashed border-fd-foreground/25 bg-fd-background/70 p-0 pb-6 lg:pb-10">
+        <UploadDropzone className="relative items-center gap-0 overflow-hidden rounded-xl border border-dashed border-fd-foreground/25 bg-fd-background/70 p-0 pb-5 sm:pb-8 lg:pb-10">
           <span
             aria-hidden
             className="pointer-events-none absolute inset-x-0 top-0 h-48 demo-dots mask-[radial-gradient(ellipse_at_center,black,transparent_72%)] text-fd-foreground/15"
           />
           <UploadDropzoneTrigger
             data-landing-cta="Browse files"
-            className="group w-full gap-1 rounded-none px-2 pt-5 pb-4 hover:bg-transparent focus-visible:ring-inset sm:pt-7 lg:pt-11 lg:pb-6"
-          >
-            <FileStack />
-            <span className="font-medium tracking-tight">
-              {upload.isDragReject ? (
-                "These files can’t be uploaded"
-              ) : upload.isDragActive ? (
-                "Drop to upload"
-              ) : (
-                <>
-                  Drop files here or{" "}
-                  <span className="text-fd-primary underline-offset-4 group-hover:underline">
-                    browse
-                  </span>
-                </>
-              )}
-            </span>
-            <span
-              aria-hidden
-              className="text-xs text-fd-muted-foreground sm:text-[0.8125rem]"
-            >
-              Images, PDFs or videos · 75 MB max
-            </span>
-          </UploadDropzoneTrigger>
+            className="relative w-full rounded-none px-3 pt-5 pb-4 hover:bg-transparent focus-visible:ring-inset sm:pt-8 sm:pb-6 lg:pt-10"
+          />
           <button
             type="button"
             data-landing-cta="Try a sample file"
