@@ -32,7 +32,11 @@ export function InstallTabs({ className }: { className?: string }) {
         ))}
       </CodeBlockTabsList>
       {managers.map((manager) => (
-        <CodeBlockTab key={manager.name} value={manager.name}>
+        <CodeBlockTab
+          key={manager.name}
+          value={manager.name}
+          data-landing-cta="Copy install command"
+        >
           <CachedCode code={manager.command} lang="bash" />
         </CodeBlockTab>
       ))}

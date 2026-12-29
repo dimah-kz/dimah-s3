@@ -26,6 +26,20 @@ yarn dev
 
 Open http://localhost:3000 with your browser to see the result.
 
+## Landing page clicks
+
+In Vercel Web Analytics, open **Events → Landing Click** and group by
+`button` to compare total clicks. For click-through rates, use the number
+of **page views** of `/` in the same period, before applying event filters.
+
+- **Per button** — filter by `button` and `firstForButton = true`. Divide
+  the event count by landing page views and multiply by 100.
+- **Any tracked action** — filter by `firstClick = true` across all buttons.
+  Use the same calculation. A visit with several actions counts once.
+
+Compare equal periods after deployment with the same audience filters.
+Keep `data-landing-cta` labels stable and independent of user input.
+
 ## Explore
 
 In the project, you can see:

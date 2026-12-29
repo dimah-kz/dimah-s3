@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { SiReact, SiTypescript } from "@icons-pack/react-simple-icons";
 import {
   CodeBlockTab,
@@ -6,6 +5,7 @@ import {
   CodeBlockTabsTrigger,
 } from "fumadocs-ui/components/codeblock";
 import { AnimateView } from "motion/react-animate-view";
+import { LockKeyhole } from "lucide-react";
 import { CachedCode } from "@/components/home/cached-code";
 import { HeroCodeTabs } from "@/components/home/hero-code-tabs";
 import { LiveDemo } from "@/components/home/live-demo";
@@ -73,34 +73,38 @@ export function Uploader() {
 /** One line of a fumadocs code block: 0.8125rem type at text-sm's leading. */
 const LINE_HEIGHT = "calc(0.8125rem * 1.25 / 0.875)";
 /** The code area stays as tall as the longest file when the tab changes. */
-const codeMinHeight = `calc(${Math.max(
+const codeHeight = `calc(${Math.max(
   ...files.map((file) => file.code.split("\n").length),
 )} * ${LINE_HEIGHT} + 1.75rem)`;
 
-/**
- * The hero's product window, one card: the route's files in tabs on the
- * left, the live demo on the right. Below `lg` the demo comes first.
- */
 export function HeroDemo() {
   return (
-    <div className="relative grid overflow-hidden rounded-2xl border border-fd-border bg-fd-card shadow-[0_24px_64px_-24px_rgb(0_0_0/0.25)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] dark:shadow-[0_32px_96px_-24px_rgb(0_0_0/0.9)]">
-      {/* A thin warm light along the top edge. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-[8%] top-0 z-10 h-px bg-linear-to-r from-transparent via-fd-primary/80 to-transparent"
-      />
-      <div className="order-last min-w-0 border-t border-fd-border bg-fd-background lg:order-first lg:border-e lg:border-t-0">
-        <HeroCodeTabs
-          defaultValue={files[0].path}
-          className="my-0 rounded-none border-0 bg-transparent"
+    <section
+      aria-labelledby="live-demo-title"
+      className="mx-auto w-full max-w-lg min-w-0 overflow-hidden rounded-2xl border border-fd-foreground/10 bg-card shadow-[0_12px_42px_-20px_rgb(0_0_0/0.24),0_2px_6px_rgb(0_0_0/0.04)] lg:me-0 dark:bg-fd-card dark:shadow-[0_16px_48px_-20px_rgb(0_0_0/0.6)]"
+    >
+      <div className="flex items-center justify-between border-b border-fd-border py-3 ps-5 pe-3.5 sm:ps-6 sm:pe-4">
+        <h2
+          id="live-demo-title"
+          className="inline-flex items-center gap-2.5 text-sm font-medium"
         >
-          <CodeBlockTabsList className="h-11 border-b border-fd-border">
+          <span
+            aria-hidden
+            className="size-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/10"
+          />
+          Live demo
+        </h2>
+        <HeroCodeTabs defaultValue={files[0].path}>
+          <CodeBlockTabsList
+            aria-label="Example files"
+            className="h-11 border-b border-fd-border"
+          >
             {files.map((file) => (
               <CodeBlockTabsTrigger
                 key={file.path}
                 value={file.path}
                 title={file.path}
-                className="px-2.5 text-[0.8125rem]"
+                className="gap-1.5 px-2 text-xs sm:px-3 sm:text-sm"
               >
                 {file.lang === "tsx" ? (
                   <SiReact aria-hidden title="" />
@@ -112,17 +116,21 @@ export function HeroDemo() {
             ))}
           </CodeBlockTabsList>
           <AnimateView transition={{ duration: 0.25, ease: easeSmooth }}>
-            <div className="grid" style={{ minHeight: codeMinHeight }}>
+            <div
+              className="grid grid-rows-1"
+              style={{ height: `min(${codeHeight}, 100dvh - 10rem)` }}
+            >
               {files.map((file) => (
                 <CodeBlockTab
                   key={file.path}
                   value={file.path}
-                  className="flex flex-col"
+                  data-landing-cta="Copy code example"
+                  className="flex min-h-0 min-w-0 flex-col"
                 >
                   <CachedCode
                     code={file.code}
                     lang={file.lang}
-                    className="m-0 flex-1 rounded-none bg-transparent"
+                    className="m-0 flex-1 rounded-none bg-transparent [&_.fd-scroll-container]:h-full [&_pre]:w-full [&_pre]:wrap-anywhere [&_pre]:whitespace-pre-wrap"
                   />
                 </CodeBlockTab>
               ))}
@@ -130,35 +138,13 @@ export function HeroDemo() {
           </AnimateView>
         </HeroCodeTabs>
       </div>
-      <section
-        aria-labelledby="live-demo-title"
-        className="flex min-w-0 flex-col"
-      >
-        <PaneHeader>
-          <h2
-            id="live-demo-title"
-            className="inline-flex items-center gap-2 font-medium text-fd-foreground"
-          >
-            {/* A live light: a dot with a ring that pings out of it. */}
-            <span aria-hidden className="relative flex size-1.5">
-              <span className="absolute inset-0 rounded-full bg-emerald-500 opacity-75 motion-safe:animate-ping" />
-              <span className="relative size-1.5 rounded-full bg-emerald-500" />
-            </span>
-            Live demo
-          </h2>
-        </PaneHeader>
-        <div className="flex flex-1 flex-col p-4 sm:p-5">
-          <LiveDemo />
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function PaneHeader({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex h-11 shrink-0 items-center gap-3 border-b border-fd-border px-4 text-[0.8125rem] text-fd-muted-foreground">
-      {children}
-    </div>
+      <div className="p-4 sm:p-5">
+        <LiveDemo />
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-fd-muted-foreground">
+          <LockKeyhole aria-hidden className="size-3.5" />
+          Files stay in your browser
+        </p>
+      </div>
+    </section>
   );
 }

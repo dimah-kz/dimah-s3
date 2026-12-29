@@ -3,6 +3,6 @@
  * chrome: the `theme-color` meta and the web manifest.
  */
 export const themeColors = {
-  light: "#ffffff",
-  dark: "#0a0a0a",
+  light: "#f5f5f5",
+  dark: "#121212",
 } as const;
