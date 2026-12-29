@@ -15,8 +15,9 @@ import { DemoS3Provider } from "@/components/demo-s3-provider";
 import { ObjectListDemo } from "@/components/demos/object-list-demo";
 import { Hero } from "@/components/home/hero";
 import { InstallTabs } from "@/components/home/install-tabs";
+import { LandingAnalytics } from "@/components/home/landing-analytics";
+import { StorageProviders } from "@/components/home/storage-providers";
 import { Logo } from "@/components/logo";
-import { Reveal, RevealGroup, RevealItem } from "@/components/reveal";
 import { siteAuthor } from "@/lib/author";
 import {
   appName,
@@ -46,13 +47,13 @@ const principles: {
   {
     icon: Server,
     title: "The server decides",
-    body: "The browser sends a route name. Your server picks the key, runs your guards, and signs.",
+    body: "Your server checks permissions and picks the object key. Files go straight to your bucket.",
     href: "/docs/server/routes",
   },
   {
     icon: BadgeCheck,
-    title: "Trust S3, not the browser",
-    body: "Size and type come from HeadObject. A signed ticket locks the key, route, and size.",
+    title: "Verified uploads",
+    body: "Your server reads the size and type from S3 with HeadObject before confirming an upload.",
     href: "/docs/server/upload-tickets",
   },
   {
@@ -63,8 +64,8 @@ const principles: {
   },
   {
     icon: Puzzle,
-    title: "Plugins for the rest",
-    body: "Database records and share links are plugins. Write your own with endpoints, hooks, and a typed client.",
+    title: "Optional plugins",
+    body: "Add database records and share links, or build a plugin with your own endpoints and hooks.",
     href: "/docs/server/plugins",
   },
   {
@@ -84,189 +85,143 @@ function Section({
 }) {
   return (
     <section aria-labelledby={labelledBy} className="border-t border-fd-border">
-      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-28">
+      <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         {children}
       </div>
     </section>
   );
 }
 
-/** A section's label in the brand color, then its title, revealed in turn. */
-function SectionHeading({
-  id,
-  eyebrow,
-  title,
-}: {
-  id: string;
-  eyebrow: string;
-  title: string;
-}) {
+function SectionLink({ href, children }: { href: string; children: string }) {
   return (
-    <RevealGroup className="mx-auto max-w-2xl text-center">
-      <RevealItem>
-        <p className="text-sm font-medium text-fd-primary">{eyebrow}</p>
-      </RevealItem>
-      <RevealItem>
-        <h2
-          id={id}
-          className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-balance sm:text-4xl"
-        >
-          {title}
-        </h2>
-      </RevealItem>
-    </RevealGroup>
+    <Link
+      href={href}
+      data-landing-cta={children}
+      className="group inline-flex items-center gap-1.5 text-sm font-medium text-fd-primary underline-offset-4 hover:underline"
+    >
+      {children}
+      <ArrowRight
+        aria-hidden
+        className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+      />
+    </Link>
   );
 }
 
-/**
- * The heart of "Why I built dimah-s3" from the Introduction, as a pull quote:
- * where the idea comes from in muted ink, then what it means in full.
- */
+const heading =
+  "text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl";
+
 function Story() {
   return (
-    <section
-      aria-labelledby="story-heading"
-      className="border-t border-fd-border"
-    >
-      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-28">
-        {/* The label, the quote, then the link, one after another. */}
-        <RevealGroup gap={0.15}>
-          <RevealItem>
-            <h2
-              id="story-heading"
-              className="mb-8 text-center text-sm font-medium text-fd-muted-foreground"
-            >
-              Why I built dimah-s3
-            </h2>
-          </RevealItem>
-          <RevealItem>
-            <AuthorQuote size="lg">
-              <p>
-                <span className="text-fd-muted-foreground">
-                  dimah-s3 brings the Better Auth architecture to files.
-                </span>{" "}
-                You keep your bucket, and dimah-s3 defines the standard file
-                backend on top of it.
-              </p>
-            </AuthorQuote>
-          </RevealItem>
-          <RevealItem className="mt-8 flex justify-center">
-            <Link
-              href="/docs#why-i-built-dimah-s3"
-              className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-            >
-              Read the story
-              <ArrowRight
-                aria-hidden
-                strokeWidth={1.75}
-                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-              />
-            </Link>
-          </RevealItem>
-        </RevealGroup>
+    <Section labelledBy="story-heading">
+      <div className="text-center">
+        <h2
+          id="story-heading"
+          className="mb-8 text-center text-sm font-medium text-fd-muted-foreground"
+        >
+          Why I built dimah-s3
+        </h2>
+        <AuthorQuote size="lg">
+          <p>
+            <span className="text-fd-muted-foreground">
+              dimah-s3 brings the Better Auth architecture to files.
+            </span>{" "}
+            You keep your bucket, and dimah-s3 defines the standard file backend
+            on top of it.
+          </p>
+        </AuthorQuote>
+        <div className="mt-8">
+          <SectionLink href="/docs#why-i-built-dimah-s3">
+            Read the story
+          </SectionLink>
+        </div>
       </div>
-    </section>
+    </Section>
   );
 }
 
 export default function HomePage() {
   return (
     <div className="flex flex-1 flex-col">
+      <LandingAnalytics />
       <Hero />
-
-      <Story />
+      <StorageProviders />
 
       <Section labelledBy="files-heading">
-        <SectionHeading
-          id="files-heading"
-          eyebrow="Components"
-          title="A file browser for your bucket"
-        />
-        <Reveal distance={40} className="mx-auto mt-12 max-w-4xl sm:mt-14">
+        <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+          <div className="mx-auto max-w-md text-center lg:text-start">
+            <h2 id="files-heading" className={heading}>
+              A file browser for your bucket
+            </h2>
+            <p className="mt-4 mb-5 leading-7 text-pretty text-fd-muted-foreground">
+              Open a folder, preview a file or create a share link. Try the
+              React component here, then add it to your app.
+            </p>
+            <SectionLink href="/docs/ui/components/object-list">
+              View component docs
+            </SectionLink>
+          </div>
           <DemoS3Provider>
-            {/* The docs demo caps its width; here it takes the column's. */}
-            <div className="*:max-w-none">
+            <div className="min-w-0 *:max-w-none">
               <ObjectListDemo />
             </div>
           </DemoS3Provider>
-        </Reveal>
+        </div>
       </Section>
 
       <Section labelledBy="principles-heading">
-        <SectionHeading
-          id="principles-heading"
-          eyebrow="Principles"
-          title="Built on a few rules"
-        />
-        <ul className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-fd-border bg-fd-border sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
-          {principles.map((principle, index) => (
-            <li key={principle.title} className="bg-fd-background">
-              {/* The card's content reveals, not the cell, whose
-                  transparency would show the border color behind it: the
-                  icon springs up, then the text rises. Cards in a row follow
-                  one another. */}
-              <RevealGroup delay={(index % 3) * 0.1} className="h-full">
-                <Link
-                  href={principle.href}
-                  className="group flex h-full flex-col p-6 transition-colors hover:bg-fd-card sm:p-8"
-                >
-                  <RevealItem pop className="self-start">
-                    <span className="flex size-9 items-center justify-center rounded-lg border border-fd-border bg-fd-card shadow-xs transition-[translate,border-color] duration-300 group-hover:border-fd-foreground/20 motion-safe:group-hover:-translate-y-0.5">
-                      <principle.icon
-                        aria-hidden
-                        strokeWidth={1.75}
-                        className="size-4.5 text-fd-foreground"
-                      />
-                    </span>
-                  </RevealItem>
-                  <RevealItem>
-                    <h3 className="mt-5 inline-flex items-center gap-1.5 font-medium">
-                      {principle.title}
-                      <ArrowRight
-                        aria-hidden
-                        strokeWidth={1.75}
-                        className="size-3.5 text-fd-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                      />
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-pretty text-fd-muted-foreground">
-                      {principle.body}
-                    </p>
-                  </RevealItem>
-                </Link>
-              </RevealGroup>
+        <h2 id="principles-heading" className={heading}>
+          How dimah-s3 handles your files
+        </h2>
+        <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-fd-border bg-fd-border sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
+          {principles.map(({ title, href, body, icon: Icon }) => (
+            <li key={title} className="bg-fd-background">
+              <Link
+                href={href}
+                data-landing-cta={title}
+                className="group flex h-full flex-col p-5 transition-colors hover:bg-fd-card sm:p-7"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Icon
+                    aria-hidden
+                    strokeWidth={1.75}
+                    className="size-5 shrink-0 text-fd-primary"
+                  />
+                  <h3 className="font-medium">{title}</h3>
+                  <ArrowRight
+                    aria-hidden
+                    className="ms-auto size-4 shrink-0 text-fd-muted-foreground transition-transform group-hover:text-fd-foreground motion-safe:group-hover:translate-x-0.5"
+                  />
+                </div>
+                <p className="mt-3 text-sm leading-6 text-pretty text-fd-muted-foreground">
+                  {body}
+                </p>
+              </Link>
             </li>
           ))}
         </ul>
       </Section>
 
+      <Story />
+
       <Section labelledBy="start-heading">
-        <SectionHeading
-          id="start-heading"
-          eyebrow="Get started"
-          title="Start a new project"
-        />
-        <RevealGroup className="mx-auto mt-10 flex max-w-md flex-col items-center gap-6">
-          <RevealItem className="w-full">
-            <InstallTabs className="w-full" />
-          </RevealItem>
-          <RevealItem>
-            <Link
-              href="/docs/quickstart#manual-installation"
-              className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-            >
-              Or add it to an existing app
-              <ArrowRight
-                aria-hidden
-                strokeWidth={1.75}
-                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-              />
-            </Link>
-          </RevealItem>
-        </RevealGroup>
+        <div className="mx-auto grid max-w-4xl items-center gap-8 text-center md:grid-cols-2 md:gap-12 md:text-start">
+          <div>
+            <h2 id="start-heading" className={heading}>
+              Start a new project
+            </h2>
+            <div className="mt-4">
+              <SectionLink href="/docs/quickstart#add-to-an-existing-app">
+                Or add it to an existing app
+              </SectionLink>
+            </div>
+          </div>
+          <InstallTabs className="mx-auto w-full max-w-md min-w-0" />
+        </div>
       </Section>
 
       <footer className="border-t border-fd-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-8 text-sm text-fd-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-fd-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-2">
             <Logo />
             <span className="font-medium text-fd-foreground">{appName}</span>

@@ -8,6 +8,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility demo-dots {
+  background-image: radial-gradient(currentColor 0.8px, transparent 1px);
+  background-size: 14px 14px;
+}
+
 @theme inline {
   --spacing-page: 1436px;
   --font-heading: var(--font-sans);
@@ -55,34 +60,6 @@
 @theme {
   /* The site's one motion curve: a quick start that settles softly. */
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /*
-   * Entrances for a hero. `backwards` holds the first frame through the
-   * delay and drops the transform once it settles, so nothing is left on a
-   * 3D layer.
-   */
-  --animate-tilt-in: tilt-in 1.4s var(--ease-smooth) backwards;
-  --animate-light-in: light-in 2s var(--ease-smooth) backwards;
-
-  /* A window lying back a little that rises and stands up into place. */
-  @keyframes tilt-in {
-    from {
-      opacity: 0;
-      transform: perspective(2400px) translateY(3rem) rotateX(16deg) scale(0.96);
-    }
-    to {
-      opacity: 1;
-      transform: perspective(2400px) translateY(0) rotateX(0) scale(1);
-    }
-  }
-
-  /* Light coming on, spreading down from the top. Set `origin-top`. */
-  @keyframes light-in {
-    from {
-      opacity: 0;
-      transform: scaleY(0.4);
-    }
-  }
 }
 
 :root {
@@ -158,8 +135,9 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Match the reading panel in the spacious docs layout on every route. */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-fd-background text-foreground;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

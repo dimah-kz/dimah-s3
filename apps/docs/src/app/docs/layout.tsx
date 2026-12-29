@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
 import { source } from "@/lib/source";
 import { DocsLayout } from "fumadocs-ui/layouts/spacious";
+import { SidebarProvider } from "fumadocs-ui/layouts/spacious/slots/sidebar";
 import { getLayoutTabs } from "fumadocs-ui/layouts/shared";
+import { DocsSidebar, DocsSidebarDrawer } from "@/components/docs-sidebar";
 import { baseOptions } from "@/lib/layout.shared";
 import { getSection } from "@/lib/source/navigation";
 
@@ -36,7 +38,18 @@ export default function Layout({ children }: LayoutProps<"/docs">) {
   });
 
   return (
-    <DocsLayout {...base} tree={tree} tabs={tabs}>
+    <DocsLayout
+      {...base}
+      tree={tree}
+      tabs={tabs}
+      slots={{
+        sidebar: {
+          provider: SidebarProvider,
+          main: DocsSidebar,
+          drawer: DocsSidebarDrawer,
+        },
+      }}
+    >
       {children}
     </DocsLayout>
   );

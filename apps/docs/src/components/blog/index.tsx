@@ -10,7 +10,6 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
 import { Reveal } from "@/components/reveal";
-import { Spotlight } from "@/components/spotlight";
 import type { BlogAuthor, BlogPost, BlogTag } from "@/lib/blog";
 import { formatDate } from "@/lib/date";
 import { enterDelay, enterPart } from "@/lib/motion";
@@ -39,19 +38,16 @@ const cardHover =
  */
 const row = { start: 150, step: 40 };
 
-/** Page frame of the blog index and tag pages, under the landing page's light. */
+/** Page frame of the blog index and tag pages. */
 export function BlogShell({ className, children }: ComponentProps<"div">) {
   return (
-    <div className="relative isolate">
-      <Spotlight className="h-[40rem]" />
-      <div
-        className={cn(
-          "mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-12 sm:px-6 sm:py-16",
-          className,
-        )}
-      >
-        {children}
-      </div>
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-12 sm:px-6 sm:py-16",
+        className,
+      )}
+    >
+      {children}
     </div>
   );
 }

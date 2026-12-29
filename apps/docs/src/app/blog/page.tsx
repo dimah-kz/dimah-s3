@@ -49,9 +49,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * The blog's landing enters like the site's: the title rises out of a soft
- * blur, then the description and the tags. The posts reveal as they scroll
- * into view, and the newest one wears a "Latest" badge.
+ * The title rises out of a soft blur, then the description and the tags.
+ * The posts reveal as they scroll into view, and the newest one wears a
+ * "Latest" badge.
  */
 export default async function Page() {
   const posts = await getBlogPosts();
